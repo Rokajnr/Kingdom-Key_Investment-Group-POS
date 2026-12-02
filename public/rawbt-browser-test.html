@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAWBT Browser Print Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 18px; line-height: 1.5; }
+    button { font-size: 18px; padding: 14px 18px; width: 100%; }
+    .note { color: #555; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>RAWBT Browser Print Test</h2>
+  <p>Tap the button below on your H10S. This sends a small ESC/POS test receipt directly to RAWBT.</p>
+  <button id="print-test" type="button">Print test receipt</button>
+  <p class="note" id="status">No print request sent yet.</p>
+  <script>
+    document.getElementById('print-test').addEventListener('click', function () {
+      // ESC/POS: initialize, centre, bold heading, then left-align and feed.
+      const bytes = new Uint8Array([
+        0x1B, 0x40,             // Initialize printer
+        0x1B, 0x61, 0x01,       // Centre alignment
+        0x1B, 0x45, 0x01,       // Bold on
+        ...new TextEncoder().encode('RAWBT BROWSER TEST\n'),
+        0x1B, 0x45, 0x00,       // Bold off
+        ...new TextEncoder().encode('Senraise H10S - 58mm\n'),
+        ...new TextEncoder().encode('Sent from Chrome using RAWBT.\n'),
+        0x1B, 0x61, 0x00,       // Left alignment
+        ...new TextEncoder().encode('------------------------------\n'),
+        ...new TextEncoder().encode('Browser-to-RAWBT test successful.\n'),
+        0x0A, 0x0A, 0x0A        // Feed paper; no cutter command
+      ]);
+
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      const base64 = btoa(binary);
+      const intent = 'intent:base64,' + base64 +
+        '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+
+      document.getElementById('status').textContent = 'Sending test receipt to RAWBT...';
+      window.location.href = intent;
+    });
+  </script>
+</body>
+</html>

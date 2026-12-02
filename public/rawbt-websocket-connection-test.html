@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAWBT WebSocket Connection Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 32px auto; padding: 0 18px; line-height: 1.5; }
+    button { padding: 14px 18px; font-size: 16px; width: 100%; }
+    #status { margin-top: 18px; padding: 14px; border-radius: 8px; background: #f1f1f1; white-space: pre-wrap; }
+    .hint { color: #555; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>RAWBT WebSocket connection test</h2>
+  <p>This test only checks whether Chrome on this H10S can reach the local RAWBT WebSocket service. It does not send a print job.</p>
+  <button id="test">Test connection to RAWBT</button>
+  <div id="status" role="status">Ready. Make sure Server for RAWBT → WebSocket API → Run service is ON.</div>
+  <p class="hint">Expected address: ws://127.0.0.1:40213/</p>
+  <script>
+    const button = document.getElementById('test');
+    const statusBox = document.getElementById('status');
+    button.addEventListener('click', () => {
+      button.disabled = true;
+      statusBox.textContent = 'Connecting to ws://127.0.0.1:40213/ ...';
+      let finished = false;
+      let socket;
+      const finish = (message) => {
+        if (finished) return;
+        finished = true;
+        statusBox.textContent = message;
+        button.disabled = false;
+        try { if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, 'Connection test complete'); } catch (_) {}
+      };
+      try {
+        socket = new WebSocket('ws://127.0.0.1:40213/');
+        const timeout = setTimeout(() => finish('NO CONNECTION: timed out after 8 seconds. Check that WebSocket API is ON and that Android has not stopped Server for RAWBT.'), 8000);
+        socket.onopen = () => {
+          clearTimeout(timeout);
+          finish('CONNECTED: Chrome reached the RAWBT WebSocket service on port 40213. No print job was sent.');
+        };
+        socket.onerror = () => {
+          clearTimeout(timeout);
+          finish('CONNECTION ERROR: Chrome could not establish the WebSocket connection. Check that WebSocket API is ON.');
+        };
+        socket.onclose = (event) => {
+          if (!finished) {
+            clearTimeout(timeout);
+            finish('SOCKET CLOSED before opening. Close code: ' + event.code + (event.reason ? '\nReason: ' + event.reason : ''));
+          }
+        };
+      } catch (error) {
+        finish('ERROR: ' + error.message);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAWBT WebSocket Print Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 28px auto; padding: 0 18px; line-height: 1.5; color: #222; }
+    button { width: 100%; padding: 15px; margin: 8px 0; font-size: 17px; }
+    #status { white-space: pre-wrap; padding: 14px; margin-top: 14px; background: #f1f1f1; border-radius: 8px; min-height: 85px; }
+    small { color: #555; }
+  </style>
+</head>
+<body>
+  <h2>RAWBT WebSocket Print Test</h2>
+  <p>This sends one small test job to the RAWBT Server WebSocket API on this H10S. It does not use Android intents or the browser print dialogue.</p>
+  <button id="print">Send test receipt to built-in printer</button>
+  <div id="status">Ready. Confirm Server for RAWBT → WebSocket API → Run service is ON.</div>
+  <p><small>Printer: current · Copies: 1 · Test only. Remove this page from your public website after testing.</small></p>
+<script>
+(() => {
+  const button = document.getElementById('print');
+  const status = document.getElementById('status');
+  let socket = null;
+
+  const textAttributes = {
+    alignment: 'center',
+    bold: false,
+    doubleHeight: false,
+    doubleWidth: false,
+    fontsCpi: 0,
+    internationalChars: 0,
+    lang: 'default',
+    printerFont: 0,
+    truetypeFontSize: 21,
+    underline: false
+  };
+
+  const printJob = {
+    copies: 1,
+    printer: 'current',
+    template: 'default',
+    commands: [
+      {
+        command: 'print',
+        text: 'RAWBT WEBSOCKET TEST\n',
+        attributesString: { ...textAttributes, alignment: 'center', bold: true, doubleHeight: true }
+      },
+      {
+        command: 'print',
+        text: 'Senraise H10S built-in printer\n',
+        attributesString: { ...textAttributes, alignment: 'center' }
+      },
+      {
+        command: 'print',
+        text: 'Sent from Chrome over WebSocket\n',
+        attributesString: { ...textAttributes, alignment: 'center' }
+      },
+      {
+        command: 'print',
+        text: '--------------------------------\n',
+        attributesString: { ...textAttributes, alignment: 'left' }
+      },
+      {
+        command: 'print',
+        text: 'No Android print dialogue was used.\n',
+        attributesString: { ...textAttributes, alignment: 'left' }
+      },
+      { command: 'ln', count: 3 }
+    ]
+  };
+
+  button.addEventListener('click', () => {
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+      status.textContent = 'A print connection is already in progress. Please wait.';
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = 'Connecting to ws://127.0.0.1:40213 ...';
+
+    try {
+      socket = new WebSocket('ws://127.0.0.1:40213/');
+      let sent = false;
+      let responseReceived = false;
+      let closeTimer;
+
+      socket.onopen = () => {
+        status.textContent = 'Connected. Sending one RAWBT print job...';
+        try {
+          socket.send(JSON.stringify(printJob));
+          sent = true;
+          status.textContent = 'Print job sent. Check the H10S printer. Waiting for any RAWBT status response...';
+          closeTimer = setTimeout(() => {
+            try { socket.close(1000, 'Print test finished'); } catch (_) {}
+            button.disabled = false;
+            if (!responseReceived) {
+              status.textContent = 'Print job was sent. No status message was returned by the server during the wait. Check whether the receipt printed.';
+            }
+          }, 8000);
+        } catch (err) {
+          status.textContent = 'Could not send print job: ' + err.message;
+          button.disabled = false;
+          try { socket.close(); } catch (_) {}
+        }
+      };
+
+      socket.onmessage = (event) => {
+        responseReceived = true;
+        let message = event.data;
+        try { message = JSON.stringify(JSON.parse(event.data), null, 2); } catch (_) {}
+        status.textContent = 'RAWBT response received:\n' + message + '\n\nCheck whether the test receipt printed.';
+      };
+
+      socket.onerror = () => {
+        status.textContent = sent
+          ? 'The WebSocket reported an error after the send. Check whether the receipt printed.'
+          : 'Could not connect to RAWBT. Confirm WebSocket API is running.';
+      };
+
+      socket.onclose = (event) => {
+        if (closeTimer) clearTimeout(closeTimer);
+        button.disabled = false;
+        if (!sent) {
+          status.textContent = 'Connection closed before a print job was sent. Code: ' + event.code + (event.reason ? '\n' + event.reason : '');
+        }
+      };
+    } catch (err) {
+      status.textContent = 'Error: ' + err.message;
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
