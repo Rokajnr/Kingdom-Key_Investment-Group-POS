@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#e7edf4">
+    <title>POS Mobile Redesign — Prototype Screens</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="gallery.css">
+</head>
+<body class="gallery-page">
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-arrow-right" viewBox="0 0 24 24">
+            <path d="M4 12h16M14 6l6 6-6 6"></path>
+        </symbol>
+    </svg>
+
+    <main class="gallery-shell">
+        <span class="gallery-kicker">Static HTML prototype</span>
+        <h1>POS mobile redesign, ready to click through.</h1>
+        <p class="gallery-intro">
+            A phone-first layout for the current POS: calmer cart cards, a persistent total, a
+            clear action dock, a full-screen product picker, and sheet-based secondary actions.
+        </p>
+        <p class="gallery-note">
+            <span><strong>Nothing is wired into Laravel yet.</strong> These are standalone HTML/CSS/JS pages under
+            <code>public/pos-redesign/</code> for reviewing the direction before we touch the real POS Blade files.</span>
+        </p>
+
+        <section class="gallery-grid" aria-label="Prototype screens">
+            <a class="preview-card" href="pos.html?screen=cart" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?screen=cart" title="POS cart preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">01</span>
+                    <div class="preview-copy">
+                        <h2>POS · Cart</h2>
+                        <p>Product cards with clear quantity and line totals, summary bar, and bottom actions.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+
+            <a class="preview-card" href="pos.html?screen=empty" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?screen=empty" title="Empty cart preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">02</span>
+                    <div class="preview-copy">
+                        <h2>POS · Empty cart</h2>
+                        <p>A friendlier empty state with one obvious way to start browsing products.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+
+            <a class="preview-card" href="pos.html?screen=products" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?screen=products" title="Product picker preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">03</span>
+                    <div class="preview-copy">
+                        <h2>Product picker</h2>
+                        <p>Full-screen browsing with search, tabs, categories, and large two-column product cards.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+
+            <a class="preview-card" href="pos.html?screen=customers" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?screen=customers" title="Customer picker preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">04</span>
+                    <div class="preview-copy">
+                        <h2>Customer picker</h2>
+                        <p>A searchable full-height sheet with walk-in pinned and balances visible at a glance.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+
+            <a class="preview-card" href="pos.html?screen=more" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?screen=more" title="More actions preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">05</span>
+                    <div class="preview-copy">
+                        <h2>More actions</h2>
+                        <p>Quotation, suspend, credit sale, and cancel moved into a clean bottom sheet.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+
+            <a class="preview-card" href="pos.html?screen=adjust" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?screen=adjust" title="Adjust totals preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">06</span>
+                    <div class="preview-copy">
+                        <h2>Adjust totals</h2>
+                        <p>Discount, shipping, and order notes live in a focused sheet instead of cramped inline fields.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+        </section>
+
+        <footer class="gallery-footer">
+            <span>Prototype only · static HTML, CSS, and vanilla JavaScript</span>
+            <span>Open any card in a new tab to interact with it.</span>
+        </footer>
+    </main>
+</body>
+</html>
