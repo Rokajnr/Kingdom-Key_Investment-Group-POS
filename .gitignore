@@ -21,3 +21,19 @@ npm-debug.log
 .scribe
 /public/docs
 /public/js/icons/
+# Local environment and backup files
+" - Copy.env"
+composer.json.backup
+composer.lock.backup
+public/sw.js.backup
+
+# Local and backup files
+" - Copy.env"
+*.bak
+sshaccess/.ftpquota
+
+# Local and hosting files
+" - Copy.env"
+sshaccess/.ftpquota
+" - Copy.env"
+*Copy.env
