@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#e7edf4">
-    <title>POS Mobile Redesign — Prototype Screens</title>
+    <title>KK Investment POS — Responsive Prototype</title>
     <link rel="stylesheet" href="base.css">
     <link rel="stylesheet" href="gallery.css">
 </head>
@@ -17,96 +17,112 @@
 
     <main class="gallery-shell">
         <span class="gallery-kicker">Static HTML prototype</span>
-        <h1>POS mobile redesign, ready to click through.</h1>
+        <h1>One sale screen, from phone to counter.</h1>
         <p class="gallery-intro">
-            A phone-first layout for the current POS: calmer cart cards, a persistent total, a
-            clear action dock, a full-screen product picker, and sheet-based secondary actions.
+            A quiet POS for a busy trading shop: ruled sale lines, a fixed pay bar, and a dense
+            product table on desktop. The same markup runs from 390px to 1440px, with the brand
+            green used only on the pay bar.
         </p>
         <p class="gallery-note">
             <span><strong>Nothing is wired into Laravel yet.</strong> These are standalone HTML/CSS/JS pages under
-            <code>public/pos-redesign/</code> for reviewing the direction before we touch the real POS Blade files.</span>
+            <code>public/pos-redesign/</code> for reviewing the direction before touching the real POS Blade files.
+            Sample products and customers only; unknown prices show as <code>K --</code>.</span>
         </p>
 
         <section class="gallery-grid" aria-label="Prototype screens">
-            <a class="preview-card" href="pos.html?screen=cart" target="_blank" rel="noreferrer">
+            <a class="preview-card" href="pos.html?reset=1&screen=cart" target="_blank" rel="noreferrer">
                 <div class="preview-frame">
-                    <iframe src="pos.html?screen=cart" title="POS cart preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                    <iframe src="pos.html?reset=1&screen=cart" title="Sale preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
                 <div class="preview-meta">
                     <span class="preview-number">01</span>
                     <div class="preview-copy">
-                        <h2>POS · Cart</h2>
-                        <p>Product cards with clear quantity and line totals, summary bar, and bottom actions.</p>
+                        <h2>Sale</h2>
+                        <p>Ruled lines, quantity controls, line totals, and the fixed pay bar.</p>
                     </div>
                     <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
                 </div>
             </a>
 
-            <a class="preview-card" href="pos.html?screen=empty" target="_blank" rel="noreferrer">
+            <a class="preview-card" href="pos.html?reset=1&screen=empty" target="_blank" rel="noreferrer">
                 <div class="preview-frame">
-                    <iframe src="pos.html?screen=empty" title="Empty cart preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                    <iframe src="pos.html?reset=1&screen=empty" title="Empty sale preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
                 <div class="preview-meta">
                     <span class="preview-number">02</span>
                     <div class="preview-copy">
-                        <h2>POS · Empty cart</h2>
-                        <p>A friendlier empty state with one obvious way to start browsing products.</p>
+                        <h2>Empty sale</h2>
+                        <p>“No items yet” with one clear way to start browsing products.</p>
                     </div>
                     <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
                 </div>
             </a>
 
-            <a class="preview-card" href="pos.html?screen=products" target="_blank" rel="noreferrer">
+            <a class="preview-card" href="pos.html?reset=1&screen=products" target="_blank" rel="noreferrer">
                 <div class="preview-frame">
-                    <iframe src="pos.html?screen=products" title="Product picker preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                    <iframe src="pos.html?reset=1&screen=products" title="Products preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
                 <div class="preview-meta">
                     <span class="preview-number">03</span>
                     <div class="preview-copy">
-                        <h2>Product picker</h2>
-                        <p>Full-screen browsing with search, tabs, categories, and large two-column product cards.</p>
+                        <h2>Products</h2>
+                        <p>Full-screen sheet on phones; a sortable, dense table on PC.</p>
                     </div>
                     <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
                 </div>
             </a>
 
-            <a class="preview-card" href="pos.html?screen=customers" target="_blank" rel="noreferrer">
+            <a class="preview-card" href="pos.html?reset=1&screen=customers" target="_blank" rel="noreferrer">
                 <div class="preview-frame">
-                    <iframe src="pos.html?screen=customers" title="Customer picker preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                    <iframe src="pos.html?reset=1&screen=customers" title="Customer preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
                 <div class="preview-meta">
                     <span class="preview-number">04</span>
                     <div class="preview-copy">
-                        <h2>Customer picker</h2>
-                        <p>A searchable full-height sheet with walk-in pinned and balances visible at a glance.</p>
+                        <h2>Customer</h2>
+                        <p>Searchable picker with phone numbers and balances only when owed.</p>
                     </div>
                     <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
                 </div>
             </a>
 
-            <a class="preview-card" href="pos.html?screen=more" target="_blank" rel="noreferrer">
+            <a class="preview-card" href="pos.html?reset=1&screen=more" target="_blank" rel="noreferrer">
                 <div class="preview-frame">
-                    <iframe src="pos.html?screen=more" title="More actions preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                    <iframe src="pos.html?reset=1&screen=more" title="More actions preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
                 <div class="preview-meta">
                     <span class="preview-number">05</span>
                     <div class="preview-copy">
                         <h2>More actions</h2>
-                        <p>Quotation, suspend, credit sale, and cancel moved into a clean bottom sheet.</p>
+                        <p>Quotation, hold, credit, and adjust, with cancel kept separate.</p>
                     </div>
                     <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
                 </div>
             </a>
 
-            <a class="preview-card" href="pos.html?screen=adjust" target="_blank" rel="noreferrer">
+            <a class="preview-card" href="pos.html?reset=1&screen=adjust" target="_blank" rel="noreferrer">
                 <div class="preview-frame">
-                    <iframe src="pos.html?screen=adjust" title="Adjust totals preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                    <iframe src="pos.html?reset=1&screen=adjust" title="Adjust sale preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
                 <div class="preview-meta">
                     <span class="preview-number">06</span>
                     <div class="preview-copy">
-                        <h2>Adjust totals</h2>
-                        <p>Discount, shipping, and order notes live in a focused sheet instead of cramped inline fields.</p>
+                        <h2>Adjust sale</h2>
+                        <p>Discount, tax, shipping, and note. Zero rows stay hidden.</p>
+                    </div>
+                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+                </div>
+            </a>
+
+            <a class="preview-card" href="pos.html?reset=1&screen=pay" target="_blank" rel="noreferrer">
+                <div class="preview-frame">
+                    <iframe src="pos.html?reset=1&screen=pay" title="Payment preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+                <div class="preview-meta">
+                    <span class="preview-number">07</span>
+                    <div class="preview-copy">
+                        <h2>Payment</h2>
+                        <p>Confirm cash, mobile money, credit, or card before taking payment.</p>
                     </div>
                     <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
                 </div>

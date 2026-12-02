@@ -952,6 +952,14 @@ input::placeholder {
     color: var(--muted);
 }
 
+.p-warning {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    color: var(--warning);
+    font-size: var(--fs-1);
+    pointer-events: none;
+}
+
 .p-action {
     display: flex;
     grid-area: action;
@@ -1647,6 +1655,15 @@ textarea:focus {
         height: var(--tap);
     }
 
+    .mini-stepper,
+    .mini-stepper button {
+        height: var(--tap);
+    }
+
+    .mini-stepper button {
+        width: var(--tap);
+    }
+
     .customer-select {
         padding-right: var(--sp-3);
         padding-left: var(--sp-3);
@@ -1681,7 +1698,7 @@ textarea:focus {
     }
 
     .toast {
-        bottom: var(--sp-5);
+        bottom: 200px;
     }
 }
 
@@ -1742,13 +1759,23 @@ textarea:focus {
         background: var(--surface-2);
     }
 
+    .p-name,
+    .p-code,
+    .p-category,
+    .p-stock,
+    .p-price,
+    .p-action {
+        grid-row: 1;
+        align-self: center;
+    }
+
     .p-name {
-        grid-area: auto;
+        grid-row: 1;
         grid-column: 1;
     }
 
     .p-code {
-        grid-area: auto;
+        grid-row: 1;
         grid-column: 2;
         color: var(--muted);
         font-size: var(--fs-2);
@@ -1756,7 +1783,7 @@ textarea:focus {
 
     .p-category {
         display: block;
-        grid-area: auto;
+        grid-row: 1;
         grid-column: 3;
     }
 
@@ -1765,18 +1792,32 @@ textarea:focus {
     }
 
     .p-stock {
-        grid-area: auto;
+        grid-row: 1;
         grid-column: 4;
     }
 
     .p-price {
-        grid-area: auto;
+        grid-row: 1;
         grid-column: 5;
     }
 
     .p-action {
-        grid-area: auto;
+        grid-row: 1;
         grid-column: 6;
+    }
+
+    .p-warning {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .mini-stepper,
+    .mini-stepper button {
+        height: 32px;
+    }
+
+    .mini-stepper button {
+        width: 32px;
     }
 
     .row-add {
@@ -1807,6 +1848,12 @@ textarea:focus {
 
     .pane-footer .secondary-btn {
         width: 100%;
+    }
+}
+
+@media (max-width: 369px) {
+    #browseProductsBtn {
+        display: none;
     }
 }
 

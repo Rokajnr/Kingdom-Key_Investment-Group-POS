@@ -139,6 +139,7 @@ const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 1
 const fmt0 = (value) => 'K ' + nf0.format(value);
 const fmt2 = (value) => 'K ' + nf2.format(value);
 const fmtList = (value) => 'K ' + nfList.format(round2(value));
+const fmtDebt = (value) => 'K' + nf0.format(value);
 
 function payMoney(value) {
     const hasCents = Math.round(value * 100) % 100 !== 0;
@@ -307,7 +308,7 @@ function saleItemMarkup(line) {
     const product = productById(line.id);
     const total = round2(line.price * line.qty);
     const warning = line.qty > product.stock
-        ? '<p class="line-warning">Above stock: ' + product.stock + ' left</p>'
+        ? '<p class="line-warning">Above stock: only ' + product.stock + ' left</p>'
         : '';
 
     return '' +
@@ -319,9 +320,9 @@ function saleItemMarkup(line) {
             '<div class="sale-item-bottom">' +
                 '<div class="line-controls">' +
                     '<div class="qty-stepper" role="group" aria-label="Quantity for ' + esc(product.name) + '">' +
-                        '<button type="button" data-action="dec" aria-label="Remove one ' + esc(product.name) + '">' + icon('i-minus', 'icon icon-sm') + '</button>' +
+                        '<button type="button" data-action="dec" aria-label="Remove one ' + esc(product.name) + '" title="Remove one">' + icon('i-minus', 'icon icon-sm') + '</button>' +
                         '<span class="qty-value">' + line.qty + '</span>' +
-                        '<button type="button" data-action="inc" aria-label="Add one ' + esc(product.name) + '">' + icon('i-plus', 'icon icon-sm') + '</button>' +
+                        '<button type="button" data-action="inc" aria-label="Add one ' + esc(product.name) + '" title="Add one">' + icon('i-plus', 'icon icon-sm') + '</button>' +
                     '</div>' +
                     '<button class="price-edit" type="button" data-action="price" aria-label="Edit price for ' + esc(product.name) + '">' +
                         '@ ' + fmtList(line.price) + icon('i-pencil') +
@@ -422,7 +423,7 @@ function renderCustomer() {
     el.customerName.textContent = customer.name;
     el.customerAvatar.textContent = customer.id === 'walkin' ? 'W' : initials(customer.name);
     el.customerDebt.hidden = !(customer.debt > 0);
-    el.customerDebt.textContent = customer.debt > 0 ? 'Owes ' + fmtList(customer.debt) : '';
+    el.customerDebt.textContent = customer.debt > 0 ? 'Owes ' + fmtDebt(customer.debt) : '';
 }
 
 function renderCustomers() {
@@ -440,7 +441,7 @@ function renderCustomers() {
     el.customerList.innerHTML = customers.map((customer) => {
         const selected = customer.id === state.customerId;
         const debt = customer.debt > 0
-            ? '<span class="customer-debt">Owes ' + fmtList(customer.debt) + '</span>'
+            ? '<span class="customer-debt">Owes ' + fmtDebt(customer.debt) + '</span>'
             : '';
         const check = selected
             ? '<svg class="icon customer-check" aria-hidden="true"><use href="#i-check"></use></svg>'
@@ -506,11 +507,15 @@ function productRowMarkup(product) {
     if (qty > 0) {
         action = '' +
             '<div class="mini-stepper" role="group" aria-label="Quantity for ' + esc(product.name) + '">' +
-                '<button type="button" data-paction="dec" aria-label="Remove one ' + esc(product.name) + '">' + icon('i-minus', 'icon icon-sm') + '</button>' +
+                '<button type="button" data-paction="dec" aria-label="Remove one ' + esc(product.name) + '" title="Remove one">' + icon('i-minus', 'icon icon-sm') + '</button>' +
                 '<span>' + qty + ' in sale</span>' +
-                '<button type="button" data-paction="inc" aria-label="Add one ' + esc(product.name) + '">' + icon('i-plus', 'icon icon-sm') + '</button>' +
+                '<button type="button" data-paction="inc" aria-label="Add one ' + esc(product.name) + '" title="Add one">' + icon('i-plus', 'icon icon-sm') + '</button>' +
             '</div>';
     }
+
+    const warning = qty > product.stock
+        ? '<p class="p-warning">Above stock: only ' + product.stock + ' left</p>'
+        : '';
 
     return '' +
         '<div class="product-row' + (disabled ? ' is-disabled' : '') + '" data-id="' + product.id + '" role="row" aria-disabled="' + disabled + '">' +
@@ -522,6 +527,7 @@ function productRowMarkup(product) {
             '</div>' +
             '<div class="p-price money" role="cell">' + (price == null ? 'K --' : fmtList(price)) + '</div>' +
             '<div class="p-action" role="cell">' + action + '</div>' +
+            warning +
             '<button class="row-add" type="button" data-add aria-label="' + esc(addLabel) + '"></button>' +
         '</div>';
 }
@@ -541,7 +547,7 @@ function renderSortMarks() {
     $$('[data-sort]', el.productTableHead).forEach((button) => {
         const mark = $('.sort-mark', button);
         mark.textContent = button.dataset.sort === state.sort.key
-            ? (state.sort.dir === 1 ? '↑' : '↓')
+            ? (state.sort.dir === 1 ? '▲' : '▼')
             : '';
     });
 }
@@ -685,7 +691,8 @@ function openProducts() {
 function closeProducts() {
     el.productsPane.classList.remove('is-open');
     if (isPhone()) {
-        window.requestAnimationFrame(() => el.browseProductsBtn.focus());
+        const target = el.browseProductsBtn.hidden ? el.phoneSearch : el.browseProductsBtn;
+        window.requestAnimationFrame(() => target.focus());
     }
 }
 
@@ -827,12 +834,11 @@ function savePrice() {
 
     const line = cartLine(context.id);
     if (line) line.price = price;
-    state.customPrices[context.id] = price;
     state.priceContext = null;
     closeDialog(el.priceDialog);
     refreshSale();
     renderProducts();
-    toast('Price updated.');
+    toast('Price updated for this line.');
 }
 
 /* Customers */
@@ -1080,13 +1086,24 @@ function bindEvents() {
     el.adjustLink.addEventListener('click', () => openAdjust(true));
 
     [el.productSearch, el.phoneSearch].forEach((input) => {
-        input.addEventListener('input', () => setQuery(input.value, input));
+        input.addEventListener('input', () => {
+            setQuery(input.value, input);
+            if (input === el.phoneSearch && isPhone()) openProducts();
+        });
         input.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
                 event.preventDefault();
-                addTopResult(input);
+                if (input === el.phoneSearch && isPhone()) {
+                    openProducts();
+                } else {
+                    addTopResult(input);
+                }
             }
         });
+    });
+
+    el.phoneSearch.addEventListener('focus', () => {
+        if (isPhone()) openProducts();
     });
 
     el.scanBtn.addEventListener('click', () => {
@@ -1095,7 +1112,7 @@ function bindEvents() {
     });
 
     el.phoneScanBtn.addEventListener('click', () => {
-        el.phoneSearch.focus();
+        openProducts();
         toast('Scanner ready. Scan into the search field.');
     });
 
@@ -1319,6 +1336,7 @@ function bindEvents() {
         }
 
         if ((event.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || event.key === 'F2') {
+            if (topDialog()) return;
             event.preventDefault();
             if (isPhone()) {
                 openProducts();
