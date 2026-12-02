@@ -1,23 +1,23 @@
 :root {
-    --bg: #eef2f6;
+    --bg: #e8f1ec;
     --surface: #ffffff;
-    --surface-soft: #f7f9fc;
-    --surface-muted: #f0f4f8;
-    --line: #e2e9f1;
-    --line-strong: #d5dee8;
-    --ink: #0d1b2a;
-    --text: #142132;
-    --muted: #6d7c8f;
-    --muted-light: #98a6b7;
-    --brand: #08a86b;
-    --brand-deep: #067f52;
-    --brand-soft: #e8f8f1;
-    --brand-line: #c9f2e1;
-    --danger: #d84332;
-    --danger-soft: #fdecea;
-    --amber: #f3b63f;
-    --shadow-soft: 0 8px 24px rgba(17, 35, 58, 0.06);
-    --shadow-card: 0 16px 44px rgba(17, 35, 58, 0.1);
+    --surface-soft: #f5faf7;
+    --surface-muted: #edf7f1;
+    --line: #e2ede6;
+    --line-strong: #c9dccf;
+    --ink: #10231a;
+    --text: #10231a;
+    --muted: #6b7f73;
+    --muted-light: #92a49a;
+    --brand: #086539;
+    --brand-deep: #053a23;
+    --brand-soft: #e9f9f1;
+    --brand-line: #bfe9d6;
+    --danger: #c04631;
+    --danger-soft: #fdece8;
+    --amber: #f0a93a;
+    --shadow-soft: 0 10px 28px -18px rgba(9, 45, 28, 0.35);
+    --shadow-card: 0 24px 60px -28px rgba(8, 45, 28, 0.38);
     --radius-xl: 24px;
     --radius-lg: 20px;
     --radius-md: 16px;
@@ -36,9 +36,9 @@ body {
 body {
     margin: 0;
     background:
-        radial-gradient(circle at 12% 6%, rgba(255, 255, 255, 0.95), transparent 34%),
-        radial-gradient(circle at 85% 88%, rgba(8, 168, 107, 0.08), transparent 28%),
-        #dfe7f0;
+        radial-gradient(circle at 12% 6%, rgba(255, 255, 255, 0.9), transparent 34%),
+        radial-gradient(circle at 85% 88%, rgba(18, 183, 106, 0.14), transparent 30%),
+        #e8f1ec;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;

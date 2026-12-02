@@ -1,6 +1,6 @@
 # KK Investment POS redesign
 
-Static HTML/CSS/JS prototype for a quiet, utilitarian POS at 390, 430, 768, 820, 1024, 1180, and 1440px. These pages are not wired into Laravel and do not modify the live POS screens.
+Static HTML/CSS/JS prototype for a modern, vibrant POS at 390, 430, 768, 820, 1024, 1180, and 1440px. These pages are not wired into Laravel and do not modify the live POS screens.
 
 ## Open the prototype
 
@@ -39,7 +39,7 @@ The older `prototype.js`, `pos.css`, `pickers.css`, and `sheets.css` are left in
 - Unknown prices stay as `K --` until a price is entered; out-of-stock products cannot be added.
 - Search never opens a dropdown over the sale. On phones it opens the full-screen product sheet.
 - `/` or `F2` focuses search, `Enter` adds the top result, `Esc` closes dialogs, and `Ctrl+Enter` opens or confirms payment.
-- The pay bar keeps the total and method visible at every width. Brand green is used only there.
+- The pay bar keeps the total and method visible at every width. Deep green anchors the floating pay bar, with mint and category accents across the sale.
 - Sale state is saved in `localStorage`; the header reports when the device is offline.
 
 ## Scope
