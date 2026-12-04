@@ -35,7 +35,7 @@
   }
   .nav-item .ic { width: 21px; height: 21px; }
   .nav-item.is-active::before { left: -17px; }
-  .nav-badge { position: absolute; top: 3px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 9px; }
+  .nav-badge { position: absolute; top: 3px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 11px; }
   .user-row { justify-content: center; padding: 4px; width: 48px; }
   .user-row .avatar { width: 34px; height: 34px; }
 
@@ -78,9 +78,8 @@
     align-items: center;
     gap: 10px;
     padding: 9px 14px max(9px, env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    background: var(--surface);
     border-top: 1px solid var(--line);
-    backdrop-filter: blur(16px);
     box-shadow: 0 -12px 30px -24px rgba(8, 20, 13, 0.45);
   }
   .paybar-summary {
@@ -93,7 +92,7 @@
     text-align: left;
     line-height: 1.15;
   }
-  .paybar-summary span { font-size: 10px; font-weight: 650; color: var(--ink-3); }
+  .paybar-summary span { font-size: 11.5px; font-weight: 650; color: var(--ink-3); }
   .paybar-summary strong { margin-top: 2px; font-size: 17px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .pos-paybar .btn { min-height: 44px; padding: 0 18px; font-size: 13px; flex: none; }
   .pos-paybar .btn:disabled { opacity: 0.45; }
@@ -154,29 +153,29 @@
   .nav-item > span:not(.nav-badge) { display: inline; }
   .nav-item .ic { width: 19px; height: 19px; }
   .nav-item.is-active::before { left: -14px; }
-  .nav-badge { position: static; margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; font-size: 10.5px; }
+  .nav-badge { position: static; margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; font-size: 11.5px; }
   .user-row { justify-content: flex-start; width: 100%; padding: 9px 8px; }
   .sidebar-scrim {
     position: fixed;
     inset: 0;
     z-index: 85;
     display: block;
-    background: rgba(5, 14, 9, 0.5);
-    backdrop-filter: blur(2px);
+    background: rgba(5, 14, 9, 0.6);
   }
   .sidebar-scrim[hidden] { display: none; }
 
   .app-main { margin-left: 0; }
-  .topbar { height: var(--topbar-h); gap: 10px; padding: 0 14px; }
-  .topbar-menu { display: grid; width: 36px; height: 36px; margin-left: -6px; }
+  .topbar { height: var(--topbar-h); gap: 10px; padding: 0 16px; }
+  .topbar-menu { display: grid; width: 44px; height: 44px; margin-left: -6px; }
   .topbar-kicker { display: none; }
   .topbar-heading h1 { margin-top: 0; font-size: 17px; }
   .topbar-actions { gap: 4px; }
   .branch-btn { display: none; }
-  .topbar-actions .icon-btn { width: 36px; height: 36px; }
+  .topbar-actions .icon-btn { width: 44px; height: 44px; }
+  .topbar-avatar { display: inline-grid; place-items: center; width: 44px; height: 44px; }
   .topbar-avatar .avatar { width: 32px; height: 32px; font-size: 11px; }
 
-  .view-root { padding: 14px 14px calc(var(--bottom-nav-h) + 22px); }
+  .view-root { padding: 16px 16px calc(var(--bottom-nav-h) + 22px); }
   .page-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 16px; }
   .page-head h2 { font-size: 23px; }
   .page-head .sub { font-size: 12px; }
@@ -190,13 +189,13 @@
   .metric::after { width: 74px; height: 74px; right: -26px; top: -28px; }
   .metric-icon { width: 31px; height: 31px; border-radius: 9px; }
   .metric-icon .ic { width: 16px; height: 16px; }
-  .metric-label { font-size: 10.5px; }
+  .metric-label { font-size: 12px; }
   .metric-value { margin-top: 9px; font-size: 19px; }
-  .metric-value small { font-size: 10px; }
+  .metric-value small { font-size: 11.5px; }
   .metric-foot { margin-top: 4px; }
   .spark { display: none; }
-  .delta { font-size: 9.5px; }
-  .delta-sub { font-size: 9.5px; }
+  .delta { font-size: 11px; }
+  .delta-sub { font-size: 11px; }
 
   .dash-grid, .settings-grid { gap: 12px; }
   .dash-col { gap: 12px; }
@@ -205,13 +204,13 @@
   .chart-legend { display: none; }
   .quick-strip { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .quick-btn { padding: 9px 8px; gap: 5px; }
-  .quick-btn strong { font-size: 10px; }
+  .quick-btn strong { font-size: 11.5px; }
   .quick-btn span { display: none; }
   .attention-item { padding: 11px 0; }
 
   .pos-head { margin-bottom: 11px; }
   .pos-head h2 { font-size: 22px; }
-  .pos-head .sub { font-size: 11px; }
+  .pos-head .sub { font-size: 12px; }
   .pos-head-actions .btn span { display: none; }
   .pos-head-actions .btn { width: 38px; padding: 0; }
   .pos-tools { gap: 9px; }
@@ -221,10 +220,10 @@
   .prod-thumb > .ic { width: 33px; height: 33px; }
   .prod-body { padding: 9px 10px 10px; }
   .prod-name { font-size: 12px; }
-  .prod-note { font-size: 9.8px; }
+  .prod-note { font-size: 11.5px; }
   .prod-price { font-size: 12px; }
   .prod-add { width: 27px; height: 27px; }
-  .catalog-meta { font-size: 10px; }
+  .catalog-meta { font-size: 11.5px; }
 
   .pos-paybar { left: 0; }
   body[data-view="pos"] .view-root { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
@@ -241,9 +240,8 @@
     justify-content: space-around;
     height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
     padding: 3px 8px env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    background: var(--surface);
     border-top: 1px solid var(--line);
-    backdrop-filter: blur(18px);
   }
   .bottom-item {
     position: relative;
@@ -257,7 +255,7 @@
     padding: 3px 2px;
     border-radius: 10px;
     color: var(--ink-3);
-    font-size: 9.5px;
+    font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.01em;
   }
@@ -293,7 +291,7 @@
     background: var(--gold);
     color: var(--gold-ink);
     border: 2px solid var(--surface);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 750;
   }
   .sell-count[hidden] { display: none; }
@@ -326,7 +324,7 @@
   .pay-foot { padding: 11px 16px calc(11px + env(safe-area-inset-bottom)); }
   .pay-amount strong { font-size: 25px; }
   .method-card { min-height: 70px; }
-  .method-copy span { font-size: 9.2px; }
+  .method-copy span { font-size: 11px; }
   .pay-section { margin-top: 15px; }
   .receipt-amount { font-size: 31px; }
   .receipt-actions { grid-template-columns: 1fr; }
@@ -338,7 +336,7 @@
   .inv-summary { gap: 8px; }
   .summary-card { padding: 11px; gap: 9px; }
   .summary-icon { width: 32px; height: 32px; }
-  .summary-copy span { font-size: 9.5px; }
+  .summary-copy span { font-size: 11px; }
   .summary-copy strong { font-size: 15px; }
   .toolbar { gap: 7px; margin-bottom: 11px; }
   .toolbar .search-field { max-width: none; min-width: 100%; }
@@ -350,17 +348,36 @@
   .settings-section { padding: 15px 16px 17px; }
   .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mode-grid { gap: 6px; }
-  .mode-card { padding: 9px 5px; font-size: 10px; }
-  .info-row { font-size: 11px; }
+  .mode-card { padding: 9px 5px; font-size: 11.5px; }
+  .info-row { font-size: 12px; }
   .order-meta-grid { grid-template-columns: 1fr 1fr; }
   .product-detail { flex-direction: column; }
   .product-detail .prod-thumb { width: 100%; height: 116px; }
   .product-detail-copy .price { margin-top: 7px; }
+
+  /* 44px minimum touch targets on phones */
+  .tab { height: 44px; }
+  .chip { min-height: 44px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 8px; }
+  .stepper .qty { min-width: 28px; }
+  .line-remove { width: 32px; height: 32px; }
+  .dialog-head .icon-btn { width: 44px; height: 44px; }
+  .dialog-foot .btn { min-height: 44px; }
+  .pay-head-top .icon-btn { width: 44px; height: 44px; }
+  .pay-foot .btn { min-height: 44px; }
+  .cart-head-actions .icon-btn { width: 44px; height: 44px; }
+  .sidebar-close { width: 44px; height: 44px; }
+  .paybar-summary { min-height: 44px; }
+  .quick-cash button { min-height: 40px; }
+  .theme-swatch { min-height: 44px; }
+  .mode-card { min-height: 44px; }
+  .segmented button { height: 40px; }
+  .btn--sm { min-height: 40px; }
 }
 
 @media (max-width: 420px) {
-  .view-root { padding-left: 11px; padding-right: 11px; }
-  .topbar { padding: 0 11px; }
+  .view-root { padding-left: 16px; padding-right: 16px; }
+  .topbar { padding: 0 16px; }
   .metric-grid { gap: 7px; }
   .metric { padding: 11px; }
   .metric-value { font-size: 17.5px; }
@@ -375,7 +392,7 @@
   .method-card { padding: 10px 9px; }
   .method-icon { width: 29px; height: 29px; }
   .method-copy strong { font-size: 11px; }
-  .method-copy span { font-size: 9px; }
+  .method-copy span { font-size: 11px; }
 }
 
 /* Short screens: keep the payment flow above the fold */
@@ -410,12 +427,20 @@
 /* ---------- Motion & print ---------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Preserve change feedback, remove travel */
+  .toast { transition: opacity 0.18s linear !important; transform: none !important; }
+  .toast.is-visible { transform: none !important; }
+  .dialog, .pay-dialog, .modal-backdrop { animation: fade-in 0.16s linear !important; }
+  .sidebar { transition: none !important; }
+  .skip-link { transition: none !important; }
+  .product-card:hover, .product-card:active, .quick-btn:hover, .btn:active, .chip:hover { transform: none !important; }
 }
 
 @media print {

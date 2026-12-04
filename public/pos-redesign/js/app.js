@@ -221,11 +221,11 @@
   }
 
   var ROUTES = {
-    overview: { title: 'Overview', kicker: 'Workspace', doc: 'Overview' },
-    pos: { title: 'New sale', kicker: 'Register 01 · Lilongwe Main', doc: 'New sale' },
-    inventory: { title: 'Inventory', kicker: 'Catalogue', doc: 'Inventory' },
-    orders: { title: 'Orders', kicker: 'Sales', doc: 'Orders' },
-    settings: { title: 'Settings', kicker: 'Workspace', doc: 'Settings' }
+    overview: { title: 'Overview', doc: 'Overview' },
+    pos: { title: 'New sale', doc: 'New sale' },
+    inventory: { title: 'Inventory', doc: 'Inventory' },
+    orders: { title: 'Orders', doc: 'Orders' },
+    settings: { title: 'Settings', doc: 'Settings' }
   };
 
   function parseRoute() {
@@ -247,7 +247,6 @@
   function updateShell(route) {
     var meta = ROUTES[route] || ROUTES.overview;
     $('#page-title').textContent = meta.title;
-    $('#page-kicker').textContent = meta.kicker;
     document.title = meta.doc + ' · Kingdom Key POS';
     $$('[data-nav]').forEach(function (link) {
       var active = link.getAttribute('data-nav') === route;
@@ -379,20 +378,51 @@
 
   function orderCards(orders) {
     return orders.map(function (order) {
+      var first = productById(order.items[0].productId) || {};
+      var cat = categoryById(first.cat).id;
       return '<article class="list-card">' +
         '<div class="list-card-top">' +
-          '<span class="mini-thumb cat-' + esc(categoryById((productById(order.items[0].productId) || {}).cat).id) + '">' + icon(categoryIcon(categoryById((productById(order.items[0].productId) || {}).cat).id)) + '</span>' +
+          '<span class="mini-thumb cat-' + cat + '">' + icon(productIcon(first)) + '</span>' +
           '<div class="list-card-copy"><strong>' + esc(order.customerName) + '</strong><span>' + esc(order.id) + ' · ' + esc(orderWhen(order.date)) + '</span></div>' +
           methodPill(order.method) +
         '</div>' +
         '<div class="list-card-meta"><span class="muted">' + order.itemCount + ' item' + (order.itemCount === 1 ? '' : 's') + '</span><span class="money">' + price0(order.total) + '</span></div>' +
-        '<div class="list-card-foot"><span class="muted" style="font-size:10px">' + esc(order.reference || 'No reference') + '</span><button class="btn btn--secondary btn--sm" type="button" data-order="' + esc(order.id) + '">View order</button></div>' +
+        '<div class="list-card-foot"><span class="muted">' + esc(order.reference || 'No reference') + '</span><button class="btn btn--secondary btn--sm" type="button" data-order="' + esc(order.id) + '" aria-label="View order ' + esc(order.id) + '">View order</button></div>' +
       '</article>';
     }).join('');
   }
 
   function categoryIcon(cat) {
     return cat === 'seed' ? 'sprout' : cat === 'crop' ? 'spray' : cat === 'hardware' ? 'tools' : 'bag';
+  }
+
+  /* Distinct silhouettes and pack labels keep products recognisable at the counter. */
+  var PRODUCT_THUMBS = {
+    p1: { icon: 'bag', label: '42.5N' },
+    p2: { icon: 'bag', label: '32.5R' },
+    p3: { icon: 'box', label: '28G' },
+    p4: { icon: 'sprout', label: 'SC 403' },
+    p5: { icon: 'sprout', label: 'SC 719' },
+    p6: { icon: 'sprout', label: 'SC 627' },
+    p7: { icon: 'leaf', label: 'Soya' },
+    p8: { icon: 'box', label: 'NPK' },
+    p9: { icon: 'bag', label: 'Urea' },
+    p10: { icon: 'spray', label: '500 ml' },
+    p11: { icon: 'spray', label: '1 L' },
+    p12: { icon: 'spray', label: '16 L' },
+    p13: { icon: 'cart', label: 'Steel' },
+    p14: { icon: 'leaf', label: '10 L' },
+    p15: { icon: 'tools', label: 'Hoe' }
+  };
+
+  function productIcon(product) {
+    var thumb = product && PRODUCT_THUMBS[product.id];
+    return thumb ? thumb.icon : categoryIcon(product ? product.cat : 'cement');
+  }
+
+  function productLabel(product) {
+    var thumb = product && PRODUCT_THUMBS[product.id];
+    return thumb ? thumb.label : categoryById(product ? product.cat : 'cement').short;
   }
 
   function viewOverview() {
@@ -404,25 +434,25 @@
     var topMax = Math.max.apply(null, DASHBOARD.topProducts.map(function (p) { return p.revenue; }));
 
     var metrics = [
-      { label: 'Collected this week', value: compactMoney(DASHBOARD.collected), delta: '+12.4%', sub: 'vs last week', tone: 'tone-green', icon: 'banknote', spark: [42, 52, 48, 66, 61, 74, 86] },
-      { label: 'Orders fulfilled', value: num(DASHBOARD.orders), delta: '+8.2%', sub: '128 this week', tone: 'tone-blue', icon: 'receipt', spark: [36, 39, 44, 42, 54, 58, 63] },
-      { label: 'Average basket', value: compactMoney(DASHBOARD.average), delta: '+3.1%', sub: 'per order', tone: 'tone-amber', icon: 'cart', spark: [30, 32, 31, 35, 34, 37, 38] },
-      { label: 'Credit outstanding', value: compactMoney(creditTotal), delta: credit.length + ' accounts', sub: 'follow up', tone: 'tone-plum', icon: 'users', spark: [60, 58, 55, 57, 53, 51, 48] }
+      { label: 'Collected this week', value: compactMoney(DASHBOARD.collected), delta: '+12.4%', sub: 'vs last week', lead: true, icon: 'banknote', spark: [42, 52, 48, 66, 61, 74, 86] },
+      { label: 'Orders fulfilled', value: num(DASHBOARD.orders), delta: '+8.2%', sub: '128 this week', icon: 'receipt' },
+      { label: 'Average basket', value: compactMoney(DASHBOARD.average), delta: '+3.1%', sub: 'per order', icon: 'cart' },
+      { label: 'Credit outstanding', value: compactMoney(creditTotal), delta: credit.length + ' accounts', sub: 'follow up', warn: true, icon: 'users' }
     ];
 
     var metricHtml = metrics.map(function (m) {
-      return '<article class="card metric ' + m.tone + '">' +
+      return '<article class="card metric' + (m.lead ? ' metric--lead' : '') + '">' +
         '<div class="metric-top"><span class="metric-icon">' + icon(m.icon) + '</span><span class="metric-label">' + m.label + '</span></div>' +
         '<div class="metric-value">' + m.value + '</div>' +
-        '<div class="metric-foot"><span class="delta ' + (m.tone === 'tone-plum' ? 'delta--warn' : '') + '">' + (m.tone === 'tone-plum' ? icon('alert') : icon('trend-up')) + m.delta + '</span><span class="delta-sub">' + m.sub + '</span></div>' +
-        sparkline(m.spark) +
+        '<div class="metric-foot"><span class="delta' + (m.warn ? ' delta--warn' : '') + '">' + (m.warn ? icon('alert') : icon('trend-up')) + m.delta + '</span><span class="delta-sub">' + m.sub + '</span></div>' +
+        (m.lead ? sparkline(m.spark) : '') +
       '</article>';
     }).join('');
 
     var top = DASHBOARD.topProducts.map(function (item) {
       var product = productById(item.id);
       return '<div class="top-row">' +
-        '<span class="mini-thumb cat-' + product.cat + '">' + icon(categoryIcon(product.cat)) + '</span>' +
+        '<span class="mini-thumb cat-' + product.cat + '">' + icon(productIcon(product)) + '</span>' +
         '<div class="top-main"><div class="top-line"><strong>' + esc(product.name) + '</strong><span>' + price0(item.revenue) + '</span></div>' +
         '<div class="top-sub"><span class="progress"><span style="width:' + Math.round((item.revenue / topMax) * 100) + '%"></span></span><small>' + item.units + ' sold</small></div></div>' +
       '</div>';
@@ -430,8 +460,8 @@
 
     return '<div class="page">' +
       '<div class="page-head">' +
-        '<div class="page-head-copy"><span class="eyebrow">' + icon('sparkles') + 'Friday, 4 December 2026</span>' +
-        '<h2>Good morning, Chikondi</h2><p class="sub">Here is how the Lilongwe store is trading this week.</p></div>' +
+        '<div class="page-head-copy"><h2>Good morning, Chikondi</h2>' +
+        '<p class="sub">Friday, 4 December 2026 · Here is how the Lilongwe store is trading this week.</p></div>' +
         '<div class="page-actions"><button class="btn btn--secondary" type="button" data-action="range">' + icon('calendar') + 'This week</button>' +
         '<button class="btn btn--primary" type="button" data-route="pos">' + icon('plus') + 'New sale</button></div>' +
       '</div>' +
@@ -439,7 +469,7 @@
       '<div class="dash-grid">' +
         '<div class="dash-col">' +
           '<section class="card revenue-card"><div class="card-head"><div><h3>Collections this week</h3><p>30 Nov – 6 Dec · all payment methods</p></div><span class="revenue-range">' + icon('trend-up') + '+12.4%</span></div>' +
-            '<div class="card-body"><span class="eyebrow">Collected · all stores</span><div class="revenue-value">' + money0(DASHBOARD.collected) + '</div>' +
+            '<div class="card-body"><div class="revenue-value">' + money0(DASHBOARD.collected) + '</div>' +
             '<div class="revenue-meta"><span class="pill pill--paid">' + icon('check') + 'On target</span><span>MWK 4.29m of MWK 4.0m weekly goal</span></div>' +
             '<div class="chart-wrap">' + areaChart(DASHBOARD.chart.values, DASHBOARD.chart.labels) + '</div>' +
             '<div class="chart-legend"><span><i class="legend-dot"></i>Daily collections</span><span><i class="legend-dot legend-dot--soft"></i>Weekly goal 4m</span></div></div></section>' +
@@ -485,14 +515,13 @@
     var out = stock <= 0;
     var low = stock > 0 && stock <= product.lowAt;
     var inCart = Number(state.cart[product.id] || 0);
-    var cat = categoryById(product.cat);
     var stockText = out ? 'Out' : low ? stock + ' left' : stock + ' in stock';
     return '<button type="button" class="product-card cat-' + product.cat + (out ? ' is-out' : '') + (inCart ? ' is-in-cart' : '') + '" data-add-id="' + product.id + '"' + (out ? ' disabled' : '') + '>' +
       '<span class="sr-only">' + (out ? 'Out of stock: ' : 'Add ') + '</span>' +
       '<span class="prod-thumb cat-' + product.cat + '">' +
-        '<span class="prod-cat">' + esc(cat.short) + '</span>' +
+        '<span class="prod-cat">' + esc(productLabel(product)) + '</span>' +
         '<span class="stock-tag' + (out ? ' stock-tag--out' : low ? ' stock-tag--low' : '') + '">' + stockText + '</span>' +
-        icon(categoryIcon(product.cat)) +
+        icon(productIcon(product)) +
       '</span>' +
       '<span class="prod-body">' +
         '<span class="prod-name">' + esc(product.name) + '</span>' +
@@ -530,7 +559,7 @@
       var p = entry.product;
       var atMax = entry.qty >= stockOf(p.id);
       return '<div class="cart-line" data-line="' + p.id + '">' +
-        '<span class="mini-thumb cat-' + p.cat + '">' + icon(categoryIcon(p.cat)) + '</span>' +
+        '<span class="mini-thumb cat-' + p.cat + '">' + icon(productIcon(p)) + '</span>' +
         '<div class="line-main">' +
           '<div class="line-top"><span class="line-name">' + esc(p.name) + '</span><button class="line-remove" type="button" data-remove="' + p.id + '" aria-label="Remove ' + esc(p.name) + '">' + icon('trash') + '</button></div>' +
           '<div class="line-meta">' + price0(p.price) + ' / ' + esc(p.unit) + '</div>' +
@@ -557,8 +586,7 @@
     return totalsMarkup() +
       '<button class="btn btn--primary btn-pay" type="button" data-pay' + (empty ? ' disabled' : '') + '>' +
         icon('banknote') + (empty ? 'Add items to pay' : 'Pay ' + price0(cartSubtotal())) +
-      '</button>' +
-      '<p class="cart-hint">Sample sale · payment is not processed</p>';
+      '</button>';
   }
 
   function paybarMarkup() {
@@ -591,7 +619,7 @@
 
     return '<section class="pos">' +
       '<div class="pos-catalog">' +
-        '<div class="pos-head"><div><span class="eyebrow">Counter sale</span><h2>Build the sale</h2><p class="sub">Choose products, check stock, then take payment.</p></div>' +
+        '<div class="pos-head"><div><h2>Build the sale</h2><p class="sub">Choose products, check stock, then take payment.</p></div>' +
           '<div class="pos-head-actions"><button class="btn btn--secondary btn--sm" type="button" data-cart-open>' + icon('cart') + '<span>Review sale</span></button></div></div>' +
         '<div class="pos-tools">' +
           '<div class="pos-search-row"><label class="search-field" for="pos-search">' + icon('search') +
@@ -816,7 +844,7 @@
   function inventoryRows(list) {
     return list.map(function (p) {
       return '<tr>' +
-        '<td class="thumb-cell"><span class="mini-thumb cat-' + p.cat + '">' + icon(categoryIcon(p.cat)) + '</span></td>' +
+        '<td class="thumb-cell"><span class="mini-thumb cat-' + p.cat + '">' + icon(productIcon(p)) + '</span></td>' +
         '<td><span class="cell-strong">' + esc(p.name) + '</span><span class="cell-sub">' + esc(p.sku) + ' · ' + esc(p.note) + '</span></td>' +
         '<td>' + esc(categoryById(p.cat).label) + '</td>' +
         '<td class="num cell-strong">' + price0(p.price) + '</td>' +
@@ -830,7 +858,7 @@
   function inventoryCards(list) {
     return list.map(function (p) {
       return '<article class="list-card">' +
-        '<div class="list-card-top"><span class="mini-thumb cat-' + p.cat + '">' + icon(categoryIcon(p.cat)) + '</span>' +
+        '<div class="list-card-top"><span class="mini-thumb cat-' + p.cat + '">' + icon(productIcon(p)) + '</span>' +
           '<div class="list-card-copy"><strong>' + esc(p.name) + '</strong><span>' + esc(p.sku) + ' · ' + esc(categoryById(p.cat).label) + '</span></div>' +
           stockPill(p) +
         '</div>' +
@@ -862,7 +890,7 @@
     }).join('');
 
     return '<div class="page">' +
-      '<div class="page-head"><div class="page-head-copy"><span class="eyebrow">Stock control · ' + PRODUCTS.length + ' lines</span><h2>Stock on hand</h2><p class="sub">Stock on hand across the Lilongwe main store. Low-stock lines are flagged automatically.</p></div>' +
+      '<div class="page-head"><div class="page-head-copy"><h2>Stock on hand</h2><p class="sub">Stock on hand across the Lilongwe main store. Low-stock lines are flagged automatically.</p></div>' +
         '<div class="page-actions"><button class="btn btn--secondary" type="button" data-action="export">' + icon('download') + 'Export CSV</button><button class="btn btn--primary" type="button" data-route="pos">' + icon('cart') + 'New sale</button></div></div>' +
       '<div class="inv-summary">' +
         '<article class="card summary-card tone-green"><span class="summary-icon">' + icon('wallet') + '</span><div class="summary-copy"><span>Stock value</span><strong>' + compactMoney(stockValue) + '</strong></div></article>' +
@@ -925,7 +953,7 @@
     }).join('');
 
     return '<div class="page">' +
-      '<div class="page-head"><div class="page-head-copy"><span class="eyebrow">Transaction log</span><h2>Sales history</h2><p class="sub">Every completed sale, credit charge and mobile payment from this till.</p></div>' +
+      '<div class="page-head"><div class="page-head-copy"><h2>Sales history</h2><p class="sub">Completed sales, credit charges and mobile payments from this till.</p></div>' +
         '<div class="page-actions"><button class="btn btn--secondary" type="button" data-action="export-orders">' + icon('download') + 'Export sales</button><button class="btn btn--primary" type="button" data-route="pos">' + icon('plus') + 'New sale</button></div></div>' +
       '<div class="order-summary"><span class="stat"><strong id="order-count">' + list.length + '</strong> orders</span><span class="stat"><strong id="order-total">' + money0(total) + '</strong> total</span><span class="stat"><strong>' + creditCustomers().length + '</strong> credit accounts</span></div>' +
       '<div class="toolbar"><div class="tabs">' + tabHtml + '</div><span class="spacer"></span>' +
@@ -955,7 +983,7 @@
     var creditTotal = creditCustomers().reduce(function (sum, c) { return sum + outstandingOf(c); }, 0);
 
     return '<div class="page">' +
-      '<div class="page-head"><div class="page-head-copy"><span class="eyebrow">Appearance &amp; data</span><h2>Workspace settings</h2><p class="sub">Appearance, store details and demo data. Theme colours stay connected to the existing UltimatePOS theme setting.</p></div>' +
+      '<div class="page-head"><div class="page-head-copy"><h2>Workspace settings</h2><p class="sub">Appearance, store details and demo data. Theme colours stay connected to the existing UltimatePOS theme setting.</p></div>' +
         '<div class="page-actions"><a class="btn btn--secondary" href="preview.html" target="_blank" rel="noopener">' + icon('external') + 'Screen preview</a></div></div>' +
       '<div class="settings-grid">' +
         '<div class="settings-col">' +
@@ -963,8 +991,7 @@
             '<div class="theme-grid" role="group" aria-label="Theme colour">' + swatches + '</div>' +
             '<div class="mode-grid" role="group" aria-label="Interface mode">' + modeHtml + '</div>' +
             '<p class="theme-preview-note">Your choice applies immediately and is remembered on this device. Every screen in the demo follows it.</p></section>' +
-          '<section class="card settings-section"><div class="settings-section-head"><div><h3>How this connects</h3><p>The demo reads the theme map already defined in <code>layouts/partials/css.blade.php</code> and writes the same <code>--theme-700/800/900</code> variables. It does not add a second theme engine.</p></div></div>' +
-            '<div class="notice">' + icon('shield') + '<span><strong>One source of truth.</strong> Changing the theme in UltimatePOS will flow into these components because they consume the existing variables — no per-screen hex values.</span></div></section>' +
+          '<section class="card settings-section"><div class="settings-section-head"><div><h3>How this connects</h3><p>These components read the same <code>--theme-700/800/900</code> variables that UltimatePOS sets from Business Settings → Theme Color. A theme change flows through automatically, with no per-screen hex values.</p></div></div></section>' +
         '</div>' +
         '<div class="settings-col">' +
           '<section class="card"><div class="card-head"><div><h3>Store</h3><p>Register and business details</p></div></div><div class="card-body"><div class="info-list">' +
@@ -975,8 +1002,8 @@
             '<div class="info-row"><span>Currency</span><strong>MWK · Malawian kwacha</strong></div>' +
             '<div class="info-row"><span>Credit due</span><strong>' + money0(creditTotal) + '</strong></div>' +
           '</div></div></section>' +
-          '<section class="card settings-section"><div class="settings-section-head"><div><h3>Demo data</h3><p>Stock, cart and orders are stored in this browser only.</p></div></div>' +
-            '<div class="notice notice--warn">' + icon('alert') + '<span><strong>Sample data.</strong> Completing a sale updates this demo’s stock and orders, but no payment is processed.</span></div>' +
+          '<section class="card settings-section"><div class="settings-section-head"><div><h3>Demo data</h3><p>Stock, cart and orders are saved in this browser only.</p></div></div>' +
+            '<div class="notice notice--warn">' + icon('alert') + '<span><strong>Sample data.</strong> Completing a sale updates stock and orders in this demo. Resetting restores the original catalogue.</span></div>' +
             '<div class="settings-actions" style="margin-top:14px"><button class="btn btn--danger-ghost btn--sm" type="button" data-action="reset-demo">' + icon('refresh') + 'Reset demo data</button>' +
             '<button class="btn btn--secondary btn--sm" type="button" data-action="export">' + icon('download') + 'Export inventory</button></div></section>' +
         '</div>' +
@@ -991,7 +1018,7 @@
     if (!order) return;
     var items = order.items.map(function (item) {
       var p = productById(item.productId);
-      return '<div class="order-item"><span class="mini-thumb cat-' + (p ? p.cat : 'cement') + '">' + icon(categoryIcon(p ? p.cat : 'cement')) + '</span>' +
+      return '<div class="order-item"><span class="mini-thumb cat-' + (p ? p.cat : 'cement') + '">' + icon(productIcon(p)) + '</span>' +
         '<div class="copy"><strong>' + esc(item.name) + '</strong><span>' + item.qty + ' × ' + price0(item.price) + '</span></div>' +
         '<span class="line-money">' + price0(item.qty * item.price) + '</span></div>';
     }).join('');
@@ -1024,7 +1051,7 @@
       '<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="product-title" tabindex="-1">' +
         '<div class="dialog-head"><div><h2 id="product-title">Product</h2><p>Stock and pricing at ' + esc(STORE.branch) + '</p></div><button class="icon-btn" type="button" data-modal-close aria-label="Close">' + icon('x') + '</button></div>' +
         '<div class="dialog-body"><div class="product-detail">' +
-          '<span class="prod-thumb cat-' + p.cat + '">' + icon(categoryIcon(p.cat)) + '</span>' +
+          '<span class="prod-thumb cat-' + p.cat + '">' + icon(productIcon(p)) + '</span>' +
           '<div class="product-detail-copy"><h3>' + esc(p.name) + '</h3><p class="sku">' + esc(p.sku) + ' · ' + esc(categoryById(p.cat).label) + '</p>' +
             '<div class="price">' + money(p.price) + ' <small>per ' + esc(p.unit) + '</small></div>' + stockPill(p) + '</div>' +
         '</div><div class="detail-grid">' +
@@ -1189,7 +1216,7 @@
           '<button class="customer-choice" type="button" data-customer-open="payment">' + avatar(customer, 'avatar--sm') +
             '<span class="copy"><strong>' + esc(customer.name) + '</strong><span>' + esc(customer.type === 'walk-in' ? 'Walk-in sale · no account' : customer.phone + ' · ' + customer.location) + '</span></span>' +
             '<span class="change">' + (customer.type === 'walk-in' ? 'Add' : 'Change') + '</span>' + icon('chevron-right') + '</button></div>' +
-        '<div class="pay-section"><div class="pay-section-head"><h3>Payment method</h3><span class="muted" style="font-size:10px">' + price0(total) + '</span></div><div class="method-grid">' + methodHtml + '</div></div>' +
+        '<div class="pay-section"><div class="pay-section-head"><h3>Payment method</h3><span class="muted" style="font-size:11.5px">' + price0(total) + '</span></div><div class="method-grid">' + methodHtml + '</div></div>' +
         '<div class="pay-note">' + icon(note.icon) + '<span>' + note.text + '</span></div>' +
       '</div>' +
       '<div class="pay-foot"><button class="btn btn--secondary btn--back" type="button" data-modal-close>Cancel</button>' +
@@ -1242,9 +1269,9 @@
           return '<button class="provider-card' + (active ? ' is-selected' : '') + '" type="button" data-provider="' + p.name + '" aria-pressed="' + active + '">' +
             '<span class="provider-dot" style="background:' + p.color + '" aria-hidden="true"></span><div><strong>' + p.name + '</strong><span>' + p.hint + '</span></div></button>';
         }).join('') + '</div></div>' +
-      '<div class="pay-section"><div class="pay-section-head"><h3>Customer number</h3><span class="muted" style="font-size:10px">Optional</span></div>' +
+      '<div class="pay-section"><div class="pay-section-head"><h3>Customer number</h3><span class="muted" style="font-size:11.5px">Optional</span></div>' +
         '<input class="input" id="pay-phone" type="tel" autocomplete="off" placeholder="+265 99 000 0000" value="' + esc(phone) + '"></div>' +
-      '<div class="pay-section"><div class="pay-section-head"><h3>Payment reference</h3><span class="muted" style="font-size:10px">Generated if empty</span></div>' +
+      '<div class="pay-section"><div class="pay-section-head"><h3>Payment reference</h3><span class="muted" style="font-size:11.5px">Generated if empty</span></div>' +
         '<input class="input" id="pay-reference" type="text" autocomplete="off" placeholder="e.g. MP241204.1042.A4521" value="' + esc(payState.reference) + '" data-autofocus></div>' +
       '<div class="pay-note">' + icon('smartphone') + '<span>Ask the customer to approve the prompt on their phone, then enter the reference from the confirmation SMS.</span></div>';
   }
@@ -1252,7 +1279,7 @@
   function cardStepBody() {
     return '<div class="pay-section" style="margin-top:0"><div class="pay-section-head"><h3>Card terminal</h3></div>' +
         '<div class="pay-note" style="margin-top:0">' + icon('card') + '<span>Insert, tap or swipe the card on the terminal and wait for approval. Record the reference shown on the slip.</span></div></div>' +
-      '<div class="pay-section"><div class="pay-section-head"><h3>Terminal reference</h3><span class="muted" style="font-size:10px">Generated if empty</span></div>' +
+      '<div class="pay-section"><div class="pay-section-head"><h3>Terminal reference</h3><span class="muted" style="font-size:11.5px">Generated if empty</span></div>' +
         '<input class="input" id="pay-reference" type="text" autocomplete="off" placeholder="e.g. TXN-884120" value="' + esc(payState.reference) + '" data-autofocus></div>' +
       '<div class="pay-note">' + icon('shield') + '<span>The reference links the sale to the acquirer statement during reconciliation.</span></div>';
   }
@@ -1279,7 +1306,7 @@
         '<span class="limit">Limit<strong>' + compactMoney(c.limit) + '</strong></span></button>';
     }).join('');
     var selected = validCreditCustomer();
-    return '<div class="pay-section" style="margin-top:0"><div class="pay-section-head"><h3>Charge to account</h3><span class="muted" style="font-size:10px">' + money0(total) + '</span></div>' +
+    return '<div class="pay-section" style="margin-top:0"><div class="pay-section-head"><h3>Charge to account</h3><span class="muted" style="font-size:11.5px">' + money0(total) + '</span></div>' +
         '<div class="credit-list">' + options + '</div></div>' +
       (selected
         ? '<div class="change-box"><span>Available after this sale</span><strong>' + money0(creditHeadroom(selected) - total) + '</strong></div>'
