@@ -1,52 +1,82 @@
-# KK Investment POS redesign
+# Kingdom Key Retail POS — clickable demo
 
-Static HTML/CSS/JS prototype for a modern, vibrant POS at 390, 430, 768, 820, 1024, 1180, and 1440px. These pages are not wired into Laravel and do not modify the live POS screens.
+A self-contained, front-end-only retail POS prototype for **Kingdom Key Investment Group** (Lilongwe, Malawi). It covers the selling journey, payment capture, receipt, dashboard, inventory and orders on phone, tablet and desktop.
 
-## Open the prototype
+Everything runs from static files. There is no build step, framework, database or network request.
 
-Open `public/pos-redesign/index.html` in a browser, or serve the app and visit:
+## Open it
 
-```text
-/pos-redesign/index.html
+```bash
+php -S 127.0.0.1:8899 -t public/pos-redesign
 ```
 
-The gallery links to each interactive state:
+Then visit <http://127.0.0.1:8899/>. The preview studio is at <http://127.0.0.1:8899/preview.html> and shows live 390 × 844, 1024 × 768 and 1440 × 900 frames.
 
-- Sale: `pos.html?screen=cart`
-- Empty sale: `pos.html?screen=empty`
-- Products: `pos.html?screen=products`
-- Customer: `pos.html?screen=customers`
-- More actions: `pos.html?screen=more`
-- Adjust sale: `pos.html?screen=adjust`
-- Payment: `pos.html?screen=pay`
+## Screens
 
-Add `&reset=1` to clear the saved prototype sale from this browser.
+| Route | Screen |
+| --- | --- |
+| `#/overview` | Trading overview: collections, orders, average basket, credit, needs-attention list, top products |
+| `#/pos` | Product catalogue, category filters, live cart, stock ceilings |
+| `#/inventory` | Stock value, low/out filters, search, sort, product detail |
+| `#/orders` | Paid, credit and mobile/card orders with detail and receipt copy |
+| `#/settings` | Theme colour, light/dark/system mode, store details, demo reset |
+
+The payment flow is a three-step dialog inside the sale: **method + customer → tender/reference → receipt**. On phones it becomes full-screen.
+
+## What the demo actually does
+
+- Adds products to a cart with quantity steppers and hard stock ceilings.
+- Selects a customer, including credit accounts with live headroom.
+- Completes cash, mobile money, card and credit sales.
+- Calculates cash change and validates the received amount.
+- Generates order IDs and payment references.
+- Decrements stock, prepends the order to Orders, updates low/out badges.
+- Adds credit sales to the customer’s outstanding balance and recalculates available headroom.
+- Produces a receipt that can be copied or printed (print CSS outputs a 78 mm slip).
+- Persists cart, stock, credit balances, orders and appearance in `localStorage`.
+- Exports inventory and sales as CSV.
+- Resets all demo data from Settings.
+
+There is no backend, no payment integration, no offline queue and no accounting logic. Sample prices and customers are illustrative.
+
+## Theme connection
+
+The demo deliberately does **not** introduce a competing theme system. It reads the same 14-colour map that UltimatePOS already exposes in *Business Settings → System Settings → Theme Color* (`resources/views/layouts/partials/css.blade.php`) and writes the same `--theme-700`, `--theme-800` and `--theme-900` custom properties (`js/theme.js`).
+
+Component tokens derive from those variables with `color-mix()`:
+
+```css
+--brand: var(--theme-800);
+--brand-soft: color-mix(in srgb, var(--theme-700) 9%, var(--surface));
+```
+
+Nothing hard-codes Kingdom Key green in a component. Changing the theme colour updates buttons, active navigation, charts, receipt marks and focus rings together.
+
+`green` is the default. Light, dark and system modes are an extension of the same token layer: `[data-mode="dark"]` overrides the neutral/surface tokens while brand tokens continue to resolve from `--theme-*`. Preference is stored under `kk-appearance-v1` and applied before first paint by `js/theme.js`.
+
+Demo data uses a separate key, `kk-pos-demo-v1`.
 
 ## Files
 
-- `index.html` — gallery of the prototype states
-- `pos.html` — responsive POS shell and all dialogs
-- `redesign.css` — tokens, phone layout, tablet two-pane layout, PC product table, dialogs
-- `app.js` — sample data and interactions: sale, search, pricing, customers, adjustments, payment, receipts, keyboard shortcuts, saved state
-- `base.css`, `gallery.css` — gallery chrome only
-- `_mobile-preview.html` — local 390 × 844 preview wrapper
+```
+index.html            app shell
+preview.html          phone / tablet / desktop preview studio
+css/base.css          tokens, reset, shell, buttons, forms, modal shell
+css/views.css         dashboard, POS, payment, inventory, orders, settings
+css/responsive.css    breakpoints, motion, print
+js/theme.js           existing-theme bridge + appearance persistence
+js/icons.js           inline Lucide-style icon paths
+js/data.js            sample catalogue, customers, orders, dashboard values
+js/app.js             state, router, views, cart, payment, receipts
+```
 
-The older `prototype.js`, `pos.css`, `pickers.css`, and `sheets.css` are left in place for reference but are not loaded by `pos.html`.
+## Notes and limits
 
-## Behaviour in the prototype
-
-- WIVOKIL × 1 and SHUMBA SUPER × 1 start the sale at K 15,500.00.
-- Unknown prices stay as `K --` until a price is entered; out-of-stock products cannot be added.
-- Search never opens a dropdown over the sale. On phones it opens the full-screen product sheet.
-- `/` or `F2` focuses search, `Enter` adds the top result, `Esc` closes dialogs, and `Ctrl+Enter` opens or confirms payment.
-- The pay bar keeps the total and method visible at every width. Deep green anchors the floating pay bar, with mint and category accents across the sale.
-- Sale state is saved in `localStorage`; the header reports when the device is offline.
-
-## Scope
-
-These are review-only screens. The next step is to map the approved layout back into the real POS Blade partials and `pos.js` while preserving:
-
-- `table#pos_table` and `.product_row`
-- existing input/class names used by `pos.js`
-- tax, discount, shipping, and line-total calculations
-- payment submission and desktop behavior
+- Fonts are the system UI stack; icons are inline SVG. No Google Fonts or icon libraries.
+- Currency is MWK. Shelf prices include 16.5 % VAT; the cart and receipt show the VAT-exclusive subtotal, the tax portion and the total payable.
+- Seed orders are dated relative to when the demo first loads, so “Today” always reads correctly.
+- The theme map is duplicated from the Blade partial on purpose, because this demo is not rendered by Laravel. If the production map changes, update `js/theme.js` to match.
+- Theme selection is local to the browser. In production it would continue to come from the business setting.
+- The three frames in `preview.html` share this browser’s storage. A theme change made inside one frame applies to that frame immediately; the others pick it up when reloaded.
+- Product imagery is abstract iconography, not photography, so the demo stays dependency-free.

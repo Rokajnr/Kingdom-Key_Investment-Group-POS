@@ -1,138 +1,130 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-mode="light" data-mode-choice="light">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#e8f1ec">
-    <title>KK Investment POS — Responsive Prototype</title>
-    <link rel="stylesheet" href="base.css">
-    <link rel="stylesheet" href="gallery.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#085D3A">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Kingdom Key Investment Group retail point-of-sale demo: checkout, payments, dashboard and inventory.">
+  <title>Kingdom Key — Retail POS</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/theme.js"></script>
 </head>
-<body class="gallery-page">
-    <svg class="svg-sprite" aria-hidden="true" focusable="false">
-        <symbol id="i-arrow-right" viewBox="0 0 24 24">
-            <path d="M4 12h16M14 6l6 6-6 6"></path>
-        </symbol>
-    </svg>
+<body data-view="overview">
+  <a class="skip-link" href="#view" data-skip>Skip to content</a>
 
-    <main class="gallery-shell">
-        <span class="gallery-kicker">Static HTML prototype</span>
-        <h1>One sale screen, from phone to counter.</h1>
-        <p class="gallery-intro">
-            A bright, modern POS for a busy trading shop: soft product cards, a floating pay bar,
-            and a dense product table on desktop. The same markup runs from 390px to 1440px, with
-            deep green anchored on the pay bar and mint accents across the sale.
-        </p>
-        <p class="gallery-note">
-            <span><strong>Nothing is wired into Laravel yet.</strong> These are standalone HTML/CSS/JS pages under
-            <code>public/pos-redesign/</code> for reviewing the direction before touching the real POS Blade files.
-            Sample products and customers only; unknown prices show as <code>K --</code>.</span>
-        </p>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="#/overview" aria-label="Kingdom Key home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor"/><path d="M14 10.5v19M26 10.5 15.8 20 26 29.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="29.5" cy="11.5" r="2.6" fill="#E7B34A"/></svg>
+          </span>
+          <span class="brand-text"><strong>Kingdom Key</strong><small>Investment Group</small></span>
+        </a>
+        <button class="icon-btn sidebar-close" data-action="close-menu" aria-label="Close menu" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
 
-        <section class="gallery-grid" aria-label="Prototype screens">
-            <a class="preview-card" href="pos.html?reset=1&screen=cart" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=cart" title="Sale preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">01</span>
-                    <div class="preview-copy">
-                        <h2>Sale</h2>
-                        <p>Soft line cards, quantity controls, line totals, and the floating pay bar.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
+      <button class="store-switch" type="button" data-route="settings" aria-label="Store settings, Lilongwe Main, Register 01, online">
+        <span class="store-icon"><svg class="ic" aria-hidden="true"><use href="#i-store"></use></svg></span>
+        <span class="store-copy"><strong>Lilongwe · Main</strong><small><span class="online-dot" aria-hidden="true"></span>Register 01 · Online</small></span>
+        <svg class="ic store-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </button>
 
-            <a class="preview-card" href="pos.html?reset=1&screen=empty" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=empty" title="Empty sale preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">02</span>
-                    <div class="preview-copy">
-                        <h2>Empty sale</h2>
-                        <p>“No items yet” with one clear way to start browsing products.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
+      <nav class="side-nav" aria-label="Main navigation">
+        <p class="nav-label">Workspace</p>
+        <a class="nav-item" href="#/overview" data-nav="overview">
+          <svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg><span>Overview</span>
+        </a>
+        <a class="nav-item" href="#/pos" data-nav="pos">
+          <svg class="ic" aria-hidden="true"><use href="#i-cart"></use></svg><span>New sale</span>
+          <span class="nav-badge" id="nav-cart-count" hidden>0</span>
+        </a>
+        <a class="nav-item" href="#/inventory" data-nav="inventory">
+          <svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg><span>Inventory</span>
+          <span class="nav-badge nav-badge--warn" id="nav-low-count" hidden>0</span>
+        </a>
+        <a class="nav-item" href="#/orders" data-nav="orders">
+          <svg class="ic" aria-hidden="true"><use href="#i-receipt"></use></svg><span>Orders</span>
+        </a>
+        <p class="nav-label nav-label--second">Manage</p>
+        <a class="nav-item" href="#/settings" data-nav="settings">
+          <svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg><span>Settings</span>
+        </a>
+      </nav>
 
-            <a class="preview-card" href="pos.html?reset=1&screen=products" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=products" title="Products preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">03</span>
-                    <div class="preview-copy">
-                        <h2>Products</h2>
-                        <p>Full-screen sheet on phones; a sortable, dense table on PC.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
+      <div class="sidebar-note">
+        <span class="sidebar-note-icon"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg></span>
+        <div><strong>Demo workspace</strong><p>Sample stock and customers. No payment is processed.</p></div>
+      </div>
 
-            <a class="preview-card" href="pos.html?reset=1&screen=customers" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=customers" title="Customer preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">04</span>
-                    <div class="preview-copy">
-                        <h2>Customer</h2>
-                        <p>Searchable picker with phone numbers and balances only when owed.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
+      <button class="user-row" type="button" data-route="settings">
+        <span class="avatar avatar--sm">CB</span>
+        <span class="user-copy"><strong>Chikondi Banda</strong><small>Store manager</small></span>
+        <svg class="ic" aria-hidden="true"><use href="#i-more"></use></svg>
+      </button>
+    </aside>
 
-            <a class="preview-card" href="pos.html?reset=1&screen=more" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=more" title="More actions preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">05</span>
-                    <div class="preview-copy">
-                        <h2>More actions</h2>
-                        <p>Quotation, hold, credit, and adjust, with cancel kept separate.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
+    <div class="sidebar-scrim" data-action="close-menu" hidden></div>
 
-            <a class="preview-card" href="pos.html?reset=1&screen=adjust" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=adjust" title="Adjust sale preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">06</span>
-                    <div class="preview-copy">
-                        <h2>Adjust sale</h2>
-                        <p>Discount, tax, shipping, and note. Zero rows stay hidden.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
+    <div class="app-main">
+      <header class="topbar">
+        <button class="icon-btn topbar-menu" type="button" data-action="open-menu" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar-heading">
+          <p class="topbar-kicker" id="page-kicker">Workspace</p>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="branch-btn" type="button" data-route="settings">
+            <svg class="ic" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+            <span>Lilongwe · Main</span>
+            <svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </button>
+          <button class="icon-btn has-dot" type="button" data-action="notifications" aria-label="Notifications">
+            <svg class="ic" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="dot" aria-hidden="true"></span>
+          </button>
+          <button class="topbar-avatar" type="button" data-route="settings">
+            <span class="avatar avatar--sm" aria-hidden="true">CB</span>
+            <span class="sr-only">Open settings for Chikondi Banda</span>
+          </button>
+        </div>
+      </header>
 
-            <a class="preview-card" href="pos.html?reset=1&screen=pay" target="_blank" rel="noreferrer">
-                <div class="preview-frame">
-                    <iframe src="pos.html?reset=1&screen=pay" title="Payment preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-                </div>
-                <div class="preview-meta">
-                    <span class="preview-number">07</span>
-                    <div class="preview-copy">
-                        <h2>Payment</h2>
-                        <p>Confirm cash, mobile money, credit, or card before taking payment.</p>
-                    </div>
-                    <span class="preview-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-                </div>
-            </a>
-        </section>
+      <main class="view-root" id="view" tabindex="-1"></main>
+    </div>
 
-        <footer class="gallery-footer">
-            <span>Prototype only · static HTML, CSS, and vanilla JavaScript</span>
-            <span>Open any card in a new tab to interact with it.</span>
-        </footer>
-    </main>
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <a href="#/overview" data-nav="overview" class="bottom-item">
+        <svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg><span>Overview</span>
+      </a>
+      <a href="#/inventory" data-nav="inventory" class="bottom-item">
+        <svg class="ic" aria-hidden="true"><use href="#i-box"></use></svg><span>Stock</span>
+      </a>
+      <a href="#/pos" data-nav="pos" class="bottom-item bottom-sell">
+        <span class="sell-orb"><svg class="ic" aria-hidden="true"><use href="#i-cart"></use></svg><span class="sell-count" id="bottom-cart-count" hidden>0</span></span>
+        <span>Sell</span>
+      </a>
+      <a href="#/orders" data-nav="orders" class="bottom-item">
+        <svg class="ic" aria-hidden="true"><use href="#i-receipt"></use></svg><span>Orders</span>
+      </a>
+      <a href="#/settings" data-nav="settings" class="bottom-item">
+        <svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg><span>Settings</span>
+      </a>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
