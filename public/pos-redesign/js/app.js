@@ -1333,25 +1333,100 @@
 
   var LOGO_SVG = '<svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor"/><path d="M14 10.5v19M26 10.5 15.8 20 26 29.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="29.5" cy="11.5" r="2.6" fill="#E7B34A"/></svg>';
 
+  var RECEIPT_CONFIG = {
+    displayName: 'Kingdom Key Investment Group',
+    address: 'Lilongwe Main · Register 01',
+    contact: '+265 990 000 000',
+    website: 'kingdomkey.mw',
+    taxLabel: 'VAT',
+    taxInfo: '16.5% · TPIN: 123456789',
+    invoiceHeading: 'Tax Invoice',
+    invoicePrefix: 'SALE-',
+    dateLabel: 'Date',
+    customerLabel: 'Customer',
+    salesPersonLabel: 'Served by',
+    tableProductLabel: 'Product',
+    tableQtyLabel: 'Qty',
+    tableUnitPriceLabel: 'Unit Price',
+    tableSubtotalLabel: 'Subtotal',
+    subtotalLabel: 'Subtotal',
+    taxLabel2: 'VAT (16.5%)',
+    totalLabel: 'Total',
+    totalPaidLabel: 'Total Paid',
+    changeLabel: 'Change',
+    footerText: 'Thank you for shopping with Kingdom Key.\nGoods once sold cannot be returned.\nDemo receipt · no payment was processed.'
+  };
+
   function receiptPaper(order) {
-    var items = order.items.map(function (item) {
-      return '<div class="receipt-line"><span>' + esc(item.name) + ' × ' + item.qty + '</span><span class="money">' + price0(item.price * item.qty) + '</span></div>';
-    }).join('');
     var vat = order.total - order.total / (1 + VAT_RATE);
-    return '<div class="receipt-paper" id="receipt-paper">' +
-      '<div class="receipt-brand"><span class="brand-mark">' + LOGO_SVG + '</span><div><strong>' + esc(STORE.name) + '</strong><span>' + esc(STORE.branch) + ' · ' + esc(STORE.register) + '</span></div></div>' +
-      '<div class="receipt-meta"><span>' + esc(order.id) + '</span><span>' + esc(fmtDateTime(order.date)) + '</span></div>' +
-      '<div class="receipt-meta"><span>' + esc(order.customerName) + '</span><span>' + esc(methodLabel(order.method)) + '</span></div>' +
-      '<div class="receipt-lines">' + items + '</div>' +
-      '<div class="receipt-totals">' +
-        '<div class="totals-row"><span>Subtotal (excl. VAT)</span><span class="money">' + money(order.total - vat) + '</span></div>' +
-        '<div class="totals-row is-muted"><span>VAT (16.5%)</span><span class="money">' + money(vat) + '</span></div>' +
-        '<div class="totals-row is-grand"><span>Total paid</span><span class="money">' + money(order.total) + '</span></div>' +
-        (order.reference ? '<div class="totals-row is-muted"><span>Reference</span><span class="money">' + esc(order.reference) + '</span></div>' : '') +
-        (order.cashReceived ? '<div class="totals-row is-muted"><span>Cash received</span><span class="money">' + money(order.cashReceived) + '</span></div>' : '') +
-        (order.cashReceived ? '<div class="totals-row is-muted"><span>Change</span><span class="money">' + money(order.change) + '</span></div>' : '') +
+    var subtotalExcl = order.total - vat;
+    var customer = customerById(order.customerId);
+    var isWalkin = customer && customer.type === 'walk-in';
+
+    // Build line items
+    var rows = order.items.map(function (item, idx) {
+      var lineTotal = item.price * item.qty;
+      return '<tr>' +
+        '<td>' + esc(item.name) + '</td>' +
+        '<td class="text-right">' + esc(item.qty) + ' ' + esc(item.unit) + '</td>' +
+        '<td class="text-right">' + price0(item.price) + '</td>' +
+        '<td class="text-right">' + price0(lineTotal) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Payment method display
+    var methodDisplay = methodLabel(order.method);
+    if (order.reference) methodDisplay += ' (Ref: ' + esc(order.reference) + ')';
+    if (order.cashReceived) methodDisplay += ' · Cash: ' + money(order.cashReceived) + ' · Change: ' + money(order.change);
+
+    return '<div class="receipt-paper classic" id="receipt-paper">' +
+      // Header - Business info
+      '<div class="receipt-header">' +
+        '<div class="receipt-logo"><span class="brand-mark">' + LOGO_SVG + '</span></div>' +
+        '<div class="receipt-business">' +
+          '<h2>' + esc(RECEIPT_CONFIG.displayName) + '</h2>' +
+          '<p class="receipt-address">' + esc(RECEIPT_CONFIG.address) + '</p>' +
+          '<p class="receipt-contact">' + esc(RECEIPT_CONFIG.contact) + ' · ' + esc(RECEIPT_CONFIG.website) + '</p>' +
+          '<p class="receipt-tax-info"><strong>' + esc(RECEIPT_CONFIG.taxLabel) + '</strong> ' + esc(RECEIPT_CONFIG.taxInfo) + '</p>' +
+        '</div>' +
       '</div>' +
-      '<div class="receipt-foot">Thank you for shopping with Kingdom Key.<br>Demo receipt · no payment was processed.</div>' +
+      // Invoice heading
+      '<h3 class="receipt-title">' + esc(RECEIPT_CONFIG.invoiceHeading) + '</h3>' +
+      // Invoice meta
+      '<div class="receipt-meta-grid">' +
+        '<div class="receipt-meta-left">' +
+          '<div><strong>' + esc(RECEIPT_CONFIG.invoicePrefix) + '</strong> ' + esc(order.id) + '</div>' +
+          (!isWalkin ? '<div><strong>' + esc(RECEIPT_CONFIG.customerLabel) + '</strong> ' + esc(order.customerName) + '</div>' : '') +
+          '<div><strong>' + esc(RECEIPT_CONFIG.salesPersonLabel) + '</strong> ' + esc(STORE.cashier) + '</div>' +
+        '</div>' +
+        '<div class="receipt-meta-right">' +
+          '<div><strong>' + esc(RECEIPT_CONFIG.dateLabel) + '</strong> ' + esc(fmtDateTime(order.date)) + '</div>' +
+        '</div>' +
+      '</div>' +
+      // Line items table
+      '<table class="receipt-items-table">' +
+        '<thead><tr>' +
+          '<th>' + esc(RECEIPT_CONFIG.tableProductLabel) + '</th>' +
+          '<th class="text-right">' + esc(RECEIPT_CONFIG.tableQtyLabel) + '</th>' +
+          '<th class="text-right">' + esc(RECEIPT_CONFIG.tableUnitPriceLabel) + '</th>' +
+          '<th class="text-right">' + esc(RECEIPT_CONFIG.tableSubtotalLabel) + '</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>' +
+      // Totals
+      '<div class="receipt-totals">' +
+        '<div class="totals-row"><span>' + esc(RECEIPT_CONFIG.subtotalLabel) + '</span><span class="money">' + money(subtotalExcl) + '</span></div>' +
+        '<div class="totals-row"><span>' + esc(RECEIPT_CONFIG.taxLabel2) + '</span><span class="money">' + money(vat) + '</span></div>' +
+        '<div class="totals-row is-grand"><span>' + esc(RECEIPT_CONFIG.totalLabel) + '</span><span class="money">' + money(order.total) + '</span></div>' +
+      '</div>' +
+      // Payment info
+      '<div class="receipt-payments">' +
+        '<div class="totals-row"><span>' + esc(RECEIPT_CONFIG.totalPaidLabel) + '</span><span class="money">' + money(order.total) + '</span></div>' +
+        (order.cashReceived ? '<div class="totals-row"><span>' + esc(RECEIPT_CONFIG.changeLabel) + '</span><span class="money">' + money(order.change) + '</span></div>' : '') +
+        '<div class="receipt-payment-method">' + esc(methodDisplay) + '</div>' +
+      '</div>' +
+      // Footer
+      '<div class="receipt-footer">' + esc(RECEIPT_CONFIG.footerText).replace(/\n/g, '<br>') + '</div>' +
     '</div>';
   }
 
