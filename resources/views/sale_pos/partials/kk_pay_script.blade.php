@@ -222,6 +222,16 @@
         $cm.one('hidden.bs.modal', function() {
             var $b = $('.kk-customer-col .add_new_customer').first();
             $b.attr('data-name', term).data('name', term).trigger('click');
+            // pos.js fills input#name, which this contact form doesn't have: put the
+            // search into the phone or the first / last name fields instead
+            var $f = $('.contact_modal');
+            if (/^\+?[\d\s-]{6,}$/.test(term)) {
+                $f.find('input[name="mobile"]').val(term);
+            } else if (term) {
+                var words = term.split(/\s+/);
+                $f.find('input[name="first_name"]').val(words.shift());
+                $f.find('input[name="last_name"]').val(words.join(' '));
+            }
         });
         $cm.modal('hide');
     });

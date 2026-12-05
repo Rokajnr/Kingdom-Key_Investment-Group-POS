@@ -212,6 +212,25 @@ body.kk-pos .kk-topbar-menu {
   color: var(--ink-2);
 }
 
+/* Reload: always shown, since the installed app has no browser refresh */
+body.kk-pos .kk-topbar-reload {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink-2);
+}
+body.kk-pos .kk-topbar-reload:hover { border-color: var(--line-strong); color: var(--ink); }
+body.kk-pos .kk-topbar-reload:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+body.kk-pos .kk-topbar-reload.is-loading svg { animation: kk-spin 0.8s linear infinite; }
+body.kk-pos .kk-topbar-reload + .kk-topbar-menu { margin-left: -6px; }
+@keyframes kk-spin { to { transform: rotate(360deg); } }
+
 /* Tool buttons (back, returns, suspended, register, calculator...) as ghost icon buttons */
 body.kk-pos #pos_header_more_options {
   flex: 0 1 auto;

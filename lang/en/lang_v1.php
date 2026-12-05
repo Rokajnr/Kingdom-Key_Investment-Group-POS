@@ -1701,6 +1701,8 @@ return [
     'pos_sale_empty' => 'Your sale is empty',
     'pos_sale_empty_hint' => 'Tap a product or scan a barcode to add it.',
     'pos_menu' => 'Menu',
+    'pos_reload' => 'Reload',
+    'pos_reload_confirm' => 'Reload the page? The items in this sale will be cleared.',
 
     // Kingdom Key payment dialog
     'pos_take_payment' => 'Take payment',

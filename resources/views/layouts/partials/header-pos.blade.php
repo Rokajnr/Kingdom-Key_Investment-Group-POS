@@ -61,6 +61,12 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="kk-clock-keys hover-q" width="15" height="15" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('sale_pos.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M2 6m0 2a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z"/><path d="M6 10l0 .01"/><path d="M10 10l0 .01"/><path d="M14 10l0 .01"/><path d="M18 10l0 .01"/><path d="M6 14l0 .01"/><path d="M18 14l0 .01"/><path d="M10 14l4 0"/></svg>
                 </span>
             </div>
+            {{-- Reload: the installed app (PWA) has no browser refresh; asks first when the cart has items --}}
+            <button type="button" class="kk-topbar-reload" title="@lang('lang_v1.pos_reload')" data-confirm="@lang('lang_v1.pos_reload_confirm')"
+                onclick="if (!document.querySelector('#pos_table tr.product_row') || window.confirm(this.getAttribute('data-confirm'))) { this.classList.add('is-loading'); window.location.reload(); }">
+                <span class="sr-only">@lang('lang_v1.pos_reload')</span>
+                <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
             <button type="button" class="kk-topbar-menu" aria-controls="pos_header_more_options" aria-expanded="false"
                 onclick="var h=this.closest('.pos-header');h.classList.toggle('kk-menu-open');this.setAttribute('aria-expanded', h.classList.contains('kk-menu-open') ? 'true' : 'false');">
                 <span class="sr-only">@lang('lang_v1.pos_menu')</span>

@@ -168,39 +168,5 @@
 
 
 
-<!-- Kingdom Key POS Pull to Refresh -->
-<script src="{{ asset('js/pulltorefresh.min.js?v=1') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var scrollContainer = document.getElementById('scrollable-container');
 
-        if (
-            window.PullToRefresh &&
-            scrollContainer &&
-            !window.kkPosPullToRefreshInitialized
-        ) {
-            window.PullToRefresh.init({
-                mainElement: '#scrollable-container',
-                triggerElement: '#scrollable-container',
-                distThreshold: 70,
-                distMax: 100,
-                distReload: 55,
-                distIgnore: 10,
-                refreshTimeout: 300,
-                instructionsPullToRefresh: 'Pull down to refresh',
-                instructionsReleaseToRefresh: 'Release to refresh',
-                instructionsRefreshing: 'Refreshing...',
-                shouldPullToRefresh: function () {
-                    return this.mainElement.scrollTop <= 0;
-                },
-                onRefresh: function () {
-                    window.location.reload();
-                }
-            });
-
-            window.kkPosPullToRefreshInitialized = true;
-        }
-    });
-</script>
-<!-- End Kingdom Key POS Pull to Refresh -->
 
