@@ -50,7 +50,7 @@ return [
 
     'pos_recent_transactions_display_limit' => env('POS_RECENT_TRANSACTIONS_DISPLAY_LIMIT', 10), //Controls how many recent transactions are shown in POS recent transactions list default is 10
 
-    'pos_redesign_enabled' => env('POS_REDESIGN_ENABLED', true), //Kingdom Key POS screen at /pos/app
+    'pos_redesign_enabled' => env('POS_REDESIGN_ENABLED', false), //Retired standalone POS at /pos/app; the classic POS carries the design (public/css/kk-pos.css)
 
     'default_date_format' => 'm/d/Y', //Default date format to be used if session is not set. All valid formats can be found on https://www.php.net/manual/en/function.date.php
 

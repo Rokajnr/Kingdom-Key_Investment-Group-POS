@@ -1,49 +1,43 @@
+{{-- Featured product tiles; same markup and hooks as product_list.blade.php --}}
 @foreach($featured_products as $variation)
 	@php
-		$enable_stock = !empty($variation->product) ? $variation->product->enable_stock : 0;
-		$unit_short_name = '';
-		if (!empty($variation->product) && !empty($variation->product->unit)) {
-			$unit_short_name = $variation->product->unit->short_name;
+		$product = $variation->product;
+		$enable_stock = !empty($product) ? $product->enable_stock : 0;
+		$unit_short_name = (!empty($product) && !empty($product->unit)) ? $product->unit->short_name : '';
+		$tile_name = (!empty($product) ? $product->name : '') . (!empty($product) && $product->type == 'variable' ? ' - ' . $variation->name : '');
+		$is_out = $enable_stock && $variation->qty_available <= 0;
+		$is_low = $enable_stock && !$is_out && !empty($product->alert_quantity) && $variation->qty_available <= $product->alert_quantity;
+		$tile_image = null;
+		if (count($variation->media) > 0) {
+			$tile_image = $variation->media->first()->display_url;
+		} elseif (!empty($product) && !empty($product->image)) {
+			$tile_image = $product->image_url;
 		}
 	@endphp
-	<div class="col-md-3 col-xs-4 no-print !tw-px-[3px]">
-		<div class="product_box tw-w-full tw-mb-1 tw-text-center tw-cursor-pointer tw-font-semibold tw-bg-white tw-rounded-lg tw-p-1 tw-border tw-border-[#fde68a] tw-shadow-[0_1px_3px_rgba(0,0,0,0.06)] tw-transition-all tw-duration-150 hover:-tw-translate-y-px hover:tw-shadow-[0_4px_12px_rgba(0,0,0,0.1)] active:tw-scale-[0.97] @if($enable_stock && $variation->qty_available <= 0) product_out_of_stock !tw-bg-[#f3f4f6] tw-opacity-60 @endif" data-toggle="tooltip" data-placement="bottom" data-variation_id="{{$variation->id}}" title="{{$variation->full_name}}">
+	<div class="col-md-3 col-xs-4 no-print kk-tile-col">
+		<div class="product_box kk-tile is-featured @if($is_out) product_out_of_stock is-out @endif @if($is_low) is-low @endif"
+			data-variation_id="{{$variation->id}}" role="button" tabindex="0" title="{{$variation->full_name}}">
 
-		<div class="image-container tw-h-[58px] tw-mx-auto tw-w-full tw-mb-[3px]"
-			style="background-image: url(
-					@if(count($variation->media) > 0)
-						{{$variation->media->first()->display_url}}
-					@elseif(!empty($variation->product->image_url))
-						{{$variation->product->image_url}}
-					@else
-						{{asset('/img/default.png')}}
-					@endif
-				);
-			background-repeat: no-repeat; background-position: center;
-			background-size: contain;">
-
-		</div>
-
-		<div class="text_div tw-mt-0.5">
-			<small class="text text-muted tw-w-full tw-line-clamp-1 !tw-leading-[13px] tw-max-h-[13px] !tw-text-[11px]">{{$variation->product->name}}
-			@if($variation->product->type == 'variable')
-				- {{$variation->name}}
-			@endif
-			</small>
-
-			<small class="text-muted">
-				({{$variation->sub_sku}})
-			</small><br>
-			<small class="text-muted" style="font-size: 10px;">
-				@if($enable_stock)
-					{{ @num_format($variation->qty_available) }} {{$unit_short_name}} @lang('lang_v1.in_stock')
-				@else
-					--
+			<div class="kk-tile-thumb @if(empty($tile_image)) is-placeholder @endif" @if(!empty($tile_image)) style="background-image: url('{{$tile_image}}');" @endif>
+				@if(empty($tile_image))
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>
 				@endif
-			</small><br>
-			<span class="product_price !tw-text-[11px] tw-font-bold tw-text-[#15803d] tw-leading-[13px] tw-whitespace-nowrap tw-overflow-hidden tw-text-ellipsis">@format_currency($variation->sell_price_inc_tax)</span>
-		</div>
+				@if($enable_stock)
+					<span class="kk-stock-tag @if($is_out) is-out @elseif($is_low) is-low @endif">
+						@if($is_out)
+							@lang('lang_v1.pos_out_of_stock')
+						@else
+							{{ __('lang_v1.pos_stock_left', ['qty' => @num_format($variation->qty_available), 'unit' => $unit_short_name]) }}
+						@endif
+					</span>
+				@endif
+			</div>
 
+			<div class="kk-tile-body">
+				<span class="kk-tile-name">{{$tile_name}}</span>
+				<span class="kk-tile-sku">{{$variation->sub_sku}}</span>
+				<span class="kk-tile-price product_price">@format_currency($variation->sell_price_inc_tax)</span>
+			</div>
 		</div>
 	</div>
 @endforeach

@@ -1881,6 +1881,7 @@ class SellPosController extends Controller
                 'p.name',
                 'p.type',
                 'p.enable_stock',
+                'p.alert_quantity',
                 'p.image as product_image',
                 'variations.id',
                 'variations.name as variation',
