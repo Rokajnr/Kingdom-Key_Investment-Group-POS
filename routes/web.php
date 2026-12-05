@@ -76,8 +76,10 @@ use Illuminate\Support\Facades\Route;
 include_once 'install_r.php';
 
 Route::middleware(['setData'])->group(function () {
+    // No public landing page: the site address goes straight to sign-in, or to the
+    // dashboard for someone already signed in.
     Route::get('/', function () {
-        return view('welcome');
+        return auth()->check() ? redirect('/home') : redirect()->route('login');
     });
 
     /*
