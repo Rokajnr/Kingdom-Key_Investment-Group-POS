@@ -19,12 +19,13 @@ return [
     */
 
     'manifest' => [
-        'name' => 'Kingdom Key POS',
-        'short_name' => 'KK POS',
-        'background_color' => '#067647',
+        // Set per install in .env, then run php artisan erag:update-manifest
+        'name' => env('PWA_NAME', env('APP_NAME', 'POS')),
+        'short_name' => env('PWA_SHORT_NAME', env('PWA_NAME', env('APP_NAME', 'POS'))),
+        'background_color' => env('PWA_THEME_COLOR', '#067647'),
         'display' => 'standalone',
         'description' => 'Point of Sale and Inventory Management System',
-        'theme_color' => '#067647',
+        'theme_color' => env('PWA_THEME_COLOR', '#067647'),
         'icons' => [
             [
 

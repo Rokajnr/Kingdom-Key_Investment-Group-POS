@@ -1780,4 +1780,14 @@ return [
     'pos_no_customers_found' => 'No customers match. Try a phone number, or add a new customer.',
     'pos_type_to_search' => 'Type a name or phone number to find a customer.',
     'pos_selected' => 'Selected',
+    // Sign-in page
+    'login_title' => 'Sign in',
+    'login_subtitle' => 'Welcome back. Sign in to :name to continue.',
+    'login_show_password' => 'Show password',
+    'login_hide_password' => 'Hide password',
+    'login_brand_eyebrow' => 'Point of sale and back office',
+    'login_brand_headline' => 'Every sale, every branch, in one place.',
+    'login_point_sell' => 'Sell fast at the counter, on any device',
+    'login_point_stock' => 'Stock that updates with every sale',
+    'login_point_reports' => 'Daily cash, registers and reports',
 ];

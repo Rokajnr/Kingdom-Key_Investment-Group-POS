@@ -1,0 +1,347 @@
+/* ==========================================================================
+   Kingdom Key sign-in page (resources/views/layouts/auth_login.blade.php)
+   Brand panel in the business theme colour beside a light form; on phones the
+   panel becomes a band above the form. Scoped to body.kk-login.
+   ========================================================================== */
+body.kk-login {
+  --brand: var(--theme-800, #085d3a);
+  --brand-strong: var(--theme-900, #074d31);
+  --brand-bright: var(--theme-700, #067647);
+  --brand-soft: color-mix(in srgb, var(--theme-700, #067647) 12%, #ffffff);
+  --canvas: #f2f4f1;
+  --surface: #ffffff;
+  --surface-2: #f7f9f6;
+  --ink: #14211b;
+  --ink-2: #45524b;
+  --ink-3: #5c6a62;
+  --line: #dfe4de;
+  --line-strong: #c9d1c8;
+  --danger: #b23a37;
+  --danger-soft: color-mix(in srgb, #b23a37 9%, #ffffff);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html:has(body.kk-login) { background: var(--canvas, #f2f4f1); height: auto; }
+body.kk-login *, body.kk-login *::before, body.kk-login *::after { box-sizing: border-box; }
+
+body.kk-login .kk-login-shell {
+  display: grid;
+  grid-template-columns: minmax(380px, 46%) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- Brand panel ---------- */
+body.kk-login .kk-login-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 40px 48px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--brand-bright) 70%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, #000 28%, transparent) 0%, transparent 70%),
+    var(--brand-strong);
+  color: #fff;
+  isolation: isolate;
+}
+body.kk-login .kk-login-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(160deg, #000 0%, transparent 70%);
+          mask-image: linear-gradient(160deg, #000 0%, transparent 70%);
+}
+body.kk-login .kk-login-brand::after {
+  content: "";
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  z-index: -1;
+  width: 380px;
+  height: 380px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 60px rgba(255, 255, 255, 0.03), 0 0 0 120px rgba(255, 255, 255, 0.025);
+}
+body.kk-login .kk-login-brand-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+body.kk-login .kk-login-logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 64px;
+  max-width: 200px;
+  height: 64px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+}
+body.kk-login .kk-login-logo img { display: block; max-width: 100%; max-height: 48px; object-fit: contain; }
+body.kk-login .kk-login-logo.is-initials { width: 64px; padding: 0; color: var(--brand); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+body.kk-login .kk-login-brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+
+body.kk-login .kk-login-brand-copy { max-width: 440px; }
+body.kk-login .kk-login-eyebrow {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+body.kk-login .kk-login-headline {
+  margin: 0 0 26px;
+  font-size: clamp(28px, 3.1vw, 40px);
+  font-weight: 760;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+body.kk-login .kk-login-points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+body.kk-login .kk-login-points li {
+  position: relative;
+  padding-inline-start: 32px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+body.kk-login .kk-login-points li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+body.kk-login .kk-login-brand-foot { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }
+
+/* ---------- Form side ---------- */
+body.kk-login .kk-login-main { display: flex; flex-direction: column; min-width: 0; padding: 20px 28px 32px; }
+body.kk-login .kk-login-topbar { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-height: 44px; }
+body.kk-login .kk-login-toplink { font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+body.kk-login .kk-login-lang .tw-dw-dropdown { margin: 0 !important; }
+body.kk-login .kk-login-lang summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2) !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+body.kk-login .kk-login-lang summary::-webkit-details-marker { display: none; }
+body.kk-login .kk-login-lang summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.6;
+}
+body.kk-login .kk-login-lang ul { border: 1px solid var(--line); }
+body.kk-login .kk-login-lang ul a { color: var(--ink); font-size: 13.5px; }
+
+body.kk-login .kk-login-panel { display: grid; place-items: center; flex: 1; padding: 24px 0; }
+body.kk-login .kk-login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 36px 30px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 2px 4px rgba(16, 28, 20, 0.04), 0 30px 60px -32px rgba(16, 28, 20, 0.32);
+}
+body.kk-login .kk-login-head { margin-bottom: 26px; }
+body.kk-login .kk-login-head h1 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+body.kk-login .kk-login-head p { margin: 0; color: var(--ink-3); font-size: 14px; line-height: 1.5; }
+
+body.kk-login .kk-login-form { display: grid; gap: 18px; }
+body.kk-login .kk-field { display: grid; gap: 7px; margin: 0; }
+body.kk-login .kk-field label,
+body.kk-login .kk-field-label-row label { margin: 0; color: var(--ink); font-size: 13px; font-weight: 650; }
+body.kk-login .kk-field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+body.kk-login .kk-input-wrap { position: relative; }
+body.kk-login .kk-input-wrap > svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+body.kk-login .kk-input-wrap input {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin: 0;
+  padding: 0 14px;
+  padding-inline-start: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  outline: none;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: none;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+body.kk-login .kk-input-wrap input#password { padding-inline-end: 52px; }
+body.kk-login .kk-input-wrap input::placeholder { color: #8a968f; font-weight: 400; }
+body.kk-login .kk-input-wrap input:hover { border-color: #b3bdb3; }
+body.kk-login .kk-input-wrap input:focus { border-color: var(--brand-bright); box-shadow: 0 0 0 4px var(--brand-soft); }
+body.kk-login .kk-input-wrap:focus-within > svg { color: var(--brand-bright); }
+body.kk-login .kk-field.has-error input { border-color: var(--danger); }
+body.kk-login .kk-field.has-error input:focus { box-shadow: 0 0 0 4px var(--danger-soft); }
+body.kk-login .kk-field-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+body.kk-login .kk-reveal {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+body.kk-login .kk-reveal:hover { background: var(--surface-2); color: var(--ink); }
+body.kk-login .kk-reveal:focus-visible { outline: 2px solid var(--brand-bright); outline-offset: 1px; }
+body.kk-login .kk-reveal .kk-eye-off,
+body.kk-login .kk-reveal[aria-pressed="true"] .kk-eye { display: none; }
+body.kk-login .kk-reveal[aria-pressed="true"] .kk-eye-off { display: block; }
+
+body.kk-login .kk-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 32px;
+  margin: -4px 0 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+body.kk-login .kk-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+body.kk-login .kk-login-link { color: var(--brand-bright); font-size: 13px; font-weight: 650; text-decoration: none; }
+body.kk-login .kk-login-link:hover { color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
+body.kk-login .kk-login-link:focus-visible { outline: 2px solid var(--brand-bright); outline-offset: 2px; border-radius: 4px; }
+
+body.kk-login .kk-login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 54px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 12px 24px -14px color-mix(in srgb, var(--brand) 85%, transparent);
+  transition: background 0.15s var(--ease), transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+body.kk-login .kk-login-submit svg { transition: transform 0.2s var(--ease); }
+body.kk-login .kk-login-submit:hover { background: var(--brand-strong); }
+body.kk-login .kk-login-submit:hover svg { transform: translateX(3px); }
+body.kk-login .kk-login-submit:active { transform: translateY(1px); }
+body.kk-login .kk-login-submit:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; }
+body.kk-login .kk-login-submit[aria-busy="true"] { opacity: 0.75; cursor: progress; }
+body.kk-login .kk-login-submit[aria-busy="true"] svg { animation: kk-login-nudge 0.9s var(--ease) infinite; }
+@keyframes kk-login-nudge { 50% { transform: translateX(4px); } }
+
+body.kk-login .kk-login-alt { margin: 22px 0 0; color: var(--ink-3); font-size: 13.5px; text-align: center; }
+
+/* ---------- Tablets and phones: the panel becomes a band above the form ---------- */
+@media (max-width: 959.98px) {
+  body.kk-login .kk-login-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  body.kk-login .kk-login-brand { gap: 18px; padding: 22px 22px 64px; }
+  body.kk-login .kk-login-brand::after { width: 260px; height: 260px; right: -90px; bottom: -140px; }
+  body.kk-login .kk-login-brand-copy { max-width: none; }
+  body.kk-login .kk-login-eyebrow { margin-bottom: 6px; font-size: 11px; }
+  body.kk-login .kk-login-headline { margin: 0; font-size: 22px; }
+  body.kk-login .kk-login-points,
+  body.kk-login .kk-login-brand-foot { display: none; }
+  body.kk-login .kk-login-logo { min-width: 52px; height: 52px; border-radius: 15px; padding: 6px 10px; }
+  body.kk-login .kk-login-logo img { max-height: 40px; }
+  body.kk-login .kk-login-logo.is-initials { width: 52px; font-size: 18px; }
+  body.kk-login .kk-login-shell { position: relative; }
+  body.kk-login .kk-login-brand-top { padding-inline-end: 124px; }
+  body.kk-login .kk-login-main { margin-top: -44px; padding: 0 16px 28px; }
+  body.kk-login .kk-login-topbar { position: absolute; top: 29px; inset-inline-end: 16px; z-index: 2; min-height: 0; }
+  body.kk-login .kk-login-card { position: relative; z-index: 1; }
+  body.kk-login .kk-login-lang summary { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.12); color: #fff !important; }
+  body.kk-login .kk-login-toplink { color: #fff; }
+  body.kk-login .kk-login-panel { place-items: start center; padding: 0; }
+  body.kk-login .kk-login-card { padding: 26px 22px 24px; border-radius: 22px; }
+  body.kk-login .kk-login-head { margin-bottom: 20px; }
+  body.kk-login .kk-login-head h1 { font-size: 23px; }
+}
+@media (max-width: 380px) {
+  body.kk-login .kk-login-brand-name { font-size: 15px; }
+  body.kk-login .kk-login-headline { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.kk-login * { transition: none !important; animation: none !important; }
+}
