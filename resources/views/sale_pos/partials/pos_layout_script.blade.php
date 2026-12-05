@@ -136,10 +136,16 @@
             el.textContent = count === 0 ? el.getAttribute('data-label-empty') : itemsLabel() + (customer ? ' · ' + customer : '');
         });
 
-        // Big pay button: "Pay K 43,000" / "Cash · K 43,000"
+        // Big pay button: "Pay" and, beside it, "K 43,000"
         $all('[data-kk-pay-label]').forEach(function(el) {
-            el.textContent = count === 0 ? el.getAttribute('data-label-empty') : el.getAttribute('data-label') + ' ' + total;
             var btn = el.closest('button');
+            var amount = btn && btn.querySelector('[data-kk-btn-amount]');
+            if (amount) {
+                el.textContent = count === 0 ? el.getAttribute('data-label-empty') : el.getAttribute('data-label');
+                amount.textContent = count === 0 ? '' : total;
+            } else {
+                el.textContent = count === 0 ? el.getAttribute('data-label-empty') : el.getAttribute('data-label') + ' ' + total;
+            }
             if (btn) btn.classList.toggle('is-empty', count === 0);
         });
 

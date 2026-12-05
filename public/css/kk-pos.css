@@ -2210,6 +2210,70 @@ body.kk-pos .kk-card.is-out .kk-card-flag { filter: none; }
   body.kk-pos .kk-card-body { padding: 9px 10px 10px; }
 }
 
+/* ==========================================================================
+   Round 3: the Pay button, and touch targets from the audit.
+   ========================================================================== */
+
+/* ---------- Pay: the action the whole screen leads to ----------------------
+   "Pay" on the left, the amount large on the right, a forward arrow. */
+body.kk-pos .kk-btn-pay,
+body.kk-pos.kk-sheet .kk-btn-pay {
+  justify-content: flex-start;
+  gap: 10px;
+  height: auto;
+  min-height: 56px;
+  padding: 0 16px 0 20px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 720;
+  white-space: nowrap;
+  transition: background 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.12s var(--ease);
+}
+body.kk-pos .kk-btn-pay:active { transform: scale(0.985); }
+body.kk-pos .kk-btn-pay:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 2px; }
+body.kk-pos .kk-btn-pay-amount {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 20px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+body.kk-pos .kk-btn-pay-arrow { flex: none; transition: transform 0.16s var(--ease); }
+body.kk-pos .kk-btn-pay:hover .kk-btn-pay-arrow { transform: translateX(2px); }
+body.kk-pos .kk-btn-pay.is-empty { justify-content: center; font-size: 14px; font-weight: 650; }
+body.kk-pos .kk-btn-pay.is-empty .kk-btn-pay-amount,
+body.kk-pos .kk-btn-pay.is-empty .kk-btn-pay-arrow { display: none; }
+body.kk-pos .kk-more-toggle,
+body.kk-pos.kk-sheet .kk-more-toggle { width: 56px; height: 56px; border-radius: 14px; }
+@media (max-width: 359.98px) {
+  body.kk-pos .kk-btn-pay { padding: 0 12px 0 16px; }
+  body.kk-pos .kk-btn-pay-amount { font-size: 18px; }
+}
+
+/* Phone and tablet pay bar: Pay matches the card's button */
+body.kk-pos .kk-paybar-pay { height: 52px; padding: 0 22px; border-radius: 14px; font-size: 16px; font-weight: 720; }
+
+/* ---------- Touch targets --------------------------------------------------
+   Text links keep their look but get a taller hit area. */
+body.kk-pos .kk-link { min-height: 32px; margin: -7px 0; padding: 7px 0; }
+
+/* Touch screens (phones, tablets, counter terminals): 40-44px controls */
+@media (pointer: coarse) {
+  body.kk-pos .kk-topbar-reload,
+  body.kk-pos .kk-topbar-menu { width: 44px; height: 44px; }
+  body.kk-pos .kk-chip { min-height: 40px; }
+  body.kk-pos .kk-cart #pos_table .input-number .btn,
+  body.kk-pos.kk-sheet .kk-cart #pos_table .input-number .btn { width: 40px; height: 40px; }
+  body.kk-pos .kk-cart #pos_table .input-number .pos_quantity,
+  body.kk-pos.kk-sheet .kk-cart #pos_table .input-number .pos_quantity { height: 40px !important; }
+  body.kk-pos .kk-cart #pos_table .pos_remove_row,
+  body.kk-pos .kk-icon-btn.js-pos-cancel { width: 40px !important; height: 40px !important; }
+  body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-zero { height: 32px; padding: 0 12px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.kk-pos .kk-card,
   body.kk-pos .kk-btn,
@@ -2219,6 +2283,8 @@ body.kk-pos .kk-card.is-out .kk-card-flag { filter: none; }
   body.kk-pos .kk-success-orb,
   body.kk-pos .kk-pay-progress span { transition: none !important; animation: none !important; }
   body.kk-pos .kk-card:hover { transform: none; }
+  body.kk-pos .kk-btn-pay:hover .kk-btn-pay-arrow,
+  body.kk-pos .kk-btn-pay:active { transform: none; }
 }
 
 @media print {

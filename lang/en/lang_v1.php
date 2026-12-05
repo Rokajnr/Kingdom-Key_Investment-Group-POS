@@ -1703,6 +1703,10 @@ return [
     'pos_menu' => 'Menu',
     'pos_reload' => 'Reload',
     'pos_reload_confirm' => 'Reload the page? The items in this sale will be cleared.',
+    'pos_decrease_qty' => 'Decrease quantity of :name',
+    'pos_increase_qty' => 'Increase quantity of :name',
+    'pos_quantity_of' => 'Quantity of :name',
+    'pos_remove_item' => 'Remove :name',
 
     // Kingdom Key payment dialog
     'pos_take_payment' => 'Take payment',

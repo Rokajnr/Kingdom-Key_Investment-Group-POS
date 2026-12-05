@@ -71,8 +71,10 @@
         @endif
 
         <button type="button" class="kk-btn kk-btn--primary kk-btn-pay" data-kk-primary-pay data-kk-pay-open>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5"/><path d="M18 9.5v5"/></svg>
-            <span data-kk-pay-label data-label-empty="@lang('lang_v1.pos_add_items_to_pay')" data-label="@lang('lang_v1.pos_pay')">@lang('lang_v1.pos_add_items_to_pay')</span>
+            {{-- "Pay" on the left, the amount large on the right; pos_layout_script fills both --}}
+            <span class="kk-btn-pay-word" data-kk-pay-label data-label-empty="@lang('lang_v1.pos_add_items_to_pay')" data-label="@lang('lang_v1.pos_pay')">@lang('lang_v1.pos_add_items_to_pay')</span>
+            <span class="kk-btn-pay-amount" data-kk-btn-amount></span>
+            <svg class="kk-btn-pay-arrow" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </button>
     </div>
 </div>
