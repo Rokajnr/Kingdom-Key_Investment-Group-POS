@@ -1,49 +1,52 @@
+{{--
+	Product tiles for the POS product grid (styled in public/css/kk-pos.css).
+	pos.js adds a product to the cart on click of div.product_box, using
+	data-variation_id; keep both.
+--}}
 @forelse($products as $product)
-	<div class="col-md-3 col-xs-4 no-print !tw-px-[3px]">
-		<div class="product_box tw-w-full tw-mb-1 tw-text-center tw-cursor-pointer tw-font-semibold tw-bg-white tw-rounded-lg tw-p-1 tw-border tw-border-[#e5e7eb] tw-shadow-[0_1px_3px_rgba(0,0,0,0.06)] tw-transition-all tw-duration-150 hover:-tw-translate-y-px hover:tw-shadow-[0_4px_12px_rgba(0,0,0,0.1)] active:tw-scale-[0.97] @if($product->enable_stock && $product->qty_available <= 0) product_out_of_stock !tw-bg-[#f3f4f6] tw-opacity-60 @endif" data-variation_id="{{$product->id}}" title="{{$product->name}} @if($product->type == 'variable')- {{$product->variation}} @endif {{ '(' . $product->sub_sku . ')'}} @if(!empty($show_prices)) @lang('lang_v1.default') - @format_currency($product->selling_price) @foreach($product->group_prices as $group_price) @if(array_key_exists($group_price->price_group_id, $allowed_group_prices)) {{$allowed_group_prices[$group_price->price_group_id]}} - @format_currency($group_price->price_inc_tax) @endif @endforeach @endif">
+	@php
+		$tile_name = $product->name . ($product->type == 'variable' ? ' - ' . $product->variation : '');
+		$is_out = $product->enable_stock && $product->qty_available <= 0;
+		$is_low = $product->enable_stock && !$is_out && !empty($product->alert_quantity) && $product->qty_available <= $product->alert_quantity;
+		$tile_image = null;
+		if (count($product->media) > 0) {
+			$tile_image = $product->media->first()->display_url;
+		} elseif (!empty($product->product_image)) {
+			$tile_image = asset('/uploads/img/' . rawurlencode($product->product_image));
+		}
+	@endphp
+	<div class="col-md-3 col-xs-4 no-print kk-tile-col">
+		<div class="product_box kk-tile @if($is_out) product_out_of_stock is-out @endif @if($is_low) is-low @endif"
+			data-variation_id="{{$product->id}}" role="button" tabindex="0"
+			title="{{$tile_name}} {{ '(' . $product->sub_sku . ')'}} @if(!empty($show_prices)) @lang('lang_v1.default') - @format_currency($product->selling_price) @foreach($product->group_prices as $group_price) @if(array_key_exists($group_price->price_group_id, $allowed_group_prices)) {{$allowed_group_prices[$group_price->price_group_id]}} - @format_currency($group_price->price_inc_tax) @endif @endforeach @endif">
 
-		<div class="image-container tw-h-[58px] tw-mx-auto tw-w-full tw-mb-[3px]"
-			style="background-image: url(
-					@if(count($product->media) > 0)
-						{{$product->media->first()->display_url}}
-					@elseif(!empty($product->product_image))
-						{{asset('/uploads/img/' . rawurlencode($product->product_image))}}
-					@else
-						{{asset('/img/default.png')}}
-					@endif
-				);
-			background-repeat: no-repeat; background-position: center;
-			background-size: contain;">
-
-		</div>
-
-		<div class="text_div tw-mt-0.5">
-			<small class="text text-muted tw-w-full tw-line-clamp-1 !tw-leading-[13px] tw-max-h-[13px] !tw-text-[11px]">{{$product->name}}
-			@if($product->type == 'variable')
-				- {{$product->variation}}
-			@endif
-			</small>
-
-			<small class="text-muted">
-				({{$product->sub_sku}})
-			</small><br>
-			<small class="text-muted" style="font-size: 10px;">
-				@if($product->enable_stock)
-				{{ @num_format($product->qty_available) }} {{$product->unit}} @lang('lang_v1.in_stock')
-				@else
-					--
+			<div class="kk-tile-thumb @if(empty($tile_image)) is-placeholder @endif" @if(!empty($tile_image)) style="background-image: url('{{$tile_image}}');" @endif>
+				@if(empty($tile_image))
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>
 				@endif
-			</small><br>
-			@if(!empty($show_prices))
-				<span class="product_price !tw-text-[11px] tw-font-bold tw-text-[#15803d] tw-leading-[13px] tw-whitespace-nowrap tw-overflow-hidden tw-text-ellipsis">@format_currency($product->selling_price)</span>
-			@endif
-		</div>
+				@if($product->enable_stock)
+					<span class="kk-stock-tag @if($is_out) is-out @elseif($is_low) is-low @endif">
+						@if($is_out)
+							@lang('lang_v1.pos_out_of_stock')
+						@else
+							{{ __('lang_v1.pos_stock_left', ['qty' => @num_format($product->qty_available), 'unit' => $product->unit]) }}
+						@endif
+					</span>
+				@endif
+			</div>
 
+			<div class="kk-tile-body">
+				<span class="kk-tile-name">{{$tile_name}}</span>
+				<span class="kk-tile-sku">{{$product->sub_sku}}</span>
+				@if(!empty($show_prices))
+					<span class="kk-tile-price product_price">@format_currency($product->selling_price)</span>
+				@endif
+			</div>
 		</div>
 	</div>
 @empty
 	<input type="hidden" id="no_products_found">
-	<div class="col-md-12">
+	<div class="col-md-12 kk-tile-empty">
 		<h4 class="text-center">
 			@lang('lang_v1.no_products_to_display')
 		</h4>

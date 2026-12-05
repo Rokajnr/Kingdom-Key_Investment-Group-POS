@@ -1,5 +1,10 @@
 # Kingdom Key POS screen
 
+> **Retired.** The Kingdom Key design now lives in UltimatePOS's own POS screen
+> (`/pos/create`), through `public/css/kk-pos.css` and the product tile partials,
+> so every classic POS feature keeps working. This screen is off unless
+> `POS_REDESIGN_ENABLED=true`, and is kept for reference.
+
 The redesigned POS that ships inside UltimatePOS at `/pos/app`. It keeps the
 audited Kingdom Key look — strong theme colour, inline SVG icons, colourful
 metrics, phone/tablet/desktop layouts — while reading products, stock, customers,

@@ -36,10 +36,15 @@
 
     @yield('css')
 
+    @if ($pos_layout)
+        {{-- Kingdom Key POS skin, scoped to body.kk-pos --}}
+        <link rel="stylesheet" href="{{ asset('css/kk-pos.css?v=' . $asset_v . '-' . @filemtime(public_path('css/kk-pos.css'))) }}">
+    @endif
+
     @PwaHead
 </head>
 <body
-    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 @if ($pos_layout) hold-transition lockscreen @else hold-transition skin-@if (!empty(session('business.theme_color'))){{ session('business.theme_color') }}@else{{ 'blue-light' }} @endif sidebar-mini @endif" >
+    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 @if ($pos_layout) hold-transition lockscreen kk-pos @else hold-transition skin-@if (!empty(session('business.theme_color'))){{ session('business.theme_color') }}@else{{ 'blue-light' }} @endif sidebar-mini @endif" >
     <div class="tw-flex thetop tw-h-screen tw-overflow-hidden">
         <script type="text/javascript">
             if (localStorage.getItem("upos_sidebar_collapse") == 'true') {

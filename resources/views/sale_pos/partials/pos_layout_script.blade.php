@@ -109,6 +109,14 @@
             var totalsObserver = new ResizeObserver(adjustPosHeightsDebounced);
             totalsObserver.observe(totalsEl);
         }
+
+        // Product tiles are focusable; Enter or Space adds the product like a click.
+        $(document).on('keydown', 'div.product_box', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                $(this).trigger('click');
+            }
+        });
     });
 })();
 </script>
