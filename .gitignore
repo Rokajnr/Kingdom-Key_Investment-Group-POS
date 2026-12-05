@@ -9,7 +9,7 @@
 Homestead.json
 Homestead.yaml
 npm-debug.log
-.env
+*.env
 /public/uploads/business_logos
 /public/uploads/documents
 /public/uploads/img
@@ -37,3 +37,9 @@ sshaccess/.ftpquota
 sshaccess/.ftpquota
 " - Copy.env"
 *Copy.env
+/.agents
+/.claude
+/.gemini
+/.impeccable
+/.agents
+agent

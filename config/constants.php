@@ -50,6 +50,8 @@ return [
 
     'pos_recent_transactions_display_limit' => env('POS_RECENT_TRANSACTIONS_DISPLAY_LIMIT', 10), //Controls how many recent transactions are shown in POS recent transactions list default is 10
 
+    'pos_redesign_enabled' => env('POS_REDESIGN_ENABLED', true), //Kingdom Key POS screen at /pos/app
+
     'default_date_format' => 'm/d/Y', //Default date format to be used if session is not set. All valid formats can be found on https://www.php.net/manual/en/function.date.php
 
     'new_notification_count_interval' => 60, //Interval to check for new notifications in seconds;Default is 60sec

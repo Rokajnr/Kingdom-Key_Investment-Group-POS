@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>KK Investment UltimatePOS</title>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="theme-green" id="app-body">
+  <div class="app-shell">
+
+    <!-- Top Application Bar -->
+    <header class="app-header">
+      <div class="app-brand">
+        <div class="app-brand-badge">KK</div>
+        <div class="app-brand-title">KK Investment</div>
+        <button type="button" class="sync-pill" id="btn-sync">
+          <span>●</span>
+          <span id="sync-label">Online · Synced</span>
+        </button>
+      </div>
+
+      <nav class="app-nav" aria-label="Primary Navigation">
+        <button type="button" class="app-nav-btn is-active" data-view="pos">POS</button>
+        <button type="button" class="app-nav-btn" data-view="dashboard">Dashboard</button>
+        <button type="button" class="app-nav-btn" data-view="inventory">Inventory</button>
+        <button type="button" class="app-nav-btn" data-view="orders">Orders</button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <!-- 1. POS SCREEN -->
+      <section class="view-pane is-active" id="view-pos">
+        <div class="pos-workspace">
+          <div class="pos-catalog-pane">
+            <div class="search-box">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="pos-search" placeholder="Search SKU, product name, or scan barcode (/)" autofocus>
+            </div>
+            <div class="cat-pills" id="pos-cats">
+              <button type="button" class="cat-pill is-active" data-cat="all">All</button>
+              <button type="button" class="cat-pill" data-cat="agro">Agro</button>
+              <button type="button" class="cat-pill" data-cat="cement">Cement</button>
+              <button type="button" class="cat-pill" data-cat="roofing">Roofing</button>
+              <button type="button" class="cat-pill" data-cat="equipment">Equipment</button>
+            </div>
+            <div class="product-grid" id="pos-grid"></div>
+          </div>
+
+          <aside class="pos-cart-pane" id="pos-cart-pane">
+            <div class="cart-customer-bar">
+              <button type="button" class="customer-btn" id="btn-customer">
+                <span id="customer-name">Walk-In Customer</span>
+                <span style="font-size:11px; color:var(--upos-primary);">Change ▾</span>
+              </button>
+              <button type="button" class="btn" id="btn-close-cart" style="display:none; padding:0 10px;">✕</button>
+            </div>
+
+            <div class="cart-scroll">
+              <table class="cart-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th style="text-align:center;">Qty</th>
+                    <th style="text-align:right;">Subtotal</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cart-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="cart-totals">
+              <div class="totals-hero">
+                <span>Total Payable</span>
+                <span class="tnum" style="font-size:20px;" id="cart-total">MWK 0</span>
+              </div>
+            </div>
+
+            <div class="cart-dock">
+              <button type="button" class="btn btn--danger" id="btn-clear-cart">Clear</button>
+              <button type="button" class="btn btn--primary" id="btn-take-payment">Take Payment →</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="phone-cart-bar">
+          <button type="button" class="phone-cart-btn" id="btn-open-cart">
+            <span class="tnum" id="phone-cart-label">0 items · MWK 0</span>
+            <span>Review Order →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. DASHBOARD SCREEN -->
+      <section class="view-pane" id="view-dashboard">
+        <div class="page-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h1 style="margin:0; font-size:20px; font-weight:800;">Overview</h1>
+            <span class="cat-tag cat-tag--agro">This Week · Lilongwe Main</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Collected (MWK)</div>
+              <div class="metric-val" style="color:var(--upos-primary);">1,604,600</div>
+            </div>
+            <div class="metric-card metric-card--amber">
+              <div class="metric-label">Money Owed / Lay-byes</div>
+              <div class="metric-val" style="color:#B45309;">339,375</div>
+            </div>
+            <div class="metric-card metric-card--blue">
+              <div class="metric-label">Orders Fulfilled</div>
+              <div class="metric-val" style="color:#0369A1;">40</div>
+            </div>
+            <div class="metric-card metric-card--purple">
+              <div class="metric-label">Low Stock Alerts</div>
+              <div class="metric-val" style="color:#6D28D9;">3 items</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="font-weight:800; font-size:14px; margin-bottom:10px;">Collections This Week</div>
+            <svg viewBox="0 0 600 130" style="width:100%; height:130px; display:block;">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--upos-primary)" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="var(--upos-primary)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M20,85 L110,105 L200,70 L290,82 L380,55 L470,50 L580,22 L580,120 L20,120 Z" fill="url(#chartGrad)"/>
+              <polyline fill="none" stroke="var(--upos-primary)" stroke-width="3" points="20,85 110,105 200,70 290,82 380,55 470,50 580,22"/>
+            </svg>
+          </div>
+
+          <div class="panel">
+            <div style="font-weight:800; font-size:14px; margin-bottom:6px;">Needs Attention</div>
+            <div class="list-row">
+              <div><strong>3 products running low</strong><div style="font-size:12px; color:#475569;">NPK Fertilizer, Corrugated Sheet, Hybrid Maize Seed</div></div>
+              <button type="button" class="btn" onclick="switchView('inventory')">View →</button>
+            </div>
+            <div class="list-row">
+              <div><strong>4 lay-bye payments due</strong><div style="font-size:12px; color:#475569;">MWK 339,375 to follow up</div></div>
+              <button type="button" class="btn" onclick="switchView('orders')">Orders →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INVENTORY SCREEN -->
+      <section class="view-pane" id="view-inventory">
+        <div class="page-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h1 style="margin:0; font-size:20px; font-weight:800;">Inventory</h1>
+            <button type="button" class="btn btn--primary" onclick="showToast('Add Product modal')">+ Add</button>
+          </div>
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="inv-search" placeholder="Search products...">
+          </div>
+          <div class="cat-pills" id="inv-tabs">
+            <button type="button" class="cat-pill is-active" data-inv="all">All</button>
+            <button type="button" class="cat-pill" data-inv="low">Low stock</button>
+            <button type="button" class="cat-pill" data-inv="out">Out of stock</button>
+          </div>
+          <div class="panel" id="inventory-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. ORDERS & CUSTOMERS SCREEN -->
+      <section class="view-pane" id="view-orders">
+        <div class="page-wrap">
+          <h1 style="margin:0; font-size:20px; font-weight:800;">Orders</h1>
+          <div class="cat-pills" id="ord-tabs">
+            <button type="button" class="cat-pill is-active" data-ord="all">All</button>
+            <button type="button" class="cat-pill" data-ord="Paid">Paid</button>
+            <button type="button" class="cat-pill" data-ord="Lay-bye">Lay-bye</button>
+          </div>
+          <div class="panel" id="orders-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GUIDED 3-STEP PAYMENT MODAL -->
+  <div class="modal-backdrop" id="modal-payment">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:11px; font-weight:700; color:var(--text-secondary);" id="pay-step-sub">Step 1 of 3</div>
+          <h2 style="margin:0; font-size:17px; font-weight:800;" id="pay-step-title">Take Payment</h2>
+        </div>
+        <button type="button" class="btn" onclick="closeModal('modal-payment')" style="height:34px; padding:0 10px;">✕</button>
+      </div>
+
+      <!-- Step 1: Payment Mode & Method -->
+      <div id="pay-step-1" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="totals-hero">
+          <span>To Pay</span>
+          <span class="tnum" style="font-size:20px;" id="pay-due-1">MWK 0</span>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-secondary);">How is this sale paid?</div>
+        <button type="button" class="step-option is-selected" data-paymode="full">
+          <div><strong>Pay in full</strong><div style="font-size:12px; color:#475569;">Collect full amount now</div></div>
+          <span>●</span>
+        </button>
+        <button type="button" class="step-option" data-paymode="laybye">
+          <div><strong>Lay-bye</strong><div style="font-size:12px; color:#475569;">Deposit now, balance later</div></div>
+          <span>○</span>
+        </button>
+        <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:4px;">Payment Method</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="step-option is-selected" data-method="Cash"><strong>Cash</strong></button>
+          <button type="button" class="step-option" data-method="Airtel / Mpamba"><strong>Airtel / Mpamba</strong></button>
+          <button type="button" class="step-option" data-method="Card / Bank"><strong>Card / Bank</strong></button>
+          <button type="button" class="step-option" data-method="Credit"><strong>Credit</strong></button>
+        </div>
+        <button type="button" class="btn btn--primary" id="btn-pay-next-1" style="height:48px;">Continue →</button>
+      </div>
+
+      <!-- Step 2: Take Cash / Tender -->
+      <div id="pay-step-2" style="display:none; flex-direction:column; gap:10px;">
+        <div class="totals-hero">
+          <span>Collect (<span id="pay-method-label">Cash</span>)</span>
+          <span class="tnum" style="font-size:20px;" id="pay-due-2">MWK 0</span>
+        </div>
+        <label style="font-size:12px; font-weight:700; color:var(--text-secondary);">Cash Received (MWK)</label>
+        <input type="number" id="pay-received" class="tnum" style="height:48px; padding:0 12px; font-size:18px; font-weight:800; border:2px solid var(--upos-primary); border-radius:8px;">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <button type="button" class="btn" id="btn-exact">Exact</button>
+          <button type="button" class="btn" data-bill="100000">100,000</button>
+          <button type="button" class="btn" data-bill="300000">300,000</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:12px; background:var(--sem-success-bg); color:var(--sem-success); border-radius:8px; font-weight:800;">
+          <span>Change to give</span>
+          <span class="tnum" id="pay-change">MWK 0</span>
+        </div>
+        <div style="display:grid; grid-template-columns:0.4fr 1fr; gap:8px;">
+          <button type="button" class="btn" id="btn-pay-back-2">← Back</button>
+          <button type="button" class="btn btn--primary" id="btn-pay-confirm">Confirm Received →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Payment Received & Receipt -->
+      <div id="pay-step-3" style="display:none; flex-direction:column; gap:10px;">
+        <div style="text-align:center; padding:6px 0;">
+          <div style="display:inline-flex; width:40px; height:40px; border-radius:999px; background:var(--sem-success-bg); color:var(--sem-success); align-items:center; justify-content:center; font-size:18px; font-weight:800;">✓</div>
+          <div style="font-size:22px; font-weight:800; margin-top:4px;" class="tnum" id="pay-done-amt">MWK 0</div>
+          <div style="font-size:12px; color:var(--text-secondary);" id="pay-done-meta">Paid in full · Order #00843</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
+          <button type="button" class="btn" onclick="showToast('Printing receipt...')">Print</button>
+          <button type="button" class="btn" onclick="showToast('Sent via WhatsApp')">WhatsApp</button>
+          <button type="button" class="btn" onclick="showToast('Sent via Email')">Email</button>
+          <button type="button" class="btn" onclick="showToast('Sent via SMS')">SMS</button>
+        </div>
+        <div style="background:var(--bg-app); border:1px solid var(--border-subtle); border-radius:10px; padding:12px; font-size:12px;">
+          <div style="font-weight:800; margin-bottom:4px;">KK Investment · Lilongwe Main</div>
+          <div style="color:var(--text-secondary); margin-bottom:8px;">RECEIPT #RCP-00843 · Register 01</div>
+          <div id="receipt-items" style="display:flex; flex-direction:column; gap:4px; border-top:1px dashed var(--border-strong); padding-top:6px;"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:0.6fr 1fr; gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('modal-payment'); switchView('orders');">View order</button>
+          <button type="button" class="btn btn--primary" id="btn-new-sale" style="height:46px;">New sale →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK QTY KEYPAD MODAL -->
+  <div class="modal-backdrop" id="modal-qty">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong id="qty-title">Quantity</strong>
+        <button type="button" class="btn" onclick="closeModal('modal-qty')" style="height:34px; padding:0 10px;">✕</button>
+      </div>
+      <div style="padding:12px; background:var(--bg-app); border:1px solid var(--border-strong); border-radius:8px; font-size:24px; font-weight:800; text-align:right;" class="tnum" id="qty-val">1</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
+        <button type="button" class="btn" data-add="5">+5</button>
+        <button type="button" class="btn" data-add="10">+10</button>
+        <button type="button" class="btn" data-add="50">+50</button>
+        <button type="button" class="btn" data-add="100">+100</button>
+      </div>
+      <button type="button" class="btn btn--primary" id="btn-qty-apply" style="height:46px;">Apply Quantity</button>
+    </div>
+  </div>
+
+  <div id="toast" style="position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#0F172A; color:#FFF; padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700; z-index:200; display:none;"></div>
+  <script src="app.js"></script>
+</body>
+</html>
