@@ -1767,4 +1767,11 @@ return [
     'pos_print_receipt' => 'Print receipt',
     'pos_close' => 'Close',
     'pos_receipt_reference_note' => 'Customer number: :number',
+    'pos_per_unit' => 'per :unit',
+    'pos_choose_customer' => 'Choose customer',
+    'pos_choose_customer_hint' => 'Add a customer for credit, a receipt or loyalty',
+    'pos_searching' => 'Searching…',
+    'pos_no_customers_found' => 'No customers match. Try a phone number, or add a new customer.',
+    'pos_type_to_search' => 'Type a name or phone number to find a customer.',
+    'pos_selected' => 'Selected',
 ];

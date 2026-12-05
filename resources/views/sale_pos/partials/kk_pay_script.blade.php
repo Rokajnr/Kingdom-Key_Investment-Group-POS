@@ -58,6 +58,15 @@
         return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
     }
 
+    // UltimatePOS sends "Name (CONTACT-ID)"; a contact saved without a name comes as " (ID)"
+    function customerLabel(d) {
+        var text = String(d.text || '');
+        var code = (text.match(/\(([^)]*)\)\s*$/) || [])[1] || null;
+        var name = text.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        if (!name) { name = code || d.mobile || text.trim(); code = null; }
+        return { name: name, code: code };
+    }
+
     // The sale's customer, as the cart's customer select has it
     function currentCustomer() {
         var id = $customer.val();
@@ -105,56 +114,128 @@
         if (state.step === 2) renderTender();
     }
 
-    var pickerReady = false;
-    function initPicker() {
-        if (pickerReady) return;
-        pickerReady = true;
-        $('#kk_pay_customer').select2({
-            dropdownParent: $modal,
-            placeholder: S.findCustomer,
-            minimumInputLength: 1,
-            ajax: {
-                url: '/contacts/customers',
-                dataType: 'json',
-                delay: 250,
-                data: function(params) { return { q: params.term, page: params.page }; },
-                processResults: function(data) { return { results: data }; }
-            },
-            templateResult: function(d) {
-                if (!d.id) return d.text;
-                var $r = $('<span class="kk-cust-result"><strong></strong><small></small></span>');
-                $r.find('strong').text(d.text);
-                $r.find('small').text(d.mobile || d.supplier_business_name || '');
-                return $r;
-            },
-            language: {
-                inputTooShort: function(args) { return LANG.please_enter + args.minimum + LANG.or_more_characters; }
-            }
-        }).on('select2:select', function(e) {
-            var d = e.params.data;
-            customerInfo[d.id] = d;
-            if (!$customer.find('option[value="' + d.id + '"]').length) {
-                $customer.append(new Option(d.text, d.id, false, false));
-            }
-            $customer.val(d.id).trigger('change');
-            // pos.js updates pay terms, price group, advance balance and dues on this event
-            $customer.trigger({ type: 'select2:select', params: { data: d } });
-            togglePicker(false);
-            $(this).val(null).trigger('change.select2');
-        });
+    /* ---------- Choose customer (kk_customer_dialog) ----------------------
+       Opened from the cart's customer card and from the payment dialog. */
+    var $cm = $('#kk_customer_modal');
+    var custTimer = null;
+    var custXhr = null;
+    var custResults = [];
+
+    function pickCustomer(d) {
+        // A contact saved without a name would read " (ID)" in the card and header
+        var label = customerLabel(d);
+        if (!/\S/.test(String(d.text || '').replace(/\([^)]*\)\s*$/, ''))) d.text = label.name;
+        customerInfo[d.id] = d;
+        var $opt = $customer.find('option[value="' + d.id + '"]');
+        if ($opt.length) $opt.text(d.text);
+        else $customer.append(new Option(d.text, d.id, false, false));
+        $customer.val(d.id).trigger('change');
+        // pos.js updates pay terms, price group, advance balance and dues on this event
+        $customer.trigger({ type: 'select2:select', params: { data: d } });
+        $cm.modal('hide');
     }
 
-    function togglePicker(open) {
-        var $picker = find('#kk_pay_customer_picker');
-        var $toggle = find('[data-kk-customer-toggle]');
-        if (open === undefined) open = $picker.prop('hidden');
-        $picker.prop('hidden', !open);
-        $toggle.attr('aria-expanded', open ? 'true' : 'false');
-        if (open) {
-            initPicker();
-            setTimeout(function() { $('#kk_pay_customer').select2('open'); }, 30);
-        }
+    function walkInEntry() {
+        return { id: $('#default_customer_id').val(), text: $('#default_customer_name').val(), walkIn: true,
+            balance: $('#default_customer_balance').val() };
     }
+
+    function renderCustomerList(list, statusKey) {
+        var cur = String($customer.val());
+        var $list = $cm.find('#kk_cust_list').empty();
+        custResults = list;
+        list.forEach(function(d, i) {
+            var walk = d.walkIn || String(d.id) === String($('#default_customer_id').val());
+            var selected = String(d.id) === cur;
+            var $b = $('<button type="button" class="kk-cust-option" role="option">')
+                .attr('aria-selected', selected ? 'true' : 'false')
+                .attr('data-index', i)
+                .toggleClass('is-selected', selected);
+            var label = customerLabel(d), name = label.name, code = label.code;
+            $('<span class="kk-avatar" aria-hidden="true">').toggleClass('is-walk-in', walk).text(walk ? '' : initials(name)).appendTo($b);
+            var $copy = $('<span class="kk-copy">').appendTo($b);
+            $('<strong>').text(name).appendTo($copy);
+            var sub = walk ? S.walkInHint : [d.mobile, d.supplier_business_name, code].filter(Boolean).join(' · ');
+            $('<span>').text(sub).appendTo($copy);
+            if (selected) {
+                $('<span class="kk-cust-tick" aria-hidden="true">').html('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>').appendTo($b);
+            }
+            $b.appendTo($list);
+        });
+        var $status = $cm.find('[data-kk-cust-status]');
+        $status.text(statusKey ? $status.attr('data-' + statusKey) : '').prop('hidden', !statusKey);
+        var c = currentCustomer();
+        $cm.find('[data-kk-cust-receive]').prop('hidden', c.walkIn);
+    }
+
+    // With no search: walk-in and the current customer
+    function defaultCustomerList() {
+        var list = [walkInEntry()];
+        var c = currentCustomer();
+        if (!c.walkIn) list.push($.extend({ id: c.id, text: c.name, mobile: c.mobile }, customerInfo[c.id] || {}));
+        renderCustomerList(list, 'hint');
+    }
+
+    function searchCustomers(term) {
+        clearTimeout(custTimer);
+        if (custXhr) custXhr.abort();
+        if (!term) { defaultCustomerList(); return; }
+        renderCustomerList(custResults.length ? custResults : [], 'searching');
+        custTimer = setTimeout(function() {
+            custXhr = $.ajax({ url: '/contacts/customers', dataType: 'json', data: { q: term } })
+                .done(function(data) {
+                    renderCustomerList(data || [], data && data.length ? '' : 'none');
+                });
+        }, 250);
+    }
+
+    function openCustomerDialog() {
+        $cm.find('#kk_cust_search').val('');
+        defaultCustomerList();
+        $cm.toggleClass('kk-stacked', $modal.hasClass('in'));
+        $cm.modal('show');
+    }
+    window.kkOpenCustomers = openCustomerDialog;
+
+    $cm.on('shown.bs.modal', function(e) {
+        if (e.target !== this) return;
+        if ($cm.hasClass('kk-stacked')) $('.modal-backdrop').last().addClass('kk-stacked-backdrop');
+        $('#kk_cust_search').trigger('focus');
+    });
+    $cm.on('input', '#kk_cust_search', function() { searchCustomers($.trim(this.value)); });
+    $cm.on('keydown', '#kk_cust_search', function(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); $cm.find('.kk-cust-option').first().focus(); }
+        if (e.key === 'Enter') { e.preventDefault(); $cm.find('.kk-cust-option').first().trigger('click'); }
+    });
+    $cm.on('keydown', '.kk-cust-option', function(e) {
+        var $all = $cm.find('.kk-cust-option'), i = $all.index(this);
+        if (e.key === 'ArrowDown') { e.preventDefault(); $all.eq(Math.min(i + 1, $all.length - 1)).focus(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); i === 0 ? $('#kk_cust_search').focus() : $all.eq(i - 1).focus(); }
+    });
+    $cm.on('click', '.kk-cust-option', function() {
+        var d = custResults[+this.getAttribute('data-index')];
+        if (d) pickCustomer(d);
+    });
+    // UltimatePOS's own buttons do the work; they stay in the cart markup, out of sight
+    $cm.on('click', '[data-kk-cust-new]', function() {
+        var term = $.trim($('#kk_cust_search').val());
+        $cm.one('hidden.bs.modal', function() {
+            var $b = $('.kk-customer-col .add_new_customer').first();
+            $b.attr('data-name', term).data('name', term).trigger('click');
+        });
+        $cm.modal('hide');
+    });
+    $cm.on('click', '[data-kk-cust-receive]', function() {
+        $cm.one('hidden.bs.modal', function() { $('#pos-receive-customer-payment').trigger('click'); });
+        $cm.modal('hide');
+    });
+
+    // The cart's customer card opens this dialog instead of a dropdown
+    $customer.on('select2:opening', function(e) {
+        e.preventDefault();
+        openCustomerDialog();
+    });
+    $(document).on('click', '.kk-customer-col .input-group-addon', openCustomerDialog);
 
     /* ---------- Rendering ------------------------------------------------- */
     function setTitle(title, sub) {
@@ -346,7 +427,6 @@
         state.provider = find('[data-kk-provider]').first().attr('data-kk-provider') || null;
         $('#kk_cash_input, #kk_pay_ref_mobile, #kk_pay_ref_card').val('');
         $('#kk_pay_phone').val(currentCustomer().walkIn ? '' : currentCustomer().mobile);
-        togglePicker(false);
         render();
         $modal.modal('show');
     }
@@ -364,16 +444,15 @@
     });
     $modal.on('hidden.bs.modal', function(e) {
         if (e.target !== this) return;
-        if ($('#kk_pay_customer').data('select2')) $('#kk_pay_customer').select2('close');
         if (state.step === 3) reset();
     });
     // Bootstrap 3 drops body.modal-open when a dialog opened on top (new customer) closes
     $(document).on('hidden.bs.modal', '.modal', function() {
-        if ($modal.hasClass('in')) $('body').addClass('modal-open');
+        if ($modal.hasClass('in') || $cm.hasClass('in')) $('body').addClass('modal-open');
     });
 
     /* ---------- Step 1 ----------------------------------------------------- */
-    $modal.on('click', '[data-kk-customer-toggle]', function() { togglePicker(); });
+    $modal.on('click', '[data-kk-customer-toggle]', openCustomerDialog);
 
     $modal.on('click', '[data-kk-method]', function() {
         state.method = this.getAttribute('data-kk-method');

@@ -3,6 +3,9 @@
     featured_products. pos.js adds the product on click of div.product_box using
     data-variation_id; keep both. Out-of-stock cards keep product_out_of_stock.
 
+    The photo fills the top; without one, the product's initials sit on a soft
+    tint of its category colour. Stock and SKU share one quiet line under the name.
+
     Expects: $kk_variation_id, $kk_name, $kk_title, $kk_sku, $kk_category_id,
     $kk_enable_stock, $kk_qty, $kk_alert_qty, $kk_unit, $kk_image, $kk_price (null to hide)
 --}}
@@ -18,36 +21,37 @@
             ? number_format((float) $kk_qty, 0, '', session('currency')['thousand_separator'] ?? ',')
             : app(\App\Utils\Util::class)->num_f($kk_qty, false, null, true);
     }
+    // "NPK 50KGs" -> "N5", "Ndola Lime" -> "NL"
+    $kk_words = preg_split('/[^\pL\pN]+/u', (string) $kk_name, -1, PREG_SPLIT_NO_EMPTY);
+    $kk_initials = mb_strtoupper(mb_substr($kk_words[0] ?? '?', 0, 1) . (isset($kk_words[1]) ? mb_substr($kk_words[1], 0, 1) : mb_substr($kk_words[0] ?? '', 1, 1)));
 @endphp
 <div class="col-md-3 col-xs-4 no-print kk-card-col">
     <div class="product_box kk-card kk-tone-{{ $kk_tone }} @if ($kk_is_out) product_out_of_stock is-out @endif @if ($kk_is_low) is-low @endif"
         data-variation_id="{{ $kk_variation_id }}" role="button" tabindex="0" title="{{ $kk_title }}">
-        <span class="kk-card-thumb @if (!empty($kk_image)) has-image @endif">
+        <span class="kk-card-media @if (!empty($kk_image)) has-image @endif">
             @if (!empty($kk_image))
-                <img src="{{ $kk_image }}" alt="" loading="lazy" decoding="async">
-            @else
-                <svg class="kk-card-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>
+                <img src="{{ $kk_image }}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-image');this.remove();">
             @endif
-            @if (!empty($kk_sku))
-                <span class="kk-card-code">{{ $kk_sku }}</span>
-            @endif
-            @if ($kk_enable_stock)
-                <span class="kk-stock-tag @if ($kk_is_out) is-out @elseif ($kk_is_low) is-low @endif">
-                    @if ($kk_is_out)
-                        @lang('lang_v1.pos_out_of_stock')
-                    @elseif ($kk_is_low)
-                        {{ __('lang_v1.pos_left_in_stock', ['qty' => $kk_qty_text]) }}
-                    @else
-                        {{ __('lang_v1.pos_in_stock', ['qty' => $kk_qty_text]) }}
-                    @endif
-                </span>
+            <span class="kk-card-initials" aria-hidden="true">{{ $kk_initials }}</span>
+            @if ($kk_is_out)
+                <span class="kk-card-flag">@lang('lang_v1.pos_out_of_stock')</span>
             @endif
         </span>
         <span class="kk-card-body">
             <span class="kk-card-name">{{ $kk_name }}</span>
+            <span class="kk-card-meta">
+                @if ($kk_enable_stock && !$kk_is_out)
+                    <span class="kk-stock @if ($kk_is_low) is-low @endif">
+                        {{ $kk_is_low ? __('lang_v1.pos_left_in_stock', ['qty' => $kk_qty_text]) : __('lang_v1.pos_in_stock', ['qty' => $kk_qty_text]) }}
+                    </span>
+                @endif
+                @if (!empty($kk_sku))
+                    <span class="kk-card-code">{{ $kk_sku }}</span>
+                @endif
+            </span>
             <span class="kk-card-foot">
                 @if (!is_null($kk_price))
-                    <span class="kk-card-price product_price">@format_currency($kk_price)@if (!empty($kk_unit))<small> / {{ $kk_unit }}</small>@endif</span>
+                    <span class="kk-card-price product_price">@format_currency($kk_price)@if (!empty($kk_unit))<small>@lang('lang_v1.pos_per_unit', ['unit' => $kk_unit])</small>@endif</span>
                 @elseif (!empty($kk_unit))
                     <span class="kk-card-unit">{{ $kk_unit }}</span>
                 @endif

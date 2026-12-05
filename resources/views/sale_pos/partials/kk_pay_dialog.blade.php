@@ -85,7 +85,7 @@
                         <div class="kk-pay-section-head">
                             <h3>@lang('lang_v1.pos_customer')</h3>
                         </div>
-                        <button type="button" class="kk-customer-choice" data-kk-customer-toggle aria-expanded="false" aria-controls="kk_pay_customer_picker">
+                        <button type="button" class="kk-customer-choice" data-kk-customer-toggle aria-haspopup="dialog" aria-controls="kk_customer_modal">
                             <span class="kk-avatar" data-kk-cust-avatar aria-hidden="true"></span>
                             <span class="kk-copy">
                                 <strong data-kk-cust-name></strong>
@@ -94,15 +94,6 @@
                             <span class="kk-change" data-kk-cust-action data-add="@lang('lang_v1.pos_add')" data-change="@lang('lang_v1.pos_change')"></span>
                             <svg aria-hidden="true" class="kk-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
                         </button>
-                        <div class="kk-customer-picker" id="kk_pay_customer_picker" hidden>
-                            <select id="kk_pay_customer" style="width: 100%;" aria-label="@lang('lang_v1.pos_find_customer')"></select>
-                            @if (auth()->user()->can('customer.create'))
-                                <button type="button" class="kk-link add_new_customer" data-name="">
-                                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                                    @lang('lang_v1.pos_new_customer')
-                                </button>
-                            @endif
-                        </div>
                     </div>
 
                     <div class="kk-pay-section">

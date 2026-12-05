@@ -16,6 +16,10 @@
     var payBar = document.getElementById('kk_cart_bar');
     var SHEET_QUERY = window.matchMedia('(max-width: 1023.98px)');
 
+    // The POS page never scrolls itself; keep the phone's pull-to-refresh and
+    // scroll bounce off it (kk-pos.css does the same where :has() is supported)
+    document.documentElement.style.overscrollBehavior = 'none';
+
     function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
     /* ---------- Optional form rows ----------------------------------------

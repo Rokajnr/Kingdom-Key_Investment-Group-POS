@@ -56,6 +56,7 @@
 	@include('sale_pos.partials.kk_cart_bar')
 	{!! Form::close() !!}
 	@include('sale_pos.partials.kk_pay_dialog')
+	@include('sale_pos.partials.kk_customer_dialog')
 </section>
 
 <!-- This will be printed -->

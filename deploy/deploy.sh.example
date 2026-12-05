@@ -1,0 +1,30 @@
+#!/bin/bash
+# Deploy steps run by public/deploy.php after a push to main.
+# Copy to ~/deploy/deploy.sh on the server and set SITE to the site's folder.
+set -euo pipefail
+
+SITE="$HOME/dev.kkinvestmentgroup.com"   # the folder holding artisan, .env, public/
+
+echo "---- $(date '+%Y-%m-%d %H:%M:%S') deploy as $(whoami) in $SITE"
+cd "$SITE"
+
+# A second deploy waits for the first instead of colliding with it
+exec 9>"$HOME/deploy/deploy.lock"
+flock 9
+
+# Server-side edits would stop the pull; list them so the log says why
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "Local changes on the server:"
+    git status --short
+fi
+
+git fetch origin main
+git merge --ff-only origin/main
+echo "Now at $(git log -1 --oneline)"
+
+# Only when composer.lock changed:
+# composer install --no-dev --optimize-autoloader --no-interaction
+
+php artisan view:clear
+php artisan config:clear
+echo "---- done"

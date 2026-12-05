@@ -857,7 +857,7 @@ body.kk-pos .kk-cart #pos_table .input-number {
   width: auto !important;
   padding: 2px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--surface);
 }
 body.kk-pos .kk-cart #pos_table .input-number .input-group-btn { display: block !important; width: auto; }
@@ -869,7 +869,7 @@ body.kk-pos .kk-cart #pos_table .input-number .btn {
   min-width: 0;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 50% !important;
+  border-radius: 7px !important;
   background: transparent !important;
   color: var(--ink-2) !important;
   box-shadow: none !important;
@@ -1940,6 +1940,256 @@ body.kk-pos .kk-pay-modal[aria-busy="true"] [data-kk-pay-complete] { cursor: pro
 /* Sheet mode: bigger targets in the cart */
 body.kk-pos.kk-sheet .kk-more-toggle { width: 50px; height: 50px; }
 body.kk-pos.kk-sheet .kk-menu-item { min-height: 44px; }
+
+/* ==========================================================================
+   Round 2: scrolling, the full-screen cart, cart lines, the customer card and
+   "Choose customer" dialog, and cleaner product cards.
+   ========================================================================== */
+
+/* ---------- Scrolling -------------------------------------------------------
+   The POS page itself never scrolls; only the product grid, the cart and the
+   dialogs do. Without this, a pull at the top of a list (or a scroll that runs
+   past its end) passes to the page and the phone's pull-to-refresh takes over. */
+html:has(body.kk-pos) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body.kk-pos { overscroll-behavior: none; }
+body.kk-pos .kk-product-scroll,
+body.kk-pos .kk-cart-body,
+body.kk-pos .kk-pay-body,
+body.kk-pos .modal { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* ---------- Phones and tablets: the cart takes the whole screen ---------------
+   As in the prototype: it slides up over the products and covers them. */
+body.kk-pos.kk-sheet .kk-cart {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: translateY(100%);
+  transition: transform 0.28s var(--ease), visibility 0s linear 0.28s !important;
+}
+body.kk-pos.kk-sheet.kk-cart-open .kk-cart {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s var(--ease), visibility 0s !important;
+}
+body.kk-pos.kk-sheet .kk-sheet-grip,
+body.kk-pos.kk-sheet.kk-cart-open .kk-sheet-backdrop { display: none !important; }
+body.kk-pos.kk-sheet .kk-cart-head { padding-top: max(14px, env(safe-area-inset-top, 0px)); }
+body.kk-pos.kk-sheet .kk-cart-foot { padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+/* On a tablet the lines stay a comfortable width */
+@media (min-width: 768px) {
+  body.kk-pos.kk-sheet .kk-cart-head,
+  body.kk-pos.kk-sheet .kk-cart-body,
+  body.kk-pos.kk-sheet .kk-cart-foot { padding-left: max(24px, calc((100% - 680px) / 2)); padding-right: max(24px, calc((100% - 680px) / 2)); }
+}
+
+/* ---------- Cart lines: the stepper sits under the name ----------------------- */
+body.kk-pos .kk-cart #pos_table tbody tr.product_row > td:has(.input-number) { margin-left: 53px !important; }
+body.kk-pos .kk-cart #pos_table .pos-unit-label { display: none !important; }
+body.kk-pos .kk-cart #pos_table tbody tr.product_row > td:has(.pos_line_total) { align-self: center; }
+
+/* ---------- Customer card: one tap opens "Choose customer" ----------------- */
+body.kk-pos .kk-customer-col .input-group-btn { display: none !important; }
+body.kk-pos .kk-customer-col > .form-group,
+body.kk-pos .kk-customer-col .input-group-addon { cursor: pointer; }
+body.kk-pos .kk-customer-col .select2-container .select2-selection--single { padding-right: 58px; }
+
+/* ---------- Choose customer dialog ----------------------------------------- */
+body.kk-pos .kk-cust-modal.kk-stacked { z-index: 1060; }
+body.kk-pos .modal-backdrop.kk-stacked-backdrop { z-index: 1055; }
+body.kk-pos .kk-cust-modal .modal-dialog { width: min(480px, calc(100vw - 32px)); }
+body.kk-pos .kk-cust-head { padding-bottom: 14px; border-bottom: 1px solid var(--line-soft); }
+body.kk-pos .kk-cust-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  margin: 14px 0 0;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-3);
+  font-weight: 400;
+  cursor: text;
+}
+body.kk-pos .kk-cust-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+body.kk-pos .kk-cust-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none !important;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+body.kk-pos .kk-cust-body { min-height: 240px; padding-top: 10px; }
+body.kk-pos .kk-cust-list { display: flex; flex-direction: column; gap: 4px; }
+body.kk-pos .kk-cust-option {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body.kk-pos .kk-cust-option:hover,
+body.kk-pos .kk-cust-option:focus-visible { background: var(--surface-2); border-color: var(--line); }
+body.kk-pos .kk-cust-option.is-selected { background: var(--brand-softer); border-color: var(--brand-line); }
+body.kk-pos .kk-cust-tick { display: grid; flex: none; color: var(--brand); }
+body.kk-pos .kk-cust-status { margin: 14px 6px 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); text-align: center; }
+body.kk-pos .kk-cust-foot .kk-btn { flex: 1 1 0; }
+body.kk-pos .kk-cust-foot:not(:has(.kk-btn:not([hidden]))) { display: none; }
+@media (max-width: 767.98px) {
+  body.kk-pos .kk-cust-modal .modal-dialog { width: 100%; margin: 0; }
+}
+
+/* ---------- Service staff (and table): small pills under the customer card ---
+   restaurant.js reloads this span's markup, so it is styled, not moved. */
+body.kk-pos .kk-cart-body #restaurant_module_span:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: -2px 0 10px;
+}
+body.kk-pos .kk-cart-body #restaurant_module_span > [class*="col-"] { width: auto !important; flex: 0 1 auto; min-width: 0; }
+body.kk-pos .kk-cart-body #restaurant_module_span .form-group { margin: 0; }
+body.kk-pos .kk-cart-body #restaurant_module_span .input-group { position: relative; display: block; width: auto; }
+body.kk-pos .kk-cart-body #restaurant_module_span .input-group-addon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  z-index: 3;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 11px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+body.kk-pos .kk-cart-body #restaurant_module_span select.form-control {
+  float: none;
+  width: auto;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 28px 0 28px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+body.kk-pos .kk-cart-body #restaurant_module_span select.form-control:hover { border-color: var(--line-strong); }
+body.kk-pos .kk-cart-body #restaurant_module_span select.form-control:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+/* ---------- Product cards: photo or initials, then name, stock, price -------- */
+body.kk-pos .kk-card { border-radius: 14px; box-shadow: none; }
+body.kk-pos .kk-card:hover { transform: none; border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+body.kk-pos .kk-card:active { transform: scale(0.985); }
+body.kk-pos .kk-card-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--cat-a) 14%, #ffffff);
+}
+body.kk-pos .kk-card-media.has-image { background: var(--surface-2); }
+body.kk-pos .kk-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body.kk-pos .kk-card-media.has-image .kk-card-initials { display: none; }
+body.kk-pos .kk-card-initials {
+  font-size: 26px;
+  font-weight: 760;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--cat-b) 80%, #000000);
+  opacity: 0.72;
+  user-select: none;
+}
+body.kk-pos .kk-card-flag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #8c2926;
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+body.kk-pos .kk-card-body { gap: 4px; padding: 10px 11px 11px; }
+body.kk-pos .kk-card-name { min-height: 2.6em; font-size: 13px; }
+body.kk-pos .kk-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 15px;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+body.kk-pos .kk-stock { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+body.kk-pos .kk-stock::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-bright); }
+body.kk-pos .kk-stock.is-low { color: #8a5a00; }
+body.kk-pos .kk-stock.is-low::before { background: #d08a00; }
+body.kk-pos .kk-card-meta .kk-card-code {
+  position: static;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-4);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: none;
+}
+body.kk-pos .kk-stock + .kk-card-code::before { content: "·"; margin-right: 6px; }
+body.kk-pos .kk-card-foot { align-items: center; margin-top: 6px; }
+body.kk-pos .kk-card-price { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+body.kk-pos .kk-card-price small { display: block; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; }
+body.kk-pos .kk-card.is-out .kk-card-media { filter: grayscale(1); }
+body.kk-pos .kk-card.is-out .kk-card-flag { filter: none; }
+@media (max-width: 767.98px) {
+  body.kk-pos .kk-card-initials { font-size: 22px; }
+  body.kk-pos .kk-card-body { padding: 9px 10px 10px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   body.kk-pos .kk-card,
