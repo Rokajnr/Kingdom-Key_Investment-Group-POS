@@ -334,6 +334,15 @@ class AdminSidebarMenu
                                     __('sale.pos_sale'),
                                     ['icon' => '', 'active' => request()->segment(1) == 'pos' && request()->segment(2) == 'create']
                                 );
+
+                                // Kingdom Key redesigned POS screen
+                                if (config('constants.pos_redesign_enabled', true)) {
+                                    $sub->url(
+                                        route('pos.app'),
+                                        'New POS',
+                                        ['icon' => '', 'active' => request()->segment(1) == 'pos' && request()->segment(2) == 'app']
+                                    );
+                                }
                             }
                         }
 
