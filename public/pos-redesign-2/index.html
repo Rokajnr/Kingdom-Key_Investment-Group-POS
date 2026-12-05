@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KK Investment UltimatePOS — Redesign v2 Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #1E293B;
+      border-bottom: 1px solid #334155;
+    }
+    .grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.is-active { background: #0F766E; border-color: #14B8A6; color: #FFF; }
+    select.btn { padding: 0 8px; }
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: auto;
+    }
+    .frame {
+      background: #FFF;
+      border-radius: 16px;
+      border: 6px solid #334155;
+      overflow: hidden;
+      transition: width 0.2s, height 0.2s;
+    }
+    .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="grp">
+      <strong style="font-size:13px; margin-right:6px;">KK Investment v2</strong>
+      <button type="button" class="btn is-active" data-view="pos">POS</button>
+      <button type="button" class="btn" data-view="dashboard">Dashboard</button>
+      <button type="button" class="btn" data-view="inventory">Inventory</button>
+      <button type="button" class="btn" data-view="orders">Orders</button>
+    </div>
+
+    <div class="grp">
+      <button type="button" class="btn is-active" data-w="390" data-h="844">Phone (390×844)</button>
+      <button type="button" class="btn" data-w="820" data-h="1024">Tablet (820×1024)</button>
+      <button type="button" class="btn" data-w="1280" data-h="800">Desktop (1280×800)</button>
+    </div>
+
+    <div class="grp">
+      <label style="font-size:12px; color:#94A3B8;">UltimatePOS Theme:</label>
+      <select class="btn" id="theme-select">
+        <option value="theme-green">KK Green (Default)</option>
+        <option value="theme-blue">Ocean Blue</option>
+        <option value="theme-purple">Royal Purple</option>
+        <option value="theme-red">Crimson Red</option>
+        <option value="theme-yellow">Amber Gold</option>
+      </select>
+      <a class="btn" href="app.html" target="_blank" style="text-decoration:none; display:inline-flex; align-items:center;">Open Tab</a>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="frame" id="frame" style="width:390px; height:844px;">
+      <iframe id="ifr" src="app.html" title="KK Investment POS v2"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const ifr = document.getElementById('ifr');
+    const frame = document.getElementById('frame');
+
+    document.querySelectorAll('[data-view]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        ifr.contentWindow?.setAppView?.(b.dataset.view);
+      });
+    });
+
+    document.querySelectorAll('[data-w]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-w]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        frame.style.width = b.dataset.w + 'px';
+        frame.style.height = b.dataset.h + 'px';
+      });
+    });
+
+    document.getElementById('theme-select').addEventListener('change', (e) => {
+      ifr.contentWindow?.setAppTheme?.(e.target.value);
+    });
+  </script>
+</body>
+</html>

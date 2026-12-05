@@ -1,17 +1,26 @@
 /* ==========================================================================
-   Kingdom Key retail POS — demo application
+   Kingdom Key retail POS — integrated screen
    ========================================================================== */
 (function () {
   'use strict';
 
   var DATA = window.KK_DATA;
-  var PRODUCTS = DATA.PRODUCTS;
-  var CUSTOMERS = DATA.CUSTOMERS;
-  var CATEGORIES = DATA.CATEGORIES;
-  var DASHBOARD = DATA.DASHBOARD;
-  var STORE = DATA.STORE;
-  var VAT_RATE = DATA.VAT_RATE;
-  var STORE_KEY = 'kk-pos-demo-v1';
+  var PRODUCTS = DATA.PRODUCTS || [];
+  var CUSTOMERS = DATA.CUSTOMERS || [];
+  var CATEGORIES = DATA.CATEGORIES || [];
+  var DASHBOARD = DATA.DASHBOARD || {};
+  var STORE = DATA.STORE || {};
+  var VAT_RATE = Number(DATA.VAT_RATE || 0);
+  var BUSINESS_ID = DATA.BUSINESS_ID || 'default';
+  var CURRENCY_SYMBOL = STORE.currency_symbol || STORE.currency || 'MWK';
+  var STORE_KEY = 'kk-pos-v2-' + BUSINESS_ID;
+
+  if (!CUSTOMERS.length) {
+    CUSTOMERS = [{ id: 'walkin', name: 'Walk-in customer', initials: 'W', phone: 'No phone number', location: 'Point of sale', type: 'walk-in', limit: 0, outstanding: 0 }];
+  }
+  if (!CATEGORIES.length) {
+    CATEGORIES = [{ id: 'all', label: 'All products', short: 'All' }];
+  }
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -23,19 +32,19 @@
   }
 
   function money(value) {
-    return 'MWK ' + Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return CURRENCY_SYMBOL + ' ' + Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function money0(value) {
-    return 'MWK ' + Math.round(Number(value || 0)).toLocaleString('en-US');
+    return CURRENCY_SYMBOL + ' ' + Math.round(Number(value || 0)).toLocaleString('en-US');
   }
   function price0(value) {
-    return 'MWK ' + Math.round(Number(value || 0)).toLocaleString('en-US');
+    return CURRENCY_SYMBOL + ' ' + Math.round(Number(value || 0)).toLocaleString('en-US');
   }
   function compactMoney(value) {
     var n = Number(value || 0);
-    if (n >= 1000000) return 'MWK ' + (n / 1000000).toFixed(2).replace(/\.00$/, '') + 'm';
-    if (n >= 1000) return 'MWK ' + Math.round(n / 1000) + 'k';
-    return 'MWK ' + Math.round(n);
+    if (n >= 1000000) return CURRENCY_SYMBOL + ' ' + (n / 1000000).toFixed(2).replace(/\.00$/, '') + 'm';
+    if (n >= 1000) return CURRENCY_SYMBOL + ' ' + Math.round(n / 1000) + 'k';
+    return CURRENCY_SYMBOL + ' ' + Math.round(n);
   }
   function num(value) { return Number(value || 0).toLocaleString('en-US'); }
   function parseMoney(value) {
@@ -44,9 +53,9 @@
   }
   function plural(qty, unit) { return qty + ' ' + (qty === 1 ? unit : unit + 's'); }
 
-  function productById(id) { return PRODUCTS.find(function (p) { return p.id === id; }); }
-  function customerById(id) { return CUSTOMERS.find(function (c) { return c.id === id; }) || CUSTOMERS[0]; }
-  function categoryById(id) { return CATEGORIES.find(function (c) { return c.id === id; }) || CATEGORIES[0]; }
+  function productById(id) { return PRODUCTS.find(function (p) { return String(p.id) === String(id); }); }
+  function customerById(id) { return CUSTOMERS.find(function (c) { return String(c.id) === String(id); }) || CUSTOMERS[0]; }
+  function categoryById(id) { return CATEGORIES.find(function (c) { return c.id === id; }) || CATEGORIES[0] || { id: 'all', label: 'All products', short: 'All' }; }
 
   function icon(name, cls) {
     return '<svg class="' + (cls || 'ic') + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
@@ -54,7 +63,7 @@
 
   function avatarTone(id) {
     var order = ['', 'avatar--warm', 'avatar--cool', 'avatar--plum', 'avatar--teal'];
-    var index = CUSTOMERS.findIndex(function (c) { return c.id === id; });
+    var index = CUSTOMERS.findIndex(function (c) { return String(c.id) === String(id); });
     return order[(index < 0 ? 0 : index) % order.length];
   }
   function avatar(customer, size) {
@@ -102,15 +111,25 @@
   }
 
   function buildOrder(raw) {
-    var items = raw.items.map(function (item) {
+    var items = (raw.items || []).map(function (item) {
       var p = productById(item.productId);
-      return { productId: p.id, name: p.name, qty: item.qty, price: p.price, unit: p.unit, cat: p.cat };
-    });
-    var total = items.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0);
+      if (!p && !item.name) return null;
+      return {
+        productId: p ? p.id : item.productId,
+        name: item.name || p.name,
+        qty: Number(item.qty),
+        price: item.price != null ? Number(item.price) : p.price,
+        unit: item.unit || p.unit,
+        cat: item.cat || p.cat
+      };
+    }).filter(Boolean);
+    var total = raw.total != null
+      ? Number(raw.total)
+      : items.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0);
     return {
       id: raw.id,
       customerId: raw.customerId,
-      customerName: customerById(raw.customerId).name,
+      customerName: raw.customerName || customerById(raw.customerId).name,
       date: raw.date,
       method: raw.method,
       status: raw.status || (raw.method === 'credit' ? 'Credit' : 'Paid'),
@@ -123,6 +142,11 @@
     };
   }
 
+  function defaultCustomerId() {
+    var walkIn = CUSTOMERS.find(function (c) { return c.type === 'walk-in'; });
+    return walkIn ? walkIn.id : CUSTOMERS[0].id;
+  }
+
   function outstandingMap() {
     var map = {};
     CUSTOMERS.forEach(function (c) { map[c.id] = c.outstanding || 0; });
@@ -133,30 +157,30 @@
     return {
       version: 1,
       cart: {},
-      customerId: 'walkin',
+      customerId: defaultCustomerId(),
       stock: stockMap(),
       outstanding: outstandingMap(),
-      orders: DATA.SEED_ORDERS.map(buildOrder),
+      orders: (DATA.SEED_ORDERS || []).map(buildOrder),
       seq: 844
     };
   }
 
   function loadState() {
+    var base = defaultState();
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (!saved || saved.version !== 1 || !saved.stock || !Array.isArray(saved.orders)) return defaultState();
-      if (!saved.cart || typeof saved.cart !== 'object') saved.cart = {};
-      if (!customerById(saved.customerId)) saved.customerId = 'walkin';
-      if (!saved.outstanding || typeof saved.outstanding !== 'object') saved.outstanding = outstandingMap();
-      if (!saved.seq) saved.seq = 844;
-      return saved;
-    } catch (err) {
-      return defaultState();
-    }
+      if (!saved || saved.version !== 1) return base;
+      if (saved.cart && typeof saved.cart === 'object') base.cart = saved.cart;
+      if (saved.customerId != null && CUSTOMERS.some(function (c) { return String(c.id) === String(saved.customerId); })) {
+        base.customerId = saved.customerId;
+      }
+      if (saved.seq) base.seq = saved.seq;
+    } catch (err) { /* fall back to server data */ }
+    return base;
   }
 
   function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* demo storage can fail */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (err) { /* local cart storage can fail */ }
   }
 
   var state = loadState();
@@ -198,7 +222,7 @@
   function outstandingOf(customer) { return Number(state.outstanding[customer.id] || 0); }
 
   function creditCustomers() {
-    return CUSTOMERS.filter(function (c) { return c.type === 'account' && outstandingOf(c) > 0; });
+    return CUSTOMERS.filter(function (c) { return outstandingOf(c) > 0; });
   }
 
   /* ---------- Icons + shell --------------------------------------------- */
@@ -247,7 +271,7 @@
   function updateShell(route) {
     var meta = ROUTES[route] || ROUTES.overview;
     $('#page-title').textContent = meta.title;
-    document.title = meta.doc + ' · Kingdom Key POS';
+    document.title = meta.doc + ' · ' + (STORE.name || 'POS');
     $$('[data-nav]').forEach(function (link) {
       var active = link.getAttribute('data-nav') === route;
       link.classList.toggle('is-active', active);
@@ -312,6 +336,8 @@
 
   function sparkline(values) {
     var w = 82, h = 28, pad = 2;
+    if (!values || !values.length) values = [0, 0];
+    if (values.length === 1) values = [values[0], values[0]];
     var min = Math.min.apply(null, values);
     var max = Math.max.apply(null, values);
     var span = max - min || 1;
@@ -327,7 +353,13 @@
 
   function areaChart(values, labels) {
     var W = 720, H = 246, PL = 42, PR = 12, PT = 12, PB = 26;
-    var max = Math.ceil(Math.max.apply(null, values) / 200000) * 200000;
+    if (!values || !values.length) values = [0, 0, 0, 0, 0, 0, 0];
+    if (!labels || !labels.length) labels = values.map(function () { return ''; });
+    if (values.length === 1) {
+      values = [values[0], values[0]];
+      labels = [labels[0] || '', labels[0] || ''];
+    }
+    var max = Math.ceil(Math.max.apply(null, values.concat([1])) / 200000) * 200000 || 1;
     var innerW = W - PL - PR;
     var innerH = H - PT - PB;
     var points = values.map(function (v, i) {
@@ -425,32 +457,62 @@
     return thumb ? thumb.label : categoryById(product ? product.cat : 'cement').short;
   }
 
+  function delta(value) {
+    if (value === null || value === undefined || !isFinite(value)) return null;
+    return { text: (value >= 0 ? '+' : '') + Number(value).toFixed(1) + '%', up: value >= 0 };
+  }
+
+  function greeting() {
+    var hour = new Date().getHours();
+    return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  }
+
+  function todayLabel() {
+    return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  function firstName(name) {
+    return String(name || '').trim().split(/\s+/)[0] || 'there';
+  }
+
   function viewOverview() {
-    var low = lowCount();
-    var out = outCount();
+    var lowList = lowProducts();
+    var outList = outProducts();
+    var low = lowList.length;
+    var out = outList.length;
     var credit = creditCustomers();
     var creditTotal = credit.reduce(function (sum, c) { return sum + outstandingOf(c); }, 0);
     var recent = state.orders.slice(0, 5);
-    var topMax = Math.max.apply(null, DASHBOARD.topProducts.map(function (p) { return p.revenue; }));
+    var topProducts = DASHBOARD.topProducts || [];
+    var chart = DASHBOARD.chart || { values: [], labels: [] };
+    var topMax = Math.max.apply(null, topProducts.map(function (p) { return p.revenue; }).concat([1]));
+    var collectedDelta = delta(DASHBOARD.collected_delta);
+    var ordersDelta = delta(DASHBOARD.orders_delta);
+    var averageDelta = delta(DASHBOARD.average_delta);
 
     var metrics = [
-      { label: 'Collected this week', value: compactMoney(DASHBOARD.collected), delta: '+12.4%', sub: 'vs last week', lead: true, icon: 'banknote', spark: [42, 52, 48, 66, 61, 74, 86] },
-      { label: 'Orders fulfilled', value: num(DASHBOARD.orders), delta: '+8.2%', sub: '128 this week', icon: 'receipt' },
-      { label: 'Average basket', value: compactMoney(DASHBOARD.average), delta: '+3.1%', sub: 'per order', icon: 'cart' },
-      { label: 'Credit outstanding', value: compactMoney(creditTotal), delta: credit.length + ' accounts', sub: 'follow up', warn: true, icon: 'users' }
+      { label: 'Collected this week', value: compactMoney(DASHBOARD.collected), delta: collectedDelta, sub: 'vs last week', lead: true, icon: 'banknote', spark: chart.values },
+      { label: 'Orders fulfilled', value: num(DASHBOARD.orders), delta: ordersDelta, sub: 'this week', icon: 'receipt' },
+      { label: 'Average basket', value: compactMoney(DASHBOARD.average), delta: averageDelta, sub: 'per order', icon: 'cart' },
+      { label: 'Credit outstanding', value: compactMoney(creditTotal), delta: credit.length ? { text: credit.length + ' accounts', up: false } : null, sub: 'follow up', warn: true, icon: 'users' }
     ];
 
     var metricHtml = metrics.map(function (m) {
+      var deltaHtml = '';
+      if (m.delta) {
+        deltaHtml = '<span class="delta' + (m.warn || !m.delta.up ? ' delta--warn' : '') + '">' + icon(m.warn ? 'alert' : (m.delta.up ? 'trend-up' : 'trend-down')) + m.delta.text + '</span>';
+      }
       return '<article class="card metric' + (m.lead ? ' metric--lead' : '') + '">' +
         '<div class="metric-top"><span class="metric-icon">' + icon(m.icon) + '</span><span class="metric-label">' + m.label + '</span></div>' +
         '<div class="metric-value">' + m.value + '</div>' +
-        '<div class="metric-foot"><span class="delta' + (m.warn ? ' delta--warn' : '') + '">' + (m.warn ? icon('alert') : icon('trend-up')) + m.delta + '</span><span class="delta-sub">' + m.sub + '</span></div>' +
+        '<div class="metric-foot">' + deltaHtml + '<span class="delta-sub">' + m.sub + '</span></div>' +
         (m.lead ? sparkline(m.spark) : '') +
       '</article>';
     }).join('');
 
-    var top = DASHBOARD.topProducts.map(function (item) {
+    var top = topProducts.map(function (item) {
       var product = productById(item.id);
+      if (!product) return '';
       return '<div class="top-row">' +
         '<span class="mini-thumb cat-' + product.cat + '">' + icon(productIcon(product)) + '</span>' +
         '<div class="top-main"><div class="top-line"><strong>' + esc(product.name) + '</strong><span>' + price0(item.revenue) + '</span></div>' +
@@ -458,30 +520,38 @@
       '</div>';
     }).join('');
 
+    if (!top) {
+      top = '<p class="sub" style="margin:8px 0">No product sales recorded this week yet.</p>';
+    }
+
+    var lowHint = lowList.slice(0, 2).map(function (p) { return p.name; }).join(', ');
+    if (low > 2) lowHint += ' and ' + (low - 2) + ' more';
+    var outHint = outList.length ? outList[0].name : 'Nothing out of stock';
+
     return '<div class="page">' +
       '<div class="page-head">' +
-        '<div class="page-head-copy"><h2>Good morning, Chikondi</h2>' +
-        '<p class="sub">Friday, 4 December 2026 · Here is how the Lilongwe store is trading this week.</p></div>' +
+        '<div class="page-head-copy"><h2>' + greeting() + ', ' + esc(firstName(STORE.cashier)) + '</h2>' +
+        '<p class="sub">' + todayLabel() + ' · Here is how ' + esc(STORE.branch || 'the store') + ' is trading this week.</p></div>' +
         '<div class="page-actions"><button class="btn btn--secondary" type="button" data-action="range">' + icon('calendar') + 'This week</button>' +
         '<button class="btn btn--primary" type="button" data-route="pos">' + icon('plus') + 'New sale</button></div>' +
       '</div>' +
       '<div class="metric-grid">' + metricHtml + '</div>' +
       '<div class="dash-grid">' +
         '<div class="dash-col">' +
-          '<section class="card revenue-card"><div class="card-head"><div><h3>Collections this week</h3><p>30 Nov – 6 Dec · all payment methods</p></div><span class="revenue-range">' + icon('trend-up') + '+12.4%</span></div>' +
+          '<section class="card revenue-card"><div class="card-head"><div><h3>Collections this week</h3><p>Paid sales across all payment methods</p></div>' + (collectedDelta ? '<span class="revenue-range">' + icon(collectedDelta.up ? 'trend-up' : 'trend-down') + collectedDelta.text + '</span>' : '') + '</div>' +
             '<div class="card-body"><div class="revenue-value">' + money0(DASHBOARD.collected) + '</div>' +
-            '<div class="revenue-meta"><span class="pill pill--paid">' + icon('check') + 'On target</span><span>MWK 4.29m of MWK 4.0m weekly goal</span></div>' +
-            '<div class="chart-wrap">' + areaChart(DASHBOARD.chart.values, DASHBOARD.chart.labels) + '</div>' +
-            '<div class="chart-legend"><span><i class="legend-dot"></i>Daily collections</span><span><i class="legend-dot legend-dot--soft"></i>Weekly goal 4m</span></div></div></section>' +
-          '<section class="card recent-card"><div class="card-head"><div><h3>Recent orders</h3><p>Completed at Register 01 today</p></div><a class="btn btn--ghost btn--sm head-action" href="#/orders">View all ' + icon('chevron-right') + '</a></div>' +
+            '<div class="revenue-meta"><span class="pill pill--paid">' + icon('check') + 'Paid sales</span><span>' + num(DASHBOARD.orders) + ' orders this week</span></div>' +
+            '<div class="chart-wrap">' + areaChart(chart.values, chart.labels) + '</div>' +
+            '<div class="chart-legend"><span><i class="legend-dot"></i>Daily collections</span></div></div></section>' +
+          '<section class="card recent-card"><div class="card-head"><div><h3>Recent orders</h3><p>Completed at ' + esc(STORE.register || 'the register') + '</p></div><a class="btn btn--ghost btn--sm head-action" href="#/orders">View all ' + icon('chevron-right') + '</a></div>' +
             '<div class="card-body"><div class="table-wrap recent-table-wrap"><table class="data-table recent-table"><thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col" class="num">Total</th><th scope="col">Method</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>' + orderRows(recent) + '</tbody></table></div>' +
             '<div class="recent-cards">' + orderCards(recent) + '</div></div></section>' +
         '</div>' +
         '<div class="dash-col">' +
-          '<section class="card"><div class="card-head"><div><h3>Needs attention</h3><p>Three things to clear before close</p></div><span class="pill pill--low">' + (low + out) + '</span></div><div class="card-body" style="padding-top:4px"><div class="attention-list">' +
-            '<button class="attention-item tone-amber" type="button" data-route="inventory" data-inv="low"><span class="attention-icon">' + icon('alert') + '</span><span class="attention-copy"><strong>' + low + ' products running low</strong><span>NPK, wheelbarrow and 1 more</span></span>' + icon('chevron-right') + '</button>' +
-            '<button class="attention-item tone-plum" type="button" data-route="orders" data-order-tab="credit"><span class="attention-icon">' + icon('users') + '</span><span class="attention-copy"><strong>' + credit.length + ' credit payments due</strong><span>' + money0(creditTotal) + ' to follow up</span></span>' + icon('chevron-right') + '</button>' +
-            '<button class="attention-item tone-rose" type="button" data-route="inventory" data-inv="out"><span class="attention-icon">' + icon('box') + '</span><span class="attention-copy"><strong>' + out + ' product out of stock</strong><span>Watering Can 10L · reorder</span></span>' + icon('chevron-right') + '</button>' +
+          '<section class="card"><div class="card-head"><div><h3>Needs attention</h3><p>Stock and credit follow-ups</p></div><span class="pill pill--low">' + (low + out) + '</span></div><div class="card-body" style="padding-top:4px"><div class="attention-list">' +
+            '<button class="attention-item tone-amber" type="button" data-route="inventory" data-inv="low"><span class="attention-icon">' + icon('alert') + '</span><span class="attention-copy"><strong>' + low + ' product' + (low === 1 ? '' : 's') + ' running low</strong><span>' + esc(lowHint || 'All stock levels are healthy') + '</span></span>' + icon('chevron-right') + '</button>' +
+            '<button class="attention-item tone-plum" type="button" data-route="orders" data-order-tab="credit"><span class="attention-icon">' + icon('users') + '</span><span class="attention-copy"><strong>' + credit.length + ' credit payment' + (credit.length === 1 ? '' : 's') + ' due</strong><span>' + money0(creditTotal) + ' to follow up</span></span>' + icon('chevron-right') + '</button>' +
+            '<button class="attention-item tone-rose" type="button" data-route="inventory" data-inv="out"><span class="attention-icon">' + icon('box') + '</span><span class="attention-copy"><strong>' + out + ' product' + (out === 1 ? '' : 's') + ' out of stock</strong><span>' + esc(outHint) + '</span></span>' + icon('chevron-right') + '</button>' +
           '</div></div></section>' +
           '<section class="card"><div class="card-head"><div><h3>Top products</h3><p>By revenue this week</p></div><a class="btn btn--ghost btn--sm head-action" href="#/inventory">Inventory ' + icon('chevron-right') + '</a></div><div class="card-body"><div class="top-list">' + top + '</div></div></section>' +
           '<section class="card"><div class="card-head"><div><h3>Quick actions</h3></div></div><div class="card-body"><div class="quick-strip">' +
@@ -593,7 +663,7 @@
     var empty = cartCount() === 0;
     return '<button class="paybar-summary" type="button" data-cart-open>' +
       '<span>' + (empty ? 'No items yet' : cartCount() + ' item' + (cartCount() === 1 ? '' : 's') + ' · review sale') + '</span>' +
-      '<strong>' + (empty ? 'MWK 0' : price0(cartSubtotal())) + '</strong></button>' +
+      '<strong>' + (empty ? esc(CURRENCY_SYMBOL) + ' 0' : price0(cartSubtotal())) + '</strong></button>' +
       '<button class="btn btn--primary" type="button" data-pay' + (empty ? ' disabled' : '') + '>Pay ' + icon('arrow-right') + '</button>';
   }
 
@@ -626,7 +696,7 @@
             '<input class="input" id="pos-search" type="search" autocomplete="off" placeholder="Search products or SKU…" value="' + esc(ui.posQuery) + '"><kbd>/</kbd></label></div>' +
           '<div class="category-strip-wrap"><div class="category-strip" role="group" aria-label="Product categories">' + catPills + '</div></div>' +
         '</div>' +
-        '<div class="catalog-meta"><span><strong id="product-count">' + count + '</strong> product' + (count === 1 ? '' : 's') + '</span><span>VAT inclusive · prices in MWK</span></div>' +
+        '<div class="catalog-meta"><span><strong id="product-count">' + count + '</strong> product' + (count === 1 ? '' : 's') + '</span><span>VAT inclusive · prices in ' + esc(STORE.currency || CURRENCY_SYMBOL) + '</span></div>' +
         '<div class="product-grid" id="product-grid">' + catalogueMarkup() + '</div>' +
       '</div>' +
       cartMarkup() +
@@ -890,7 +960,7 @@
     }).join('');
 
     return '<div class="page">' +
-      '<div class="page-head"><div class="page-head-copy"><h2>Stock on hand</h2><p class="sub">Stock on hand across the Lilongwe main store. Low-stock lines are flagged automatically.</p></div>' +
+      '<div class="page-head"><div class="page-head-copy"><h2>Stock on hand</h2><p class="sub">Stock on hand at ' + esc(STORE.branch || 'this store') + '. Low-stock lines are flagged automatically.</p></div>' +
         '<div class="page-actions"><button class="btn btn--secondary" type="button" data-action="export">' + icon('download') + 'Export CSV</button><button class="btn btn--primary" type="button" data-route="pos">' + icon('cart') + 'New sale</button></div></div>' +
       '<div class="inv-summary">' +
         '<article class="card summary-card tone-green"><span class="summary-icon">' + icon('wallet') + '</span><div class="summary-copy"><span>Stock value</span><strong>' + compactMoney(stockValue) + '</strong></div></article>' +
@@ -983,14 +1053,14 @@
     var creditTotal = creditCustomers().reduce(function (sum, c) { return sum + outstandingOf(c); }, 0);
 
     return '<div class="page">' +
-      '<div class="page-head"><div class="page-head-copy"><h2>Workspace settings</h2><p class="sub">Appearance, store details and demo data. Theme colours stay connected to the existing UltimatePOS theme setting.</p></div>' +
-        '<div class="page-actions"><a class="btn btn--secondary" href="preview.html" target="_blank" rel="noopener">' + icon('external') + 'Screen preview</a></div></div>' +
+      '<div class="page-head"><div class="page-head-copy"><h2>Workspace settings</h2><p class="sub">Appearance and store details. Theme colours stay connected to the existing UltimatePOS business setting.</p></div>' +
+        '<div class="page-actions"><span class="pill pill--paid">' + icon('check') + 'Live data</span></div></div>' +
       '<div class="settings-grid">' +
         '<div class="settings-col">' +
           '<section class="card settings-section"><div class="settings-section-head"><div><h3>Theme colour</h3><p>Same options as Business Settings → System Settings → Theme Color. Every surface, button and active state follows this choice.</p></div><span class="pill pill--neutral" id="theme-current-label">' + esc(themes[appearance.color].label) + '</span></div>' +
             '<div class="theme-grid" role="group" aria-label="Theme colour">' + swatches + '</div>' +
             '<div class="mode-grid" role="group" aria-label="Interface mode">' + modeHtml + '</div>' +
-            '<p class="theme-preview-note">Your choice applies immediately and is remembered on this device. Every screen in the demo follows it.</p></section>' +
+            '<p class="theme-preview-note">Dark and light mode is remembered on this device. The business theme colour is managed in UltimatePOS Business Settings; changes here are a preview until the next reload.</p></section>' +
           '<section class="card settings-section"><div class="settings-section-head"><div><h3>How this connects</h3><p>These components read the same <code>--theme-700/800/900</code> variables that UltimatePOS sets from Business Settings → Theme Color. A theme change flows through automatically, with no per-screen hex values.</p></div></div></section>' +
         '</div>' +
         '<div class="settings-col">' +
@@ -999,13 +1069,12 @@
             '<div class="info-row"><span>Branch</span><strong>' + esc(STORE.branch) + '</strong></div>' +
             '<div class="info-row"><span>Register</span><strong>' + esc(STORE.register) + '</strong></div>' +
             '<div class="info-row"><span>Cashier</span><strong>' + esc(STORE.cashier) + '</strong></div>' +
-            '<div class="info-row"><span>Currency</span><strong>MWK · Malawian kwacha</strong></div>' +
+            '<div class="info-row"><span>Currency</span><strong>' + esc(STORE.currency || CURRENCY_SYMBOL) + (STORE.currency_symbol && STORE.currency_symbol !== STORE.currency ? ' · ' + esc(STORE.currency_symbol) : '') + '</strong></div>' +
             '<div class="info-row"><span>Credit due</span><strong>' + money0(creditTotal) + '</strong></div>' +
           '</div></div></section>' +
-          '<section class="card settings-section"><div class="settings-section-head"><div><h3>Demo data</h3><p>Stock, cart and orders are saved in this browser only.</p></div></div>' +
-            '<div class="notice notice--warn">' + icon('alert') + '<span><strong>Sample data.</strong> Completing a sale updates stock and orders in this demo. Resetting restores the original catalogue.</span></div>' +
-            '<div class="settings-actions" style="margin-top:14px"><button class="btn btn--danger-ghost btn--sm" type="button" data-action="reset-demo">' + icon('refresh') + 'Reset demo data</button>' +
-            '<button class="btn btn--secondary btn--sm" type="button" data-action="export">' + icon('download') + 'Export inventory</button></div></section>' +
+          '<section class="card settings-section"><div class="settings-section-head"><div><h3>Data connection</h3><p>Catalogue, customers, stock and orders are read from UltimatePOS.</p></div></div>' +
+            '<div class="notice">' + icon('check') + '<span><strong>Live data.</strong> This screen is read-only for checkout in the current release. Sale posting is the next integration step.</span></div>' +
+            '<div class="settings-actions" style="margin-top:14px"><button class="btn btn--secondary btn--sm" type="button" data-action="export">' + icon('download') + 'Export inventory</button></div></section>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1132,6 +1201,8 @@
     var root = $('#modal-root');
     if (!root || !root.classList.contains('is-open')) return;
     var wasPayment = modal.kind === 'payment';
+    // Keep the payment dialog open until UltimatePOS answers.
+    if (wasPayment && payState && payState.busy) return;
     root.classList.remove('is-open');
     root.innerHTML = '';
     document.body.classList.remove('is-locked');
@@ -1154,7 +1225,7 @@
   var payState = null;
 
   function resetPayState() {
-    payState = { step: 1, method: 'cash', cash: '', reference: '', phone: '', provider: 'Airtel Money', creditId: '', order: null };
+    payState = { step: 1, method: 'cash', cash: '', reference: '', phone: '', provider: 'Airtel Money', creditId: '', order: null, busy: false, error: '', errorLink: null };
   }
 
   function openPayment() {
@@ -1245,7 +1316,7 @@
     var suggestions = cashSuggestions(total);
     return '<div class="pay-section" style="margin-top:0"><div class="pay-section-head"><h3>Cash received</h3>' +
         '<button class="link" type="button" data-cash-exact>Use exact amount</button></div>' +
-        '<label class="cash-box"><span>MWK</span><input id="cash-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(payState.cash) + '" data-autofocus aria-label="Cash received in MWK"></label>' +
+        '<label class="cash-box"><span>' + esc(CURRENCY_SYMBOL) + '</span><input id="cash-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(payState.cash) + '" data-autofocus aria-label="Cash received in ' + esc(STORE.currency || CURRENCY_SYMBOL) + '"></label>' +
         '<div class="quick-cash">' + suggestions.map(function (v) {
           return '<button type="button" data-quick-cash="' + v + '">' + (v === Math.round(total) ? 'Exact · ' : '') + price0(v) + '</button>';
         }).join('') + '</div>' +
@@ -1322,26 +1393,32 @@
     var body = method === 'cash' ? cashStepBody(total) : method === 'mobile' ? mobileStepBody() : method === 'card' ? cardStepBody() : creditStepBody();
     var cashOk = method !== 'cash' || parseMoney(payState.cash) >= total;
     var creditOk = method !== 'credit' || !!validCreditCustomer();
-    var disabled = !(cashOk && creditOk);
-    return '<div class="dialog pay-dialog" role="dialog" aria-modal="true" aria-labelledby="pay-title" tabindex="-1">' +
+    var disabled = payState.busy || !(cashOk && creditOk);
+    var error = payState.error
+      ? '<div class="notice notice--danger" role="alert" style="margin-top:12px">' + icon('alert') + '<span>' + esc(payState.error) +
+          (payState.errorLink ? ' <a href="' + esc(payState.errorLink.href) + '">' + esc(payState.errorLink.label) + '</a>' : '') + '</span></div>'
+      : '';
+    return '<div class="dialog pay-dialog" role="dialog" aria-modal="true" aria-labelledby="pay-title" tabindex="-1"' + (payState.busy ? ' aria-busy="true"' : '') + '>' +
       payHead(title, sub, 2, 'data-pay-back') +
-      '<div class="pay-body">' + payAmountBlock() + body + '</div>' +
-      '<div class="pay-foot"><button class="btn btn--secondary btn--back" type="button" data-pay-back>' + icon('arrow-left') + 'Back</button>' +
-        '<button class="btn btn--primary" type="button" data-pay-complete' + (disabled ? ' disabled' : '') + '>' + icon('check') + 'Complete sale</button></div>' +
+      '<div class="pay-body">' + payAmountBlock() + body + error + '</div>' +
+      '<div class="pay-foot"><button class="btn btn--secondary btn--back" type="button" data-pay-back' + (payState.busy ? ' disabled' : '') + '>' + icon('arrow-left') + 'Back</button>' +
+        '<button class="btn btn--primary" type="button" data-pay-complete' + (disabled ? ' disabled' : '') + '>' + icon('check') + (payState.busy ? 'Recording sale…' : 'Complete sale') + '</button></div>' +
     '</div>';
   }
 
   var LOGO_SVG = '<svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor"/><path d="M14 10.5v19M26 10.5 15.8 20 26 29.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="29.5" cy="11.5" r="2.6" fill="#E7B34A"/></svg>';
 
+  var VAT_PERCENT = VAT_RATE > 0 ? (VAT_RATE * 100).toFixed(1).replace(/\.0$/, '') : '0';
+
   var RECEIPT_CONFIG = {
-    displayName: 'Kingdom Key Investment Group',
-    address: 'Lilongwe Main · Register 01',
-    contact: '+265 990 000 000',
-    website: 'kingdomkey.mw',
-    taxLabel: 'VAT',
-    taxInfo: '16.5% · TPIN: 123456789',
-    invoiceHeading: 'Tax Invoice',
-    invoicePrefix: 'SALE-',
+    displayName: STORE.name || 'Kingdom Key Investment Group',
+    address: [STORE.address, STORE.register].filter(Boolean).join(' · '),
+    contact: STORE.phone || '',
+    website: STORE.website || '',
+    taxLabel: STORE.tax_label || 'VAT',
+    taxInfo: VAT_PERCENT + '%' + (STORE.tax_number ? ' · ' + STORE.tax_number : ''),
+    invoiceHeading: STORE.invoice_heading || 'Tax Invoice',
+    invoicePrefix: '',
     dateLabel: 'Date',
     customerLabel: 'Customer',
     salesPersonLabel: 'Served by',
@@ -1350,11 +1427,11 @@
     tableUnitPriceLabel: 'Unit Price',
     tableSubtotalLabel: 'Subtotal',
     subtotalLabel: 'Subtotal',
-    taxLabel2: 'VAT (16.5%)',
+    taxLabel2: (STORE.tax_label || 'VAT') + ' (' + VAT_PERCENT + '%)',
     totalLabel: 'Total',
     totalPaidLabel: 'Total Paid',
     changeLabel: 'Change',
-    footerText: 'Thank you for shopping with Kingdom Key.\nGoods once sold cannot be returned.\nDemo receipt · no payment was processed.'
+    footerText: STORE.receipt_footer || 'Thank you for shopping with us.'
   };
 
   function receiptPaper(order) {
@@ -1382,7 +1459,7 @@
     return '<div class="receipt-paper classic" id="receipt-paper">' +
       // Header - Business info
       '<div class="receipt-header">' +
-        '<div class="receipt-logo"><span class="brand-mark">' + LOGO_SVG + '</span></div>' +
+        '<div class="receipt-logo">' + (STORE.logo_url ? '<img src="' + esc(STORE.logo_url) + '" alt="">' : '<span class="brand-mark">' + LOGO_SVG + '</span>') + '</div>' +
         '<div class="receipt-business">' +
           '<h2>' + esc(RECEIPT_CONFIG.displayName) + '</h2>' +
           '<p class="receipt-address">' + esc(RECEIPT_CONFIG.address) + '</p>' +
@@ -1482,7 +1559,7 @@
       box.classList.remove('is-short', 'is-neutral');
       if (label) label.textContent = 'Change due';
       value.textContent = money(cash - total);
-      if (complete) complete.disabled = false;
+      if (complete) complete.disabled = !!payState.busy;
     } else {
       box.classList.toggle('is-short', cash > 0);
       box.classList.toggle('is-neutral', cash <= 0);
@@ -1512,72 +1589,142 @@
     return prefix + stamp + '.' + rand;
   }
 
+  function saleFailed(ps, message, link) {
+    ps.busy = false;
+    ps.error = message;
+    ps.errorLink = link || null;
+    if (payState === ps && ps.step === 2) renderPayment();
+    else toast(message);
+  }
+
+  // Sends the cart to UltimatePOS. Prices, tax and stock are checked on the
+  // server; the screen only updates once the sale is saved there.
   function completePayment() {
-    if (!payState) return;
+    if (!payState || payState.busy) return;
+    var ps = payState;
     var total = cartSubtotal();
     if (!cartCount()) { toast('The sale is empty.'); return; }
-    var method = payState.method;
+    var method = ps.method;
     var cashReceived = 0;
     var change = 0;
-    var reference = (payState.reference || '').trim();
+    var reference = (ps.reference || '').trim();
     var customer = cartCustomer();
+    var phone = '';
 
     if (method === 'cash') {
-      cashReceived = parseMoney(payState.cash);
+      cashReceived = parseMoney(ps.cash);
       if (cashReceived < total) { toast('Enter at least ' + money(total) + ' in cash.'); return; }
       change = cashReceived - total;
       reference = '';
     }
-    if (method === 'mobile') reference = reference || makeReference('MP');
+    if (method === 'mobile') {
+      reference = reference || makeReference('MP');
+      phone = (ps.phone || (customer.type === 'walk-in' ? '' : customer.phone) || '').trim();
+      if (phone === 'No phone number') phone = '';
+    }
     if (method === 'card') reference = reference || makeReference('TXN-');
     if (method === 'credit') {
       var account = validCreditCustomer();
       if (!account) { toast('Choose an account with enough headroom.'); return; }
       customer = account;
-      state.customerId = account.id;
-      state.outstanding[account.id] = outstandingOf(account) + total;
       reference = '';
     }
 
     var entries = cartEntries();
-    var orderItems = entries.map(function (entry) {
-      return {
-        productId: entry.product.id,
-        name: entry.product.name,
-        qty: entry.qty,
-        price: entry.product.price,
-        unit: entry.product.unit,
-        cat: entry.product.cat
-      };
+    var payload = {
+      customer_id: customer.id,
+      method: method,
+      items: entries.map(function (entry) { return { id: entry.product.id, qty: entry.qty }; }),
+      cash_received: method === 'cash' ? cashReceived : null,
+      reference: reference || null,
+      provider: method === 'mobile' ? ps.provider : null,
+      phone: phone || null,
+      expected_total: Math.round(total * 100) / 100
+    };
+
+    ps.busy = true;
+    ps.error = '';
+    ps.errorLink = null;
+    renderPayment();
+
+    var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+    fetch(window.KK_SALE_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-TOKEN': tokenMeta ? tokenMeta.getAttribute('content') : ''
+      },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (body) {
+        return { status: response.status, body: body };
+      });
+    }).then(function (res) {
+      var body = res.body || {};
+      if (res.status === 401 || res.status === 419) {
+        saleFailed(ps, 'Your session has expired, so the sale was not recorded. Reload the page and sign in again.');
+        return;
+      }
+      if (!body.success) {
+        var link = body.open_register_url ? { href: body.open_register_url, label: 'Open a register' } : null;
+        var message = body.msg || body.message || 'The sale was not recorded. Try again.';
+        if (body.errors) {
+          var first = Object.keys(body.errors)[0];
+          if (first && body.errors[first][0]) message = body.errors[first][0];
+        }
+        saleFailed(ps, message, link);
+        return;
+      }
+      recordSaleLocally(ps, body.sale, customer, entries, method, reference, change, cashReceived);
+    }).catch(function () {
+      saleFailed(ps, 'Could not reach UltimatePOS, so the sale was not recorded. Check the connection and try again.');
     });
+  }
+
+  function recordSaleLocally(ps, sale, customer, entries, method, reference, change, cashReceived) {
+    var total = Number(sale.total);
     var order = {
-      id: 'SALE-' + String(state.seq).padStart(5, '0'),
+      id: sale.invoice_no || ('SALE-' + sale.id),
       customerId: customer.id,
       customerName: customer.name,
-      date: new Date().toISOString(),
+      date: sale.date || new Date().toISOString(),
       method: method,
       status: method === 'credit' ? 'Credit' : 'Paid',
       reference: reference,
       change: change,
       cashReceived: cashReceived,
-      items: orderItems,
+      items: entries.map(function (entry) {
+        return {
+          productId: entry.product.id,
+          name: entry.product.name,
+          qty: entry.qty,
+          price: entry.product.price,
+          unit: entry.product.unit,
+          cat: entry.product.cat
+        };
+      }),
       itemCount: entries.reduce(function (sum, entry) { return sum + entry.qty; }, 0),
       total: total
     };
-    state.seq += 1;
 
+    if (method === 'credit') state.outstanding[customer.id] = outstandingOf(customer) + total;
     entries.forEach(function (entry) {
       var next = stockOf(entry.product.id) - entry.qty;
       state.stock[entry.product.id] = Math.max(0, next);
     });
     state.orders.unshift(order);
     state.cart = {};
-    state.customerId = 'walkin';
+    state.customerId = defaultCustomerId();
     saveState();
 
-    payState.order = order;
-    payState.step = 3;
-    renderPayment();
+    ps.busy = false;
+    ps.order = order;
+    ps.step = 3;
+    if (payState === ps) renderPayment();
+    else toast('Sale ' + order.id + ' recorded.');
     renderCart();
     syncBadges();
   }
@@ -1641,8 +1788,10 @@
       lines.push('Cash received: ' + money(order.cashReceived));
       lines.push('Change: ' + money(order.change));
     }
-    lines.push('');
-    lines.push('Demo receipt · no payment was processed.');
+    if (STORE.receipt_footer) {
+      lines.push('');
+      lines.push(STORE.receipt_footer);
+    }
     return lines.join('\n');
   }
 
@@ -1659,7 +1808,7 @@
   }
 
   function exportInventory() {
-    var rows = [['SKU', 'Product', 'Category', 'Unit', 'Price (MWK)', 'Stock on hand', 'Reorder at', 'Status']];
+    var rows = [['SKU', 'Product', 'Category', 'Unit', 'Price (' + (STORE.currency || CURRENCY_SYMBOL) + ')', 'Stock on hand', 'Reorder at', 'Status']];
     PRODUCTS.forEach(function (p) {
       var stock = stockOf(p.id);
       rows.push([
@@ -1678,7 +1827,7 @@
   }
 
   function exportOrders() {
-    var rows = [['Order', 'Date', 'Customer', 'Method', 'Status', 'Items', 'Total (MWK)', 'Reference']];
+    var rows = [['Order', 'Date', 'Customer', 'Method', 'Status', 'Items', 'Total (' + (STORE.currency || CURRENCY_SYMBOL) + ')', 'Reference']];
     state.orders.forEach(function (order) {
       rows.push([
         order.id, fmtDateTime(order.date), order.customerName, methodLabel(order.method),
@@ -1732,22 +1881,6 @@
 
   /* ---------- Actions ----------------------------------------------------- */
 
-  function resetDemo() {
-    state = defaultState();
-    saveState();
-    resetPayState();
-    closeModal();
-    ui.posQuery = '';
-    ui.posCat = 'all';
-    ui.invQuery = '';
-    ui.invTab = 'all';
-    ui.invSort = 'name';
-    ui.orderQuery = '';
-    ui.orderTab = 'all';
-    renderRoute();
-    toast('Demo data reset to the sample catalogue.');
-  }
-
   function handleAction(action) {
     switch (action) {
       case 'open-menu': openMenu(); break;
@@ -1755,8 +1888,7 @@
       case 'notifications': openNotifications(); break;
       case 'export': exportInventory(); break;
       case 'export-orders': exportOrders(); break;
-      case 'reset-demo': resetDemo(); break;
-      case 'range': toast('Showing this week · 30 Nov to 6 Dec.'); break;
+      case 'range': toast('Showing the last 7 days.'); break;
       case 'clear-pos-search':
         ui.posQuery = '';
         renderRoute();

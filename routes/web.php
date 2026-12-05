@@ -34,6 +34,7 @@ use App\Http\Controllers\ManageUserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationTemplateController;
 use App\Http\Controllers\OpeningStockController;
+use App\Http\Controllers\PosAppController;
 use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
@@ -259,6 +260,11 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
 
     Route::get('/pos/variations/bulk', [\App\Http\Controllers\ProductController::class, 'getVariationDetailsBulk']);
     // end pos display screen route
+
+    // Kingdom Key redesigned POS screen
+    Route::get('/pos/app', [PosAppController::class, 'index'])->name('pos.app');
+    Route::post('/pos/app/sale', [PosAppController::class, 'storeSale'])->name('pos.app.sale');
+
     Route::resource('pos', SellPosController::class);
 
     Route::resource('roles', RoleController::class);

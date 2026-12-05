@@ -1,6 +1,6 @@
-/* Kingdom Key demo — appearance bridge.
+/* Kingdom Key POS — appearance bridge.
    These are the same theme colours UltimatePOS already exposes in
-   Business Settings → System Settings → Theme Color (css.blade.php). */
+   Business Settings → System Settings → Theme Color (config/theme_colors.php). */
 (function () {
   'use strict';
 
@@ -22,7 +22,10 @@
   };
 
   var KEY = 'kk-appearance-v1';
-  var DEFAULT = { color: 'green', mode: 'light' };
+  /* UltimatePOS owns the business theme colour. When the Blade shell provides
+     one, it wins over any colour stored on this device. */
+  var SERVER_COLOR = window.KK_SERVER_THEME && THEMES[window.KK_SERVER_THEME] ? window.KK_SERVER_THEME : null;
+  var DEFAULT = { color: SERVER_COLOR || 'green', mode: 'light' };
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var current = read();
 
@@ -31,7 +34,7 @@
       var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!raw || typeof raw !== 'object') return Object.assign({}, DEFAULT);
       return {
-        color: THEMES[raw.color] ? raw.color : DEFAULT.color,
+        color: SERVER_COLOR || (THEMES[raw.color] ? raw.color : DEFAULT.color),
         mode: ['light', 'dark', 'system'].indexOf(raw.mode) > -1 ? raw.mode : DEFAULT.mode
       };
     } catch (err) {

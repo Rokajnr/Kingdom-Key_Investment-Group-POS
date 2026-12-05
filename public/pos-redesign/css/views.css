@@ -536,6 +536,7 @@
 }
 .receipt-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e5e5; }
 .receipt-logo { flex: none; }
+.receipt-logo img { max-width: 88px; max-height: 64px; object-fit: contain; }
 .receipt-logo .brand-mark { width: 64px; height: 64px; background: var(--brand); color: #fff; border-radius: 12px; display: grid; place-items: center; }
 .receipt-logo .brand-mark svg { width: 48px; height: 48px; }
 .receipt-business { flex: 1; min-width: 0; }
@@ -730,6 +731,9 @@
 .notice strong { color: var(--ink); }
 .notice--warn { border-color: color-mix(in srgb, var(--warning) 22%, transparent); background: var(--warning-soft); }
 .notice--warn .ic { color: var(--warning); }
+.notice--danger { border-color: color-mix(in srgb, var(--danger) 26%, transparent); background: var(--danger-soft); }
+.notice--danger .ic { color: var(--danger); }
+.notice--danger a { color: inherit; font-weight: 600; }
 .settings-section .notice { border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: none; padding: 11px 0 0; }
 
 .settings-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

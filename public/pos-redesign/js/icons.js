@@ -1,4 +1,4 @@
-/* Inline Lucide-style icon set. Keeps the demo dependency-free. */
+/* Inline Lucide-style icon set. Keeps the screen dependency-free. */
 window.KK_ICONS = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',

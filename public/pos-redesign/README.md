@@ -1,82 +1,93 @@
-# Kingdom Key Retail POS — clickable demo
+# Kingdom Key POS screen
 
-A self-contained, front-end-only retail POS prototype for **Kingdom Key Investment Group** (Lilongwe, Malawi). It covers the selling journey, payment capture, receipt, dashboard, inventory and orders on phone, tablet and desktop.
+The redesigned POS that ships inside UltimatePOS at `/pos/app`. It keeps the
+audited Kingdom Key look — strong theme colour, inline SVG icons, colourful
+metrics, phone/tablet/desktop layouts — while reading products, stock, customers,
+orders and dashboard numbers from the existing Laravel application.
 
-Everything runs from static files. There is no build step, framework, database or network request.
+There is still no build step. Laravel renders one Blade shell, injects a
+`window.KK_DATA` payload, and the same vanilla CSS/JS that was audited runs the
+screen.
 
-## Open it
+## Where it lives
 
-```bash
-php -S 127.0.0.1:8899 -t public/pos-redesign
-```
-
-Then visit <http://127.0.0.1:8899/>. The preview studio is at <http://127.0.0.1:8899/preview.html> and shows live 390 × 844, 1024 × 768 and 1440 × 900 frames.
-
-## Screens
-
-| Route | Screen |
+| Piece | Path |
 | --- | --- |
-| `#/overview` | Trading overview: collections, orders, average basket, credit, needs-attention list, top products |
-| `#/pos` | Product catalogue, category filters, live cart, stock ceilings |
-| `#/inventory` | Stock value, low/out filters, search, sort, product detail |
-| `#/orders` | Paid, credit and mobile/card orders with detail and receipt copy |
-| `#/settings` | Theme colour, light/dark/system mode, store details, demo reset |
+| Route + payload | `app/Http/Controllers/PosAppController.php` |
+| Data builder | `app/Utils/PosUtil.php` |
+| Blade shell | `resources/views/pos/app.blade.php` |
+| Screen styles | `public/pos-redesign/css/*.css` |
+| Screen behaviour | `public/pos-redesign/js/app.js` |
+| Theme bridge | `public/pos-redesign/js/theme.js` |
+| Icons | `public/pos-redesign/js/icons.js` |
 
-The payment flow is a three-step dialog inside the sale: **method + customer → tender/reference → receipt**. On phones it becomes full-screen.
+The route is registered before `Route::resource('pos', SellPosController::class)`
+so `/pos/app` is never captured by the resource route.
 
-## What the demo actually does
+## What is real
 
-- Adds products to a cart with quantity steppers and hard stock ceilings.
-- Selects a customer, including credit accounts with live headroom.
-- Completes cash, mobile money, card and credit sales.
-- Calculates cash change and validates the received amount.
-- Generates order IDs and payment references.
-- Decrements stock, prepends the order to Orders, updates low/out badges.
-- Adds credit sales to the customer’s outstanding balance and recalculates available headroom.
-- Produces a receipt that can be copied or printed (print CSS outputs a 78 mm slip).
-- Persists cart, stock, credit balances, orders and appearance in `localStorage`.
-- Exports inventory and sales as CSV.
-- Resets all demo data from Settings.
+- Products and variations for the signed-in user's location, including stock on
+  hand and reorder level.
+- Customers with credit limits and outstanding balances.
+- Recent completed sales.
+- Weekly collections, order count, average basket, daily chart and top products.
+- Business name, branch, cashier, currency, tax label and tax number.
+- The UltimatePOS theme colour, read from `business.theme_color`.
+- Inventory and order CSV exports generated from that live data.
 
-There is no backend, no payment integration, no offline queue and no accounting logic. Sample prices and customers are illustrative.
+## Recording sales
 
-## Theme connection
+"Complete sale" posts the cart to `POST /pos/app/sale`
+(`PosAppController::storeSale`). `app/Utils/PosSaleUtil.php` turns it into the
+same form input the classic POS screen sends and hands it to
+`SellPosController::store`. Invoice numbers, stock, the cash register, credit
+limits, overselling rules, accounting and notifications all run unchanged.
 
-The demo deliberately does **not** introduce a competing theme system. It reads the same 14-colour map that UltimatePOS already exposes in *Business Settings → System Settings → Theme Color* (`resources/views/layouts/partials/css.blade.php`) and writes the same `--theme-700`, `--theme-800` and `--theme-900` custom properties (`js/theme.js`).
+- Prices and tax come from the database, not the browser. If they changed since
+  the page loaded, the sale is refused and the cashier is asked to reload.
+- A cash register must be open, as on the classic POS. If none is, the payment
+  dialog links to *Open register*.
+- Payment methods: cash → `cash` with change returned, card → `card` with the
+  terminal reference, mobile money → the first custom payment method whose
+  label looks like mobile money (Airtel, Mpamba, …), otherwise `other`. Credit
+  is a credit sale with no payment; the walk-in customer cannot buy on credit.
+- The method must be enabled for the location under *Business Locations →
+  Payment settings*.
+- Combo products are refused for now; sell them from the classic POS.
+- The screen updates its own stock, orders and balances only after UltimatePOS
+  confirms the sale, and shows the real invoice number on the receipt.
 
-Component tokens derive from those variables with `color-mix()`:
+## Theme
 
-```css
---brand: var(--theme-800);
---brand-soft: color-mix(in srgb, var(--theme-700) 9%, var(--surface));
+`config/theme_colors.php` is the single source of truth for the 14 colours that
+UltimatePOS exposes in *Business Settings → System Settings → Theme Color*. Both
+`resources/views/layouts/partials/css.blade.php` and the POS read it.
+
+The POS writes only `--theme-700`, `--theme-800` and `--theme-900`, exactly like
+the rest of the application. Component colours derive from those variables with
+`color-mix()`, so nothing hard-codes Kingdom Key green in a component. When the
+business has no colour set, the POS falls back to green. Light/dark/system is a
+local display preference stored in `localStorage`; the business colour always
+wins after reload.
+
+## Responsive and accessible
+
+- The three-step payment flow is a full-screen sheet on phones and a dialog on
+  larger screens.
+- Every screen reflows for phone, tablet and desktop.
+- Keyboard focus is trapped in dialogs and the phone cart; Escape closes them.
+- Tables use `scope="col"`; controls have accessible names; contrast tokens were
+  tuned in the audit.
+- Fonts are the system UI stack; icons are inline SVG. No Google Fonts.
+
+## Local check
+
+The screen needs a logged-in UltimatePOS session, so it is tested through the
+application rather than a static server:
+
+```
+php artisan serve
 ```
 
-Nothing hard-codes Kingdom Key green in a component. Changing the theme colour updates buttons, active navigation, charts, receipt marks and focus rings together.
-
-`green` is the default. Light, dark and system modes are an extension of the same token layer: `[data-mode="dark"]` overrides the neutral/surface tokens while brand tokens continue to resolve from `--theme-*`. Preference is stored under `kk-appearance-v1` and applied before first paint by `js/theme.js`.
-
-Demo data uses a separate key, `kk-pos-demo-v1`.
-
-## Files
-
-```
-index.html            app shell
-preview.html          phone / tablet / desktop preview studio
-css/base.css          tokens, reset, shell, buttons, forms, modal shell
-css/views.css         dashboard, POS, payment, inventory, orders, settings
-css/responsive.css    breakpoints, motion, print
-js/theme.js           existing-theme bridge + appearance persistence
-js/icons.js           inline Lucide-style icon paths
-js/data.js            sample catalogue, customers, orders, dashboard values
-js/app.js             state, router, views, cart, payment, receipts
-```
-
-## Notes and limits
-
-- Fonts are the system UI stack; icons are inline SVG. No Google Fonts or icon libraries.
-- Currency is MWK. Shelf prices include 16.5 % VAT; the cart and receipt show the VAT-exclusive subtotal, the tax portion and the total payable.
-- Seed orders are dated relative to when the demo first loads, so “Today” always reads correctly.
-- The theme map is duplicated from the Blade partial on purpose, because this demo is not rendered by Laravel. If the production map changes, update `js/theme.js` to match.
-- Theme selection is local to the browser. In production it would continue to come from the business setting.
-- The three frames in `preview.html` share this browser’s storage. A theme change made inside one frame applies to that frame immediately; the others pick it up when reloaded.
-- Product imagery is abstract iconography, not photography, so the demo stays dependency-free.
+then open `/pos/app` after signing in. The user tests the deployed branch at
+`dev.kkinvestmentgroup.com`.

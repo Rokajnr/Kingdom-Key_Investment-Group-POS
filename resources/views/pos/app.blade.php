@@ -1,37 +1,56 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="light" data-mode-choice="light">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-mode="light" data-mode-choice="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#085D3A">
+  <meta name="theme-color" content="{{ $themeColors['800'] }}">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Kingdom Key Investment Group retail point-of-sale demo: checkout, payments, dashboard and inventory.">
-  <title>Kingdom Key — Retail POS</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/views.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <script src="js/theme.js"></script>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="{{ $posData['STORE']['name'] }} point of sale: checkout, payments, dashboard and inventory.">
+  <title>{{ $posData['STORE']['name'] }} — POS</title>
+  @php $posAssetV = filemtime(public_path('pos-redesign/js/app.js')); @endphp
+  <link rel="stylesheet" href="{{ asset('pos-redesign/css/base.css') }}?v={{ $posAssetV }}">
+  <link rel="stylesheet" href="{{ asset('pos-redesign/css/views.css') }}?v={{ $posAssetV }}">
+  <link rel="stylesheet" href="{{ asset('pos-redesign/css/responsive.css') }}?v={{ $posAssetV }}">
+  <style>
+    :root {
+      --theme-700: {{ $themeColors['700'] }};
+      --theme-800: {{ $themeColors['800'] }};
+      --theme-900: {{ $themeColors['900'] }};
+    }
+  </style>
+  <script>
+    window.KK_SERVER_THEME = @json($themeColor);
+    window.KK_SALE_URL = @json(route('pos.app.sale'));
+    window.KK_DATA = {!! json_encode($posData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
+  </script>
+  <script src="{{ asset('pos-redesign/js/theme.js') }}?v={{ $posAssetV }}"></script>
 </head>
 <body data-view="overview">
   <a class="skip-link" href="#view" data-skip>Skip to content</a>
 
+  @php
+    $nameParts = preg_split('/\s+/', trim($posData['STORE']['cashier']));
+    $initials = strtoupper(substr($nameParts[0] ?? '', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
+  @endphp
+
   <div class="app-shell" id="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Sidebar">
       <div class="sidebar-top">
-        <a class="brand" href="#/overview" aria-label="Kingdom Key home">
+        <a class="brand" href="#/overview" aria-label="{{ $posData['STORE']['name'] }} home">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor"/><path d="M14 10.5v19M26 10.5 15.8 20 26 29.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="29.5" cy="11.5" r="2.6" fill="#E7B34A"/></svg>
           </span>
-          <span class="brand-text"><strong>Kingdom Key</strong><small>Investment Group</small></span>
+          <span class="brand-text"><strong>{{ $posData['STORE']['name'] }}</strong><small>Point of sale</small></span>
         </a>
         <button class="icon-btn sidebar-close" data-action="close-menu" aria-label="Close menu" type="button">
           <svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg>
         </button>
       </div>
 
-      <button class="store-switch" type="button" data-route="settings" aria-label="Store settings, Lilongwe Main, Register 01, online">
+      <button class="store-switch" type="button" data-route="settings" aria-label="Store settings, {{ $posData['STORE']['branch'] }}, {{ $posData['STORE']['register'] }}">
         <span class="store-icon"><svg class="ic" aria-hidden="true"><use href="#i-store"></use></svg></span>
-        <span class="store-copy"><strong>Lilongwe · Main</strong><small><span class="online-dot" aria-hidden="true"></span>Register 01 · Online</small></span>
+        <span class="store-copy"><strong>{{ $posData['STORE']['branch'] }}</strong><small><span class="online-dot" aria-hidden="true"></span>{{ $posData['STORE']['register'] }} · Online</small></span>
         <svg class="ic store-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
       </button>
 
@@ -55,16 +74,19 @@
         <a class="nav-item" href="#/settings" data-nav="settings">
           <svg class="ic" aria-hidden="true"><use href="#i-settings"></use></svg><span>Settings</span>
         </a>
+        <a class="nav-item" href="{{ url('/home') }}">
+          <svg class="ic" aria-hidden="true"><use href="#i-chevron-right"></use></svg><span>UltimatePOS home</span>
+        </a>
       </nav>
 
       <div class="sidebar-note">
         <span class="sidebar-note-icon"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg></span>
-        <div><strong>Demo workspace</strong><p>Sample stock and customers. No payment is processed.</p></div>
+        <div><strong>Live workspace</strong><p>Catalogue, stock and orders load from UltimatePOS.</p></div>
       </div>
 
       <button class="user-row" type="button" data-route="settings">
-        <span class="avatar avatar--sm">CB</span>
-        <span class="user-copy"><strong>Chikondi Banda</strong><small>Store manager</small></span>
+        <span class="avatar avatar--sm">{{ $initials }}</span>
+        <span class="user-copy"><strong>{{ $posData['STORE']['cashier'] }}</strong><small>Signed in</small></span>
         <svg class="ic" aria-hidden="true"><use href="#i-more"></use></svg>
       </button>
     </aside>
@@ -82,7 +104,7 @@
         <div class="topbar-actions">
           <button class="branch-btn" type="button" data-route="settings">
             <svg class="ic" aria-hidden="true"><use href="#i-map-pin"></use></svg>
-            <span>Lilongwe · Main</span>
+            <span>{{ $posData['STORE']['branch'] }}</span>
             <svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
           </button>
           <button class="icon-btn has-dot" type="button" data-action="notifications" aria-label="Notifications">
@@ -90,8 +112,8 @@
             <span class="dot" aria-hidden="true"></span>
           </button>
           <button class="topbar-avatar" type="button" data-route="settings">
-            <span class="avatar avatar--sm" aria-hidden="true">CB</span>
-            <span class="sr-only">Open settings for Chikondi Banda</span>
+            <span class="avatar avatar--sm" aria-hidden="true">{{ $initials }}</span>
+            <span class="sr-only">Open settings for {{ $posData['STORE']['cashier'] }}</span>
           </button>
         </div>
       </header>
@@ -122,8 +144,7 @@
   <div id="modal-root"></div>
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/icons.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="{{ asset('pos-redesign/js/icons.js') }}?v={{ $posAssetV }}"></script>
+  <script src="{{ asset('pos-redesign/js/app.js') }}?v={{ $posAssetV }}"></script>
 </body>
 </html>
