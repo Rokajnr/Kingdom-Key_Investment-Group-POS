@@ -22,7 +22,7 @@
 			<span class="pos_totals_label">
 				@if($is_discount_enabled)
 					<span class="mobile-only">DISC(-)</span>
-					<span class="desktop-only">@lang('sale.discount')(-) @show_tooltip(__('tooltip.sale_discount'))</span>
+					<span class="desktop-only">@lang('sale.discount')<span class="kk-total-sign">(-)</span> @show_tooltip(__('tooltip.sale_discount'))</span>
 					@if($edit_discount)
 						<i class="fas fa-edit pos_totals_edit" id="pos-edit-discount" title="@lang('sale.edit_discount')" aria-hidden="true" data-toggle="modal" data-target="#posEditDiscountModal"></i>
 					@endif
@@ -48,7 +48,7 @@
 		<div class="pos_totals_cell @if($pos_settings['disable_order_tax'] != 0) hide @endif">
 			<span class="pos_totals_label">
 				<span class="mobile-only">TAX(+)</span>
-				<span class="desktop-only">@lang('sale.order_tax')(+) @show_tooltip(__('tooltip.sale_tax'))</span>
+				<span class="desktop-only">@lang('sale.order_tax')<span class="kk-total-sign">(+)</span> @show_tooltip(__('tooltip.sale_tax'))</span>
 				<i class="fas fa-edit pos_totals_edit" title="@lang('sale.edit_order_tax')" aria-hidden="true" data-toggle="modal" data-target="#posEditOrderTaxModal" id="pos-edit-tax"></i>
 			</span>
 			<span class="pos_totals_value" id="order_tax">@if(empty($edit)) 0 @else {{$transaction->tax_amount}} @endif</span>
@@ -60,7 +60,7 @@
 		<div class="pos_totals_cell">
 			<span class="pos_totals_label">
 				<span class="mobile-only">SHIP(+)</span>
-				<span class="desktop-only">@lang('sale.shipping')(+) @show_tooltip(__('tooltip.shipping'))</span>
+				<span class="desktop-only">@lang('sale.shipping')<span class="kk-total-sign">(+)</span> @show_tooltip(__('tooltip.shipping'))</span>
 				<i class="fas fa-edit pos_totals_edit" title="@lang('sale.shipping')" aria-hidden="true" data-toggle="modal" data-target="#posShippingModal"></i>
 			</span>
 			<span class="pos_totals_value" id="shipping_charges_amount">0</span>
@@ -77,7 +77,7 @@
 			<div class="pos_totals_cell">
 				<span class="pos_totals_label">
 					<span class="mobile-only">PACK(+)</span>
-					<span class="desktop-only">@lang('lang_v1.packing_charge')(+)</span>
+					<span class="desktop-only">@lang('lang_v1.packing_charge')<span class="kk-total-sign">(+)</span></span>
 					<i class="fas fa-edit pos_totals_edit service_modal_btn"></i>
 				</span>
 				<span class="pos_totals_value" id="packing_charge_text">0</span>

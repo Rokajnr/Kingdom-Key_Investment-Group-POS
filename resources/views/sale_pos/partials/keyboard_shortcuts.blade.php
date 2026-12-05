@@ -4,7 +4,8 @@
 		@if(!empty($shortcuts["pos"]["express_checkout"]) && ($pos_settings['disable_express_checkout'] == 0))
 			Mousetrap.bind('{{$shortcuts["pos"]["express_checkout"]}}', function(e) {
 				e.preventDefault();
-				$('button.pos-express-finalize[data-pay_method="cash"]:visible').first().trigger('click');
+				// Kingdom Key POS: opens the payment dialog
+				$('[data-kk-pay-open]').first().trigger('click');
 			});
 		@endif
 
@@ -28,7 +29,7 @@
 		@if(!empty($shortcuts["pos"]["pay_n_ckeckout"]) && ($pos_settings['disable_pay_checkout'] == 0))
 			Mousetrap.bind('{{$shortcuts["pos"]["pay_n_ckeckout"]}}', function(e) {
 				e.preventDefault();
-				$('button.pos-finalize:visible').first().trigger('click');
+				$('[data-kk-pay-open]').first().trigger('click');
 			});
 		@endif
 

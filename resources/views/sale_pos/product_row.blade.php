@@ -47,7 +47,7 @@
 				@else
 					<span class="tw-font-semibold tw-text-[13px] tw-leading-snug tw-block" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{!! $product_name !!}</span>
 				@endif
-				<div class="tw-text-[11px] tw-text-slate-400 tw-leading-[1.3] tw-truncate">{{ $product_sku_brand }}@if($product->enable_stock) &nbsp;·&nbsp; {{ @num_format($product->qty_available) }} {{$product->unit}}@endif</div>
+				<div class="tw-text-[11px] tw-text-slate-400 tw-leading-[1.3] tw-truncate kk-line-meta">{{-- Kingdom Key POS: "K 24,500 / bag", filled by pos_layout_script --}}<span class="kk-line-price" data-unit="{{ $product->unit }}"></span><span class="kk-line-sku">{{ $product_sku_brand }}@if($product->enable_stock) &nbsp;·&nbsp; {{ @num_format($product->qty_available) }} {{$product->unit}}@endif</span></div>
 			</div>
 		</div>
 

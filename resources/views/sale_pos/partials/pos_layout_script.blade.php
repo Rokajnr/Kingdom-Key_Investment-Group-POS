@@ -149,6 +149,20 @@
             payBar.querySelector('[data-kk-bar-pay]').disabled = count === 0;
         }
 
+        // Cart lines: "K 24,500 / bag", as in the prototype
+        rows.forEach(function(row) {
+            var priceEl = row.querySelector('.kk-line-price');
+            var unitPrice = row.querySelector('input.pos_unit_price_inc_tax');
+            if (!priceEl || !unitPrice || typeof __currency_trans_from_en !== 'function') return;
+            var unitSel = row.querySelector('select.sub_unit');
+            var unit = unitSel && unitSel.selectedIndex >= 0 ? unitSel.options[unitSel.selectedIndex].text.trim() : priceEl.getAttribute('data-unit');
+            var text = __currency_trans_from_en(readQty(unitPrice), true) + (unit ? ' / ' + unit : '');
+            if (priceEl.textContent !== text) priceEl.textContent = text;
+            row.classList.add('kk-has-line-price');
+        });
+
+        updateTotals();
+
         // In-cart quantity on the product cards
         var inCart = {};
         rows.forEach(function(row) {
@@ -178,6 +192,29 @@
         }
         if (lastRowCount > 0 && count === 0) setCartOpen(false);
         lastRowCount = count;
+    }
+
+    /* ---------- Totals ------------------------------------------------------
+       As in the prototype, only amounts that apply are listed. Discount, order
+       tax and shipping at zero shrink to small buttons that open their editors. */
+    function updateTotals() {
+        $all('.kk-cart .pos_totals_cell').forEach(function(cell) {
+            var value = cell.querySelector('.pos_totals_value');
+            var edit = cell.querySelector('.pos_totals_edit');
+            var isItems = value && value.classList.contains('total_quantity');
+            var zero = value && !(Math.abs(typeof __number_uf === 'function' ? __number_uf(value.textContent) : parseFloat(value.textContent)) > 0);
+            cell.classList.toggle('kk-total-items', !!isItems);
+            cell.classList.toggle('kk-total-zero', !isItems && !!zero && !!edit);
+            cell.classList.toggle('kk-total-quiet', !isItems && !!zero && !edit && !value.classList.contains('price_total'));
+            // The small button is reachable from the keyboard
+            if (cell.classList.contains('kk-total-zero')) {
+                cell.setAttribute('tabindex', '0');
+                cell.setAttribute('role', 'button');
+            } else {
+                cell.removeAttribute('tabindex');
+                cell.removeAttribute('role');
+            }
+        });
     }
 
     var _summaryTimer = null;
@@ -271,6 +308,56 @@
         if (cartBody) new MutationObserver(updateSummarySoon).observe(cartBody, { childList: true });
         var payable = document.getElementById('total_payable');
         if (payable) new MutationObserver(updateSummarySoon).observe(payable, { childList: true, characterData: true, subtree: true });
+        var totalsBox = document.querySelector('.kk-cart .pos_totals_left');
+        if (totalsBox) new MutationObserver(updateSummarySoon).observe(totalsBox, { childList: true, characterData: true, subtree: true });
+        $(document).on('change', '#pos_table .pos_unit_price_inc_tax, #pos_table .sub_unit', updateSummarySoon);
+
+        // A zero discount, tax or shipping shows as a small button: open its editor
+        $(document).on('click', '.kk-cart .pos_totals_cell.kk-total-zero', function(e) {
+            if ($(e.target).closest('.pos_totals_edit, [data-toggle="tooltip"], .fa-info-circle').length) return;
+            $(this).find('.pos_totals_edit').first().trigger('click');
+        });
+        $(document).on('keydown', '.kk-cart .pos_totals_cell.kk-total-zero', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).find('.pos_totals_edit').first().trigger('click'); }
+        });
+
+        // More options menu beside Pay
+        function setMoreOpen(open) {
+            var wrap = document.querySelector('[data-kk-more]');
+            if (!wrap) return;
+            var menu = wrap.querySelector('.kk-more-menu');
+            var toggle = wrap.querySelector('[data-kk-more-toggle]');
+            menu.hidden = !open;
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            wrap.classList.toggle('is-open', open);
+            if (open) {
+                var first = menu.querySelector('button:not(.hide):not([disabled])');
+                if (first) setTimeout(function() { first.focus(); }, 20);
+            }
+        }
+        $(document).on('click', '[data-kk-more-toggle]', function(e) {
+            e.stopPropagation();
+            setMoreOpen(this.getAttribute('aria-expanded') !== 'true');
+        });
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('[data-kk-more-toggle]').length) setMoreOpen(false);
+        });
+        $(document).on('keydown', '.kk-more-menu', function(e) {
+            var items = $all('.kk-more-menu button').filter(function(b) { return !b.classList.contains('hide') && !b.disabled; });
+            var i = items.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                var next = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+                if (next) next.focus();
+            } else if (e.key === 'Escape') {
+                e.stopPropagation();
+                setMoreOpen(false);
+                var t = document.querySelector('[data-kk-more-toggle]');
+                if (t) t.focus();
+            } else if (e.key === 'Tab') {
+                setMoreOpen(false);
+            }
+        });
         var grid = document.getElementById('product_list_items');
         if (grid) new MutationObserver(updateSummarySoon).observe(grid, { childList: true });
         var featured = document.getElementById('featured_products_box');
@@ -352,16 +439,11 @@
                 setCartOpen(false);
             }
         });
-        // Pay bar: the payment dialog opens straight away; express cash finishes
-        // the sale at once, so for that the sheet opens first for a last look.
+        // Pay bar: opens the payment dialog straight away
         $(document).on('click', '[data-kk-bar-pay]', function() {
-            var primary = cartPanel && cartPanel.querySelector('[data-kk-primary-pay]');
-            if (primary && primary.classList.contains('pos-finalize')) {
-                $(primary).trigger('click');
-            } else {
-                setCartOpen(true);
-            }
+            if (typeof window.kkOpenPayment === 'function') window.kkOpenPayment();
         });
     });
 })();
 </script>
+@include('sale_pos.partials.kk_pay_script')
