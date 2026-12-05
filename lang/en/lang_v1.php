@@ -1675,4 +1675,10 @@ return [
     'cart_is_empty_hint' => 'Scan a barcode, tap a product tile, or type to search.',
     'pos_out_of_stock' => 'Out of stock',
     'pos_stock_left' => ':qty :unit left',
+    'pos_cart' => 'Cart',
+    'pos_close_cart' => 'Close cart',
+    'pos_view_cart' => 'View cart',
+    'pos_cart_empty_bar' => 'Cart is empty',
+    'pos_cart_item_one' => ':count item',
+    'pos_cart_item_many' => ':count items',
 ];

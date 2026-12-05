@@ -2,7 +2,7 @@
 	<div class="col-md-12">
 		<p><strong>@lang('sale.invoice_no'):</strong> {{$transaction->invoice_no}}</p>
 	</div>
-	<div class="col-md-4">
+	<div class="col-md-4 kk-customer-col">
 		<div class="form-group" style="width: 100% !important">
 			<div class="input-group">
 				<span class="input-group-addon">
@@ -23,7 +23,7 @@
 			<small class="text-danger @if(empty($customer_due)) hide @endif contact_due_text"><strong>@lang('account.customer_due'):</strong> <span>{{$customer_due ?? ''}}</span></small>
 		</div>
 	</div>
-	<div class="col-md-8">
+	<div class="col-md-8 kk-search-col">
 		<div class="form-group">
 			<div class="input-group">
 				<div class="input-group-btn">
