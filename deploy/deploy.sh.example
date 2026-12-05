@@ -1,16 +1,42 @@
 #!/bin/bash
-# Deploy steps run by public/deploy.php after a push to main.
+# Deploys new commits on main to the dev site.
+#
+# Run by cron every 2 minutes (cPanel > Cron Jobs):
+#   */2 * * * * /bin/bash /home/kkinvest/deploy/deploy.sh >> /home/kkinvest/deploy/deploy.log 2>&1
+# public/deploy.php can run it too, if GitHub's webhook ever gets through.
+#
 # Copy to ~/deploy/deploy.sh on the server and set SITE to the site's folder.
+# When nothing is new it exits without a word, so the log only shows deploys.
 set -euo pipefail
 
 SITE="$HOME/dev.kkinvestmentgroup.com"   # the folder holding artisan, .env, public/
+# The site's PHP version; check with: php -v  (cPanel's own builds live in
+# /opt/cpanel/ea-phpXX/root/usr/bin/php if the default php is a different version)
+PHP="php"
+export PATH="/usr/local/bin:/usr/bin:/bin:/usr/local/cpanel/3rdparty/bin:$PATH"
 
-echo "---- $(date '+%Y-%m-%d %H:%M:%S') deploy as $(whoami) in $SITE"
+# One deploy at a time: if the last run is still going, skip this one
+if command -v flock >/dev/null 2>&1; then
+    exec 9>"$HOME/deploy/deploy.lock"
+    flock -n 9 || exit 0
+else
+    # No flock: a lock folder instead, cleared when the script ends
+    # (one left over by a crash for over 10 minutes is taken as stale)
+    LOCK="$HOME/deploy/deploy.lock.d"
+    find "$LOCK" -maxdepth 0 -mmin +10 -exec rmdir {} \; 2>/dev/null || true
+    mkdir "$LOCK" 2>/dev/null || exit 0
+    trap 'rmdir "$LOCK"' EXIT
+fi
+
 cd "$SITE"
+git fetch --quiet origin main
 
-# A second deploy waits for the first instead of colliding with it
-exec 9>"$HOME/deploy/deploy.lock"
-flock 9
+# Nothing new on main: stop here, quietly
+if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+    exit 0
+fi
+
+echo "---- $(date '+%Y-%m-%d %H:%M:%S') deploying $(git rev-parse --short origin/main) as $(whoami)"
 
 # Server-side edits would stop the pull; list them so the log says why
 if ! git diff --quiet || ! git diff --cached --quiet; then
@@ -18,13 +44,12 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
     git status --short
 fi
 
-git fetch origin main
 git merge --ff-only origin/main
 echo "Now at $(git log -1 --oneline)"
 
 # Only when composer.lock changed:
 # composer install --no-dev --optimize-autoloader --no-interaction
 
-php artisan view:clear
-php artisan config:clear
+"$PHP" artisan view:clear
+"$PHP" artisan config:clear
 echo "---- done"
