@@ -552,9 +552,406 @@ body.kk-pos #total_payable,
 body.kk-pos .total_quantity,
 body.kk-pos .price_total { font-variant-numeric: tabular-nums; }
 
+/* ==========================================================================
+   Phones and tablets: products first, cart in a sheet
+
+   pos_layout_script adds body.kk-sheet below 1024px when the product grid is
+   on the page. The product grid fills the screen, the search sits above it,
+   and the cart panel (#kk_cart_panel) becomes a sheet opened from the cart
+   bar: from the bottom on phones, from the right on tablets.
+
+   The sheet moves by position, never transform: the payment pop-up lives
+   inside the cart panel (it must stay inside the form), and a transform would
+   pin it to the panel instead of the screen.
+   ========================================================================== */
+
+body.kk-pos .kk-sheet-head,
+body.kk-pos .kk-cart-bar,
+body.kk-pos .kk-sheet-backdrop { display: none; }
+body.kk-pos #kk_search_slot:empty { display: none; }
+
+/* Page: header, search, product grid; nothing else scrolls */
+body.kk-pos.kk-sheet,
+body.kk-pos.kk-sheet #scrollable-container {
+  overflow: hidden !important;
+}
+body.kk-pos.kk-sheet #pos_sidebar_wrap {
+  display: block !important;
+  width: 100% !important;
+}
+body.kk-pos.kk-sheet .pos-sidebar-root { height: auto !important; }
+body.kk-pos.kk-sheet #product_list_body {
+  max-height: var(--kk-grid-h, calc(100vh - 230px)) !important;
+  max-height: var(--kk-grid-h, calc(100dvh - 230px)) !important;
+}
+body.kk-pos.kk-sheet [data-target="#mobile_product_suggestion_modal"] { display: none !important; }
+
+/* Search above the grid */
+body.kk-pos.kk-sheet #kk_search_slot {
+  margin: 0 0 6px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+body.kk-pos.kk-sheet #kk_search_slot .kk-search-col {
+  float: none;
+  width: 100%;
+  padding: 0;
+}
+body.kk-pos.kk-sheet #kk_search_slot .form-group { margin: 0; }
+body.kk-pos.kk-sheet #kk_search_slot #search_product { height: 44px; font-size: 16px; }
+body.kk-pos.kk-sheet #kk_search_slot .input-group-btn > .btn { height: 44px; min-width: 44px; }
+
+/* Cart bar */
+body.kk-pos.kk-sheet .kk-cart-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 1010;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 62px;
+  padding: 0 10px 0 11px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 16px 34px -18px var(--brand), 0 2px 6px rgba(16, 28, 20, 0.12);
+  cursor: pointer;
+  transition: background 0.16s var(--ease);
+}
+body.kk-pos.kk-sheet .kk-cart-bar:hover { background: var(--brand-strong); }
+body.kk-pos.kk-sheet .kk-cart-bar.is-empty {
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+body.kk-pos.kk-sheet.kk-cart-open .kk-cart-bar { display: none; }
+
+body.kk-pos .kk-cart-bar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.15);
+}
+body.kk-pos .kk-cart-bar.is-empty .kk-cart-bar-icon { background: var(--surface-3); color: var(--ink-3); }
+body.kk-pos .kk-cart-bar-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--brand);
+}
+body.kk-pos .kk-cart-bar.is-empty .kk-cart-bar-badge { display: none; }
+body.kk-pos .kk-cart-bar-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.2; }
+body.kk-pos .kk-cart-bar-count { font-size: 13px; font-weight: 600; opacity: 0.88; }
+body.kk-pos .kk-cart-bar-total {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body.kk-pos .kk-cart-bar-total:empty { display: none; }
+body.kk-pos .kk-cart-bar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 42px;
+  padding: 0 10px 0 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+  font-weight: 700;
+}
+body.kk-pos .kk-cart-bar.is-empty .kk-cart-bar-cta { background: var(--surface-3); color: var(--ink-2); }
+body.kk-pos .kk-cart-bar.is-bumped { animation: kk-bump 0.32s var(--ease); }
+@keyframes kk-bump {
+  40% { transform: scale(1.025); }
+}
+
+/* Backdrop behind the open sheet */
+body.kk-pos.kk-sheet.kk-cart-open .kk-sheet-backdrop:not([hidden]) {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1015;
+  background: rgba(8, 18, 12, 0.46);
+}
+
+/* The sheet */
+body.kk-pos.kk-sheet .kk-cart-panel {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 92vh;
+  height: 92dvh;
+  z-index: 1020;
+  display: flex;
+  flex-direction: column;
+  width: 100% !important;
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -18px 40px -20px rgba(8, 18, 12, 0.4);
+  transition: top 0.3s var(--ease);
+}
+body.kk-pos.kk-sheet.kk-cart-open .kk-cart-panel { top: 8vh; top: 8dvh; }
+/* A pop-up opened from the cart (payment, suspend note) must sit above the page backdrop */
+body.kk-pos.kk-sheet.kk-sheet-modal .kk-cart-panel { z-index: 1045; }
+
+body.kk-pos.kk-sheet .kk-sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 16px 12px 8px 18px;
+}
+body.kk-pos .kk-sheet-grip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 38px;
+  height: 4px;
+  margin-left: -19px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+body.kk-pos .kk-sheet-title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 760;
+  letter-spacing: -0.01em;
+}
+body.kk-pos .kk-sheet-count { color: var(--ink-3); font-size: 14px; font-weight: 600; }
+body.kk-pos .kk-sheet-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+body.kk-pos .kk-sheet-close:hover { background: var(--line); color: var(--ink); }
+
+body.kk-pos.kk-sheet .kk-cart-panel > .tw-rounded-2xl {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.kk-pos.kk-sheet .kk-cart-panel .box-body.pb-0 {
+  display: block !important;
+  flex: 1;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding: 0 12px calc(var(--kk-actions-h, 120px) + 16px) !important;
+}
+body.kk-pos.kk-sheet .pos_form_totals { margin-bottom: 0 !important; }
+
+/* Action bar: part of the sheet while it is open, hidden otherwise */
+body.kk-pos.kk-sheet:not(.kk-cart-open) .pos-form-actions { display: none !important; }
+body.kk-pos.kk-sheet .pos-form-actions {
+  z-index: 1030 !important;
+  border-radius: 0 !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body.kk-pos.kk-sheet .pos-form-actions > div { padding: 8px 12px !important; gap: 8px !important; }
+body.kk-pos.kk-sheet .pos-form-actions > div > div:first-child { gap: 8px !important; }
+body.kk-pos.kk-sheet .pos-form-actions > div > div:first-child .pos-express-finalize[data-pay_method="cash"] {
+  flex: 1 1 auto;
+  height: 50px;
+  font-size: 15px !important;
+}
+body.kk-pos.kk-sheet .pos-form-actions > div > div:first-child .pos-finalize,
+body.kk-pos.kk-sheet .pos-form-actions > div > div:first-child .js-pos-cancel {
+  width: auto !important;
+  height: 50px;
+  padding: 0 14px !important;
+}
+body.kk-pos.kk-sheet .pos-footer-secondary {
+  width: 100%;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+body.kk-pos.kk-sheet .pos-footer-secondary::-webkit-scrollbar { display: none; }
+body.kk-pos.kk-sheet .pos-footer-secondary > button:not(.pos-finalize):not([data-pay_method="cash"]) {
+  flex: none;
+  height: 40px;
+}
+
+/* Cart rows become cards: name and remove on top, quantity, price and line total below */
+body.kk-pos.kk-sheet #pos_table { table-layout: auto !important; margin: 0; }
+body.kk-pos.kk-sheet #pos_table thead { display: none !important; }
+body.kk-pos.kk-sheet #pos_table,
+body.kk-pos.kk-sheet #pos_table tbody { display: block !important; width: 100% !important; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent !important;
+}
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td {
+  display: block !important;
+  white-space: normal !important;
+  width: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td.hide,
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td.serial_no { display: none !important; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td:nth-child(2) {
+  order: 1;
+  flex: 1 1 calc(100% - 60px);
+  min-width: 0;
+}
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td:has(.pos_remove_row) { order: 2; flex: none; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td:has(.input-number) { order: 3; flex: none; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td:has(.pos_unit_price_inc_tax) { order: 4; flex: 0 1 120px; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td:has(.pos_line_total) {
+  order: 5;
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 750;
+  text-align: right !important;
+}
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row > td { order: 6; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row .pos_unit_price_inc_tax { width: 100% !important; max-width: 120px; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row .pos_remove_row { width: 40px; height: 40px; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row .input-number .btn { min-width: 40px; height: 40px; }
+/* The original markup hides the -/+ buttons on small screens; on touch they are the quickest way to change a quantity */
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row .input-number { display: inline-table; width: auto; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row .input-number .input-group-btn { display: table-cell !important; }
+body.kk-pos.kk-sheet #pos_table tbody tr.product_row .input-number .pos_quantity {
+  width: 64px !important;
+  height: 40px;
+  font-size: 15px;
+}
+
+/* Tablets: the cart slides in from the right */
+@media (min-width: 768px) {
+  body.kk-pos.kk-sheet { --kk-drawer-w: min(540px, 74vw); }
+  body.kk-pos.kk-sheet .kk-cart-panel {
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    right: auto;
+    width: var(--kk-drawer-w) !important;
+    height: auto;
+    border-radius: 22px 0 0 22px;
+    box-shadow: -18px 0 40px -20px rgba(8, 18, 12, 0.4);
+    transition: left 0.3s var(--ease);
+  }
+  body.kk-pos.kk-sheet.kk-cart-open .kk-cart-panel {
+    top: 0;
+    left: calc(100% - var(--kk-drawer-w));
+  }
+  body.kk-pos.kk-sheet .kk-sheet-grip { display: none; }
+  body.kk-pos.kk-sheet .kk-sheet-head { padding-top: 14px; }
+  body.kk-pos.kk-sheet .pos-form-actions {
+    left: auto !important;
+    width: var(--kk-drawer-w) !important;
+  }
+  /* The desktop action row does not fit the drawer: pay buttons go on their own line first */
+  body.kk-pos.kk-sheet .pos-form-actions > div {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow: visible !important;
+  }
+  body.kk-pos.kk-sheet .pos-footer-secondary {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+  }
+  body.kk-pos.kk-sheet .pos-footer-secondary > div:last-child {
+    order: -1;
+    flex: 1 1 100%;
+    gap: 8px !important;
+  }
+  body.kk-pos.kk-sheet .pos-footer-secondary > div:last-child .pos-express-finalize[data-pay_method="cash"],
+  body.kk-pos.kk-sheet .pos-footer-secondary > div:last-child .pos-finalize {
+    flex: 1 1 0;
+    width: auto !important;
+    height: 50px;
+  }
+  body.kk-pos.kk-sheet .pos-footer-divider { display: none !important; }
+  body.kk-pos.kk-sheet .pos-form-actions > div > div:last-child { width: 100%; }
+  body.kk-pos.kk-sheet .pos-form-actions #recent-transactions { width: 100% !important; }
+  body.kk-pos.kk-sheet .kk-cart-bar {
+    left: auto;
+    width: 440px;
+  }
+}
+
+/* Phones: pop-ups use the whole screen */
+@media (max-width: 767px) {
+  body.kk-pos .modal-dialog { margin: 10px; }
+  body.kk-pos #modal_payment .modal-dialog {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  body.kk-pos #modal_payment .modal-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0 !important;
+  }
+  body.kk-pos #modal_payment .modal-body { flex: 1; }
+  body.kk-pos #modal_payment .modal-footer {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+  }
+  body.kk-pos #modal_payment .modal-footer .btn,
+  body.kk-pos #modal_payment .modal-footer button { min-height: 48px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.kk-pos .kk-tile,
   body.kk-pos .pos-express-finalize,
-  body.kk-pos .pos-finalize { transition: none; }
+  body.kk-pos .pos-finalize,
+  body.kk-pos .kk-cart-panel,
+  body.kk-pos .kk-cart-bar { transition: none !important; animation: none !important; }
   body.kk-pos .kk-tile:hover { transform: none; }
 }
