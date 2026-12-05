@@ -98,10 +98,6 @@
 @section('javascript')
     <script type="text/javascript">
         $(document).ready(function() {
-            $('.change_lang').on('click', function() {
-                window.location = "{{ route('login') }}?lang=" + $(this).attr('value');
-            });
-
             // Show or hide the password
             $('#show_hide_icon').off('click').on('click', function(e) {
                 e.preventDefault();

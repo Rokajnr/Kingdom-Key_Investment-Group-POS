@@ -66,7 +66,6 @@
                     <a class="kk-login-toplink"
                         href="{{ action([\Modules\Repair\Http\Controllers\CustomerRepairStatusController::class, 'index']) }}">@lang('repair::lang.repair_status')</a>
                 @endif
-                <div class="kk-login-lang">@include('layouts.partials.language_btn')</div>
             </div>
             <div class="kk-login-panel">
                 @yield('content')
