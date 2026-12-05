@@ -205,6 +205,13 @@
         });
     }
 
+    // A chip's name without its product count
+    function chipName(chip) {
+        var copy = chip.cloneNode(true);
+        $(copy).find('.kk-chip-count').remove();
+        return copy.textContent.trim();
+    }
+
     function setFilterLabel(text) {
         var label = document.querySelector('[data-kk-filter-label]');
         if (label) label.textContent = text;
@@ -220,7 +227,7 @@
             return;
         }
         var html = '<button type="button" class="kk-chip kk-chip--sub is-active" aria-pressed="true" data-kk-sub="' +
-            parentChip.getAttribute('data-kk-cat') + '">' + $('<span>').text(parentChip.textContent.trim()).html() + '</button>';
+            parentChip.getAttribute('data-kk-cat') + '">' + $('<span>').text(chipName(parentChip)).html() + '</button>';
         $all('[data-kk-sub]', source).forEach(function(s) {
             html += '<button type="button" class="kk-chip kk-chip--sub" aria-pressed="false" data-kk-sub="' + s.getAttribute('data-kk-sub') + '">' +
                 $('<span>').text(s.textContent.trim()).html() + '</button>';
@@ -278,14 +285,14 @@
             var value = this.getAttribute('data-kk-cat');
             setActiveChip(this.parentNode, this);
             global_p_category_id = value === 'all' ? null : value;
-            setFilterLabel(this.textContent.trim());
+            setFilterLabel(chipName(this));
             showSubcategories(this.hasAttribute('data-kk-has-sub') ? this : null);
             reloadProducts();
         });
         $(document).on('click', '.kk-chip[data-kk-sub]', function() {
             setActiveChip(this.parentNode, this);
             global_p_category_id = this.getAttribute('data-kk-sub');
-            setFilterLabel(this.textContent.trim());
+            setFilterLabel(chipName(this));
             reloadProducts();
         });
         $(document).on('change', '#kk_brand_filter', function() {

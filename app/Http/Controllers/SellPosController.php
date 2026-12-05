@@ -217,6 +217,7 @@ class SellPosController extends Controller
 
         //If brands, category are enabled then send else false.
         $categories = (request()->session()->get('business.enable_category') == 1) ? Category::catAndSubCategories($business_id) : false;
+        $categories = $this->withProductCounts($business_id, $categories);
         $brands = (request()->session()->get('business.enable_brand') == 1) ? Brands::forDropdown($business_id)
             ->prepend(__('lang_v1.all_brands'), 'all') : false;
 
@@ -1048,6 +1049,7 @@ class SellPosController extends Controller
 
         //If brands, category are enabled then send else false.
         $categories = (request()->session()->get('business.enable_category') == 1) ? Category::catAndSubCategories($business_id) : false;
+        $categories = $this->withProductCounts($business_id, $categories);
         $brands = (request()->session()->get('business.enable_brand') == 1) ? Brands::forDropdown($business_id)
             ->prepend(__('lang_v1.all_brands'), 'all') : false;
 
@@ -1793,6 +1795,43 @@ class SellPosController extends Controller
     }
 
     /**
+     * Adds kk_count (products for sale in it) to each category and subcategory,
+     * so the POS category chips can show a count and skip empty categories.
+     */
+    private function withProductCounts($business_id, $categories)
+    {
+        if (empty($categories)) {
+            return $categories;
+        }
+
+        $counts = [];
+        $rows = Product::where('business_id', $business_id)
+            ->where('is_inactive', 0)
+            ->where('not_for_selling', 0)
+            ->select('category_id', 'sub_category_id')
+            ->get();
+        foreach ($rows as $row) {
+            if (!empty($row->category_id)) {
+                $counts[$row->category_id] = ($counts[$row->category_id] ?? 0) + 1;
+            }
+            if (!empty($row->sub_category_id) && $row->sub_category_id != $row->category_id) {
+                $counts[$row->sub_category_id] = ($counts[$row->sub_category_id] ?? 0) + 1;
+            }
+        }
+
+        foreach ($categories as $key => $category) {
+            $categories[$key]['kk_count'] = $counts[$category['id']] ?? 0;
+            if (!empty($category['sub_categories'])) {
+                foreach ($category['sub_categories'] as $sub_key => $sub) {
+                    $categories[$key]['sub_categories'][$sub_key]['kk_count'] = $counts[$sub['id']] ?? 0;
+                }
+            }
+        }
+
+        return $categories;
+    }
+
+    /**
      * Gives suggetion for product based on category
      *
      * @param  \Illuminate\Http\Request  $request
@@ -1888,6 +1927,7 @@ class SellPosController extends Controller
                 'variations.name as variation',
                 'VLD.qty_available',
                 'variations.default_sell_price as selling_price',
+                'variations.sell_price_inc_tax',
                 'variations.sub_sku',
                 'u.short_name as unit'
             )

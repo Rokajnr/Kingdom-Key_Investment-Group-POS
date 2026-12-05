@@ -31,7 +31,8 @@
 		'kk_alert_qty' => $product->alert_quantity ?? null,
 		'kk_unit' => $product->unit,
 		'kk_image' => $tile_image,
-		'kk_price' => !empty($show_prices) ? $product->selling_price : null,
+		// Always shown on the card, tax included, as in the prototype
+		'kk_price' => $product->sell_price_inc_tax ?? $product->selling_price,
 	])
 @empty
 	<input type="hidden" id="no_products_found">

@@ -30,9 +30,15 @@
             <div class="kk-chip-strip" role="group" aria-label="@lang('category.categories')">
                 <button type="button" class="kk-chip is-active" data-kk-cat="all" aria-pressed="true">@lang('lang_v1.pos_all_products')</button>
                 @if (!empty($categories))
+                    {{-- Only categories with products for sale; kk_count comes from SellPosController::withProductCounts --}}
                     @foreach ($categories as $category)
-                        <button type="button" class="kk-chip" data-kk-cat="{{ $category['id'] }}" aria-pressed="false"
-                            @if (!empty($category['sub_categories'])) data-kk-has-sub="1" @endif>{{ $category['name'] }}</button>
+                        @php
+                            $kk_subs = collect($category['sub_categories'] ?? [])->filter(fn ($sc) => $sc['parent_id'] != 0 && ($sc['kk_count'] ?? 1) > 0);
+                        @endphp
+                        @if (($category['kk_count'] ?? 1) > 0 || $kk_subs->isNotEmpty())
+                            <button type="button" class="kk-chip" data-kk-cat="{{ $category['id'] }}" aria-pressed="false"
+                                @if ($kk_subs->isNotEmpty()) data-kk-has-sub="1" @endif>{{ $category['name'] }}@if (isset($category['kk_count']))<span class="kk-chip-count">{{ $category['kk_count'] }}</span>@endif</button>
+                        @endif
                     @endforeach
                 @endif
                 <button type="button" class="kk-chip kk-chip--featured" id="show_featured_products" aria-pressed="false">
@@ -61,7 +67,7 @@
                     @if (!empty($category['sub_categories']))
                         <div data-kk-parent="{{ $category['id'] }}">
                             @foreach ($category['sub_categories'] as $sc)
-                                @if ($sc['parent_id'] != 0)
+                                @if ($sc['parent_id'] != 0 && ($sc['kk_count'] ?? 1) > 0)
                                     <span data-kk-sub="{{ $sc['id'] }}">{{ $sc['name'] }}</span>
                                 @endif
                             @endforeach

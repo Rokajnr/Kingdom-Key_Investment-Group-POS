@@ -547,7 +547,7 @@ body.kk-pos .kk-card-code {
   top: 8px;
   left: 8px;
   z-index: 2;
-  max-width: 55%;
+  max-width: 42%;
   padding: 3px 6px;
   border-radius: 6px;
   background: rgba(10, 20, 15, 0.34);
@@ -567,7 +567,7 @@ body.kk-pos .kk-stock-tag {
   top: 8px;
   right: 8px;
   z-index: 2;
-  max-width: calc(45% - 6px);
+  max-width: calc(58% - 6px);
   padding: 3px 7px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.95);
@@ -686,7 +686,10 @@ body.kk-pos .kk-cart-body {
 }
 /* pos_form's bootstrap rows and columns stack inside the card */
 body.kk-pos .kk-cart-body .row { margin: 0 !important; }
-body.kk-pos .kk-cart-body .row > [class*="col-"] { float: none; width: 100%; padding: 0 !important; }
+/* Every form column stacks, including ones modules load in later (restaurant table / service staff) */
+body.kk-pos .kk-cart-body [class*="col-"]:not(.modal *) { float: none; width: 100%; padding: 0 !important; }
+body.kk-pos .kk-cart-body #restaurant_module_span { display: block; }
+body.kk-pos .kk-cart-body .input-group { width: 100%; }
 body.kk-pos .kk-cart-body .form-group { margin-bottom: 10px; }
 body.kk-pos .kk-cart-body .form-control {
   height: 38px;
@@ -1047,9 +1050,10 @@ body.kk-pos .kk-btn-pay {
 }
 body.kk-pos .kk-btn-pay.is-empty { background: var(--surface-3); color: var(--ink-3); box-shadow: none; }
 body.kk-pos .kk-btn-pay[disabled] { opacity: 0.6; cursor: progress; }
+/* Three to a row; a short last row stretches to fill */
 body.kk-pos .kk-cart .kk-actions-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex !important;
+  flex-wrap: wrap;
   gap: 6px !important;
   min-height: 0 !important;
   margin: 8px 0 0 !important;
@@ -1057,6 +1061,7 @@ body.kk-pos .kk-cart .kk-actions-grid {
 }
 body.kk-pos .kk-actions-grid:empty { display: none; }
 body.kk-pos .kk-action {
+  flex: 1 1 calc(33.333% - 6px);
   display: inline-flex;
   align-items: center;
   justify-content: center;

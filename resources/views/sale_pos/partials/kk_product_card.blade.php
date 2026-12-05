@@ -9,7 +9,15 @@
 @php
     $kk_is_out = $kk_enable_stock && $kk_qty <= 0;
     $kk_is_low = $kk_enable_stock && !$kk_is_out && !empty($kk_alert_qty) && $kk_qty <= $kk_alert_qty;
-    $kk_tone = !empty($kk_category_id) ? ((int) $kk_category_id % 6) + 1 : 0;
+    // Colour by category; products without one still get a steady colour of their own
+    $kk_tone = ((int) (!empty($kk_category_id) ? $kk_category_id : $kk_variation_id) % 6) + 1;
+    // Stock as "59 in stock", keeping decimals only when the quantity has them
+    $kk_qty_text = '';
+    if ($kk_enable_stock) {
+        $kk_qty_text = ((float) $kk_qty == floor((float) $kk_qty))
+            ? number_format((float) $kk_qty, 0, '', session('currency')['thousand_separator'] ?? ',')
+            : app(\App\Utils\Util::class)->num_f($kk_qty, false, null, true);
+    }
 @endphp
 <div class="col-md-3 col-xs-4 no-print kk-card-col">
     <div class="product_box kk-card kk-tone-{{ $kk_tone }} @if ($kk_is_out) product_out_of_stock is-out @endif @if ($kk_is_low) is-low @endif"
@@ -28,9 +36,9 @@
                     @if ($kk_is_out)
                         @lang('lang_v1.pos_out_of_stock')
                     @elseif ($kk_is_low)
-                        {{ __('lang_v1.pos_left_in_stock', ['qty' => @format_quantity($kk_qty)]) }}
+                        {{ __('lang_v1.pos_left_in_stock', ['qty' => $kk_qty_text]) }}
                     @else
-                        {{ __('lang_v1.pos_in_stock', ['qty' => @format_quantity($kk_qty)]) }}
+                        {{ __('lang_v1.pos_in_stock', ['qty' => $kk_qty_text]) }}
                     @endif
                 </span>
             @endif
