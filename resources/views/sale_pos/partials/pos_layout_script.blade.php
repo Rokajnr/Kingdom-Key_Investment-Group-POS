@@ -376,6 +376,8 @@
         $(document).on('change keyup', '#pos_table .pos_quantity', updateSummarySoon);
         $(document).on('click', '#pos_table .quantity-up, #pos_table .quantity-down', updateSummarySoon);
         updateSummary();
+        // Start-up is done: show the page (app.blade.php marked it kk-booting)
+        requestAnimationFrame(function() { body.classList.remove('kk-booting'); });
 
         // Category chips
         $(document).on('click', '.kk-chip[data-kk-cat]', function() {

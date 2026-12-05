@@ -45,6 +45,44 @@
 </head>
 <body
     class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 @if ($pos_layout) hold-transition lockscreen kk-pos @else hold-transition skin-@if (!empty(session('business.theme_color'))){{ session('business.theme_color') }}@else{{ 'blue-light' }} @endif sidebar-mini @endif" >
+    @if ($pos_layout)
+        {{-- Kingdom Key POS: before any other script runs, pick the phone or desktop layout
+             and mark the page as starting up, so it never paints half-built (kk-pos.css) --}}
+        <script>
+            (function (b) {
+                b.classList.add("kk-booting");
+                if (window.matchMedia && window.matchMedia("(max-width: 1023.98px)").matches) b.classList.add("kk-sheet");
+
+                // Phones and tablets: a script may not put the cursor in a text field (it would
+                // pop up the on-screen keyboard over the page); the cashier taps the field instead.
+                if (!window.matchMedia) return;
+                var touch = function () {
+                    return matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 1023.98px)").matches;
+                };
+                var noKeyboard = /^(button|checkbox|radio|hidden|range|color|file|submit|reset|image)$/i;
+                var typesText = function (el) {
+                    if (el.isContentEditable) return true;
+                    if (el.readOnly || el.disabled) return false;
+                    if (el.tagName === "TEXTAREA") return true;
+                    return el.tagName === "INPUT" && !noKeyboard.test(el.type || "");
+                };
+                var tap = { el: null, at: 0 };
+                document.addEventListener("pointerdown", function (e) { tap.el = e.target; tap.at = Date.now(); }, true);
+                var tapped = function (el) {
+                    if (!tap.el || Date.now() - tap.at > 1000) return false;
+                    if (el === tap.el || el.contains(tap.el)) return true;
+                    var label = tap.el.closest && tap.el.closest("label");
+                    return !!(label && label.control === el);
+                };
+                var focus = HTMLElement.prototype.focus;
+                HTMLElement.prototype.focus = function () {
+                    if (touch() && typesText(this) && !tapped(this) &&
+                        !(this.classList && this.classList.contains("select2-search__field"))) return;
+                    return focus.apply(this, arguments);
+                };
+            })(document.body);
+        </script>
+    @endif
     <div class="tw-flex thetop tw-h-screen tw-overflow-hidden">
         <script type="text/javascript">
             if (localStorage.getItem("upos_sidebar_collapse") == 'true') {

@@ -28,7 +28,7 @@
     {{-- Kingdom Key top bar: title, location, clock; the tool buttons follow in #pos_header_more_options --}}
     <div class="kk-topbar">
         <div class="kk-topbar-main">
-            <h1 class="kk-topbar-title">
+            <h1 class="kk-topbar-title @if (empty($transaction)) sr-only @endif">
                 @if (!empty($transaction))
                     @lang('lang_v1.pos_edit_sale')
                 @else

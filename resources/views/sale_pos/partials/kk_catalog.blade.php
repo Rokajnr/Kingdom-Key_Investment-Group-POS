@@ -29,6 +29,11 @@
         <div class="kk-chip-strip-wrap">
             <div class="kk-chip-strip" role="group" aria-label="@lang('category.categories')">
                 <button type="button" class="kk-chip is-active" data-kk-cat="all" aria-pressed="true">@lang('lang_v1.pos_all_products')</button>
+                <button type="button" class="kk-chip kk-chip--featured" id="show_featured_products" aria-pressed="false">
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.75l-6.172 3.245 1.179-6.873-5-4.867 6.9-1 3.086-6.253 3.086 6.253 6.9 1-5 4.867 1.179 6.873z"/></svg>
+                    @lang('lang_v1.featured_products')
+                    <span id="featured_products_count" class="kk-chip-count @if ($featured_products_count == 0) tw-hidden @endif">{{ $featured_products_count }}</span>
+                </button>
                 @if (!empty($categories))
                     {{-- Only categories with products for sale; kk_count comes from SellPosController::withProductCounts --}}
                     @foreach ($categories as $category)
@@ -41,11 +46,6 @@
                         @endif
                     @endforeach
                 @endif
-                <button type="button" class="kk-chip kk-chip--featured" id="show_featured_products" aria-pressed="false">
-                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.75l-6.172 3.245 1.179-6.873-5-4.867 6.9-1 3.086-6.253 3.086 6.253 6.9 1-5 4.867 1.179 6.873z"/></svg>
-                    @lang('lang_v1.featured_products')
-                    <span id="featured_products_count" class="kk-chip-count @if ($featured_products_count == 0) tw-hidden @endif">{{ $featured_products_count }}</span>
-                </button>
                 @if (!empty($brands))
                     <label class="kk-chip kk-chip--select">
                         <span class="sr-only">@lang('brand.brands')</span>
@@ -110,6 +110,8 @@
             </div>
         </div>
         <div id="product_list_items" class="kk-product-grid"></div>
+        {{-- Placeholder cards while the product list loads; shown by kk-pos.css only while #product_list_items is empty --}}
+        <div class="kk-grid-skeleton" aria-hidden="true"><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span><span class="kk-skel-card"><span class="kk-skel-thumb"></span><span class="kk-skel-line"></span><span class="kk-skel-line kk-skel-line--short"></span></span></div>
         <div class="text-center kk-grid-loader" id="suggestion_page_loader" style="display: none;">
             <i class="fa fa-spinner fa-spin fa-2x"></i>
         </div>

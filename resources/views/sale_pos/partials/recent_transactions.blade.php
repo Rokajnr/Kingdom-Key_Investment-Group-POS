@@ -7,57 +7,55 @@
 	@endphp
 @endif
 
-@if(!empty($transactions))
-	<table class="table">
+{{--
+	Recent transactions, as the Kingdom Key prototype's order list: invoice and
+	customer on the left, the amount on the right, then the actions. The link
+	classes (print-invoice-link, delete-sale) are what pos.js and app.js listen to.
+--}}
+@if(!empty($transactions) && count($transactions))
+	<div class="kk-tx-list" role="list">
 		@foreach ($transactions as $transaction)
-			<tr class="cursor-pointer" 
-	    		title="Customer: {{$transaction->contact?->name}} 
-		    		@if(!empty($transaction->contact->mobile) && $transaction->contact->is_default == 0)
-		    			<br/>Mobile: {{$transaction->contact->mobile}}
-		    		@endif
-	    		" >
-				<td>
-					{{ $loop->iteration}}.
-				</td>
-				<td class="col-md-4">
-					{{ $transaction->invoice_no }} ({{$transaction->contact?->name}})
-					@if(!empty($transaction->table))
-						- {{$transaction->table->name}}
-					@endif
-				</td>
-				<td class="display_currency col-md-2">
-					{{ $transaction->final_total }}
-				</td>
-				<td class="col-md-6 tw-flex tw-flex-col md:tw-flex-row tw-space-x-0 md:tw-space-x-2 tw-space-y-1 md:tw-space-y-0">
+			<div class="kk-tx" role="listitem">
+				<span class="kk-tx-main">
+					<strong>{{ $transaction->invoice_no }}</strong>
+					<span class="kk-tx-sub">
+						{{ $transaction->contact?->name }}
+						@if(!empty($transaction->table)) · {{ $transaction->table->name }}@endif
+						@if(!empty($transaction->contact->mobile) && $transaction->contact->is_default == 0) · {{ $transaction->contact->mobile }}@endif
+						· @format_datetime($transaction->transaction_date)
+					</span>
+				</span>
+				<span class="kk-tx-amount display_currency" data-currency_symbol="true">{{ $transaction->final_total }}</span>
+				<span class="kk-tx-actions">
 					@if(auth()->user()->can('sell.update') || auth()->user()->can('direct_sell.update'))
-					<a href="{{action([\App\Http\Controllers\SellPosController::class, 'edit'], [$transaction->id]).$subtype}}" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-info">
-	    				<i class="fas fa-pen text-muted" aria-hidden="true" title="{{__('lang_v1.click_to_edit')}}"></i>
-                        @lang('messages.edit')
-	    			</a>
-	    			@endif
-
-					@if(!auth()->user()->can('sell.update') && auth()->user()->can('edit_pos_payment'))
-						<a href="{{route('edit-pos-payment', ['id' => $transaction->id])}}" 
-						title="@lang('lang_v1.add_edit_payment')" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-info">
-						    <i class="fas fa-money-bill-alt text-muted"></i>
+						<a href="{{action([\App\Http\Controllers\SellPosController::class, 'edit'], [$transaction->id]).$subtype}}" class="kk-tx-btn">
+							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+							@lang('messages.edit')
 						</a>
 					@endif
 
-	    			<a href="{{action([\App\Http\Controllers\SellPosController::class, 'printInvoice'], [$transaction->id])}}" class="print-invoice-link tw-dw-btn tw-dw-btn-outline tw-dw-btn-success">
-	    				<i class="fa fa-print text-muted" aria-hidden="true" title="{{__('lang_v1.click_to_print')}}"></i>
-                        @lang('messages.print')
-	    			</a>
+					@if(!auth()->user()->can('sell.update') && auth()->user()->can('edit_pos_payment'))
+						<a href="{{route('edit-pos-payment', ['id' => $transaction->id])}}" class="kk-tx-btn">
+							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+							@lang('lang_v1.add_edit_payment')
+						</a>
+					@endif
 
-                    @if(auth()->user()->can('sell.delete') || auth()->user()->can('direct_sell.delete'))
-	    			    <a href="{{action([\App\Http\Controllers\SellPosController::class, 'destroy'], [$transaction->id])}}" class="delete-sale tw-dw-btn tw-dw-btn-outline tw-dw-btn-error">
-                            <i class="fa fa-trash text-danger" title="{{__('lang_v1.click_to_delete')}}"></i>
-                            @lang('messages.delete')
-                        </a>
-	    			@endif
-				</td>
-			</tr>
+					<a href="{{action([\App\Http\Controllers\SellPosController::class, 'printInvoice'], [$transaction->id])}}" class="print-invoice-link kk-tx-btn">
+						<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+						@lang('messages.print')
+					</a>
+
+					@if(auth()->user()->can('sell.delete') || auth()->user()->can('direct_sell.delete'))
+						<a href="{{action([\App\Http\Controllers\SellPosController::class, 'destroy'], [$transaction->id])}}" class="delete-sale kk-tx-btn kk-tx-btn--danger"
+							title="@lang('messages.delete') {{ $transaction->invoice_no }}" aria-label="@lang('messages.delete') {{ $transaction->invoice_no }}">
+							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+						</a>
+					@endif
+				</span>
+			</div>
 		@endforeach
-	</table>
+	</div>
 @else
-	<p>@lang('sale.no_recent_transactions')</p>
+	<p class="kk-tx-empty">@lang('sale.no_recent_transactions')</p>
 @endif
