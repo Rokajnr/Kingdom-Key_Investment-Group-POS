@@ -80,6 +80,14 @@
                         !(this.classList && this.classList.contains("select2-search__field"))) return;
                     return focus.apply(this, arguments);
                 };
+                // select() also puts the cursor in the field, so it gets the same check
+                [HTMLInputElement, HTMLTextAreaElement].forEach(function (Type) {
+                    var select = Type.prototype.select;
+                    Type.prototype.select = function () {
+                        if (touch() && typesText(this) && document.activeElement !== this && !tapped(this)) return;
+                        return select.apply(this, arguments);
+                    };
+                });
             })(document.body);
         </script>
     @endif

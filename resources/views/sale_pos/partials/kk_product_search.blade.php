@@ -14,8 +14,9 @@
             'placeholder' => __('lang_v1.pos_search_placeholder'),
             'autocomplete' => 'off',
             'disabled' => is_null($default_location ?? null) && empty($transaction) ? true : false,
-            'autofocus' => is_null($default_location ?? null) && empty($transaction) ? false : true,
         ]) !!}
+        {{-- No autofocus: on desktop pos.js focuses the field itself; on phones and tablets
+             the keyboard waits for a tap (see the guard in layouts/app.blade.php) --}}
     </label>
     <button type="button" class="kk-icon-btn kk-icon-btn--field" data-toggle="modal" data-target="#configure_search_modal"
         title="{{ __('lang_v1.configure_product_search') }}" aria-label="{{ __('lang_v1.configure_product_search') }}">
