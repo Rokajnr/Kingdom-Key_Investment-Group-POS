@@ -51,11 +51,6 @@
             <div class="kk-login-brand-copy">
                 <p class="kk-login-eyebrow">@lang('lang_v1.login_brand_eyebrow')</p>
                 <p class="kk-login-headline">@lang('lang_v1.login_brand_headline')</p>
-                <ul class="kk-login-points">
-                    <li>@lang('lang_v1.login_point_sell')</li>
-                    <li>@lang('lang_v1.login_point_stock')</li>
-                    <li>@lang('lang_v1.login_point_reports')</li>
-                </ul>
             </div>
             <p class="kk-login-brand-foot">&copy; {{ date('Y') }} {{ $kk_name }}</p>
         </aside>

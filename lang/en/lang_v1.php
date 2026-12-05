@@ -1787,7 +1787,4 @@ return [
     'login_hide_password' => 'Hide password',
     'login_brand_eyebrow' => 'Point of sale and back office',
     'login_brand_headline' => 'Every sale, every branch, in one place.',
-    'login_point_sell' => 'Sell fast at the counter, on any device',
-    'login_point_stock' => 'Stock that updates with every sale',
-    'login_point_reports' => 'Daily cash, registers and reports',
 ];

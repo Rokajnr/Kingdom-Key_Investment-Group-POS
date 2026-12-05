@@ -354,8 +354,39 @@ $(document).ready(function () {
         ]
     };
 
+    // One Export menu (CSV, Excel, PDF, Print) and a Columns button, instead of a row of
+    // five buttons. Each item keeps its UltimatePOS export options.
+    var kk_label = function(key, fallback) { return (typeof LANG !== 'undefined' && LANG[key]) || fallback; };
+    var kk_item = function(btn, key, icon) {
+        return $.extend(true, {}, btn, {
+            text: '<i class="fa ' + icon + '" aria-hidden="true"></i> ' + kk_label(key, $('<div>').html(btn.text).text().trim()),
+            className: 'kk-dt-menu-item',
+        });
+    };
+    var kk_find = function(type) { return buttons.filter(function(b) { return b.extend === type; })[0]; };
+    var kk_export_items = [];
+    if (kk_find('csv')) kk_export_items.push(kk_item(kk_find('csv'), 'export_menu_csv', 'fa-file-csv'));
+    if (kk_find('excel')) kk_export_items.push(kk_item(kk_find('excel'), 'export_menu_excel', 'fa-file-excel'));
     if (non_utf8_languages.indexOf(app_locale) == -1) {
-        buttons.push(pdf_dropdown);
+        kk_export_items.push(kk_item(pdf_btn, 'export_menu_pdf_portrait', 'fa-file-pdf'));
+        kk_export_items.push(kk_item($.extend(true, {}, pdf_btn, { orientation: 'landscape', pageSize: 'A4' }), 'export_menu_pdf_landscape', 'fa-file-pdf'));
+    }
+    if (kk_find('print')) kk_export_items.push(kk_item(kk_find('print'), 'print', 'fa-print'));
+    var kk_colvis = kk_find('colvis');
+    buttons = [{
+        extend: 'collection',
+        text: '<i class="fa fa-download" aria-hidden="true"></i> ' + kk_label('export', 'Export') + ' <i class="fa fa-caret-down" aria-hidden="true"></i>',
+        className: 'kk-dt-btn kk-dt-export',
+        collectionLayout: 'kk-dt-menu',
+        autoClose: true,
+        buttons: kk_export_items,
+    }];
+    if (kk_colvis) {
+        buttons.push($.extend(true, {}, kk_colvis, {
+            text: '<i class="fa fa-columns" aria-hidden="true"></i> ' + kk_label('columns', LANG.col_vis),
+            className: 'kk-dt-btn kk-dt-colvis',
+            collectionLayout: 'kk-dt-menu kk-dt-menu--cols',
+        }));
     }
 
     if ($('#view_export_buttons').length < 1) {
@@ -366,7 +397,8 @@ $(document).ready(function () {
         //Uncomment below line to enable save state of datatable.
         //stateSave: true,
         fixedHeader: true,
-        dom: '<"row margin-bottom-20 text-center"<"col-sm-1"l><"col-sm-8"B><"col-sm-3"f> r>tip',
+        // Toolbar: search on the left; page size, Export and Columns on the right (kk-admin.css)
+        dom: '<"kk-dt-toolbar"<"kk-dt-search"f><"kk-dt-tools"lB>>rt<"kk-dt-foot"ip>',
         buttons: buttons,
         aLengthMenu: [
             [25, 50, 100, 200, 500, 1000, -1],

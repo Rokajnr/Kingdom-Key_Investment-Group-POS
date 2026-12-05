@@ -39,12 +39,15 @@
     @if ($pos_layout)
         {{-- Kingdom Key POS skin, scoped to body.kk-pos --}}
         <link rel="stylesheet" href="{{ asset('css/kk-pos.css?v=' . $asset_v . '-' . @filemtime(public_path('css/kk-pos.css'))) }}">
+    @else
+        {{-- Shared back-office skin (tables, buttons, cards), scoped to body.kk-admin --}}
+        <link rel="stylesheet" href="{{ asset('css/kk-admin.css?v=' . $asset_v . '-' . @filemtime(public_path('css/kk-admin.css'))) }}">
     @endif
 
     @PwaHead
 </head>
 <body
-    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 @if ($pos_layout) hold-transition lockscreen kk-pos @else hold-transition skin-@if (!empty(session('business.theme_color'))){{ session('business.theme_color') }}@else{{ 'blue-light' }} @endif sidebar-mini @endif" >
+    class="tw-font-sans tw-antialiased tw-text-gray-900 tw-bg-gray-100 @if ($pos_layout) hold-transition lockscreen kk-pos @else kk-admin hold-transition skin-@if (!empty(session('business.theme_color'))){{ session('business.theme_color') }}@else{{ 'blue-light' }} @endif sidebar-mini @endif" >
     @if ($pos_layout)
         {{-- Kingdom Key POS: before any other script runs, pick the phone or desktop layout
              and mark the page as starting up, so it never paints half-built (kk-pos.css) --}}
