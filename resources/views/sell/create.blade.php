@@ -151,7 +151,7 @@
 						</div>
 						<small class="text-danger hide contact_due_text"><strong>@lang('account.customer_due'):</strong> <span></span></small>
 					</div>
-					<small>
+					<small class="kk-sell-address">
 					<strong>
 						@lang('lang_v1.billing_address'):
 					</strong>
