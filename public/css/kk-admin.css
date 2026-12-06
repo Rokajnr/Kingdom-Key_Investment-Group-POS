@@ -688,6 +688,16 @@ body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.paren
    instead of stretching the table past the screen */
 body.kk-admin #scrollable-container table.dataTable > tfoot > tr > td:has(> div > :is(form, button)) { white-space: normal; }
 body.kk-admin #scrollable-container table.dataTable > tfoot > tr > td > div:has(> :is(form, button)) { flex-wrap: wrap; gap: 8px; }
+/* Totals summary: while a table is folded, its totals row is hidden and the figures are listed
+   under the table, each named after its column (common.js kkFooterSummary) */
+body.kk-admin table.dataTable.kk-foot-folded > tfoot { display: none; }
+body.kk-admin .kk-foot-summary { margin: 0; padding: 12px 14px; border-top: 1px solid var(--line-strong); background: var(--surface-2); }
+body.kk-admin .kk-foot-summary[hidden] { display: none; }
+body.kk-admin .kk-foot-title { margin: 0 0 8px; color: var(--ink); font-size: 13.5px; font-weight: 650; }
+body.kk-admin .kk-foot-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 24px; margin: 0; }
+body.kk-admin .kk-foot-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.kk-admin .kk-foot-item > dt { color: var(--ink-3); font-size: 12px; font-weight: 500; line-height: 1.3; }
+body.kk-admin .kk-foot-item > dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 /* Code columns (invoice, reference, SKU; common.js adds kk-code) stay on one line:
    "KK-24254" must not break after its hyphen */
 body.kk-admin :is(#scrollable-container, .modal) table.dataTable > tbody > tr > td.kk-code { white-space: nowrap; }
@@ -1083,6 +1093,9 @@ body.kk-admin .kk-form-actions { display: flex; flex-wrap: wrap; justify-content
 }
 /* Top bar buttons: on the scale (40px, 12px corners; 44px on touch screens) */
 body.kk-admin .theme-header-bg > .tw-py-3 { padding-top: 10px; padding-bottom: 10px; }
+/* Content centred at every width: the POS link is only a flex box from 640px up (sm:tw-inline-flex),
+   so on phones its word sat at the top. Buttons hidden on purpose (tw-hidden) keep their own rules. */
+body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg:not(.tw-hidden) { display: inline-flex; align-items: center; }
 body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg {
   min-width: 40px;
   min-height: 40px;

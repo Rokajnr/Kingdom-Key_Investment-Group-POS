@@ -576,6 +576,58 @@ $(document).ready(function () {
             $(this).toggleClass('kk-dtr-empty', empty);
         });
     };
+    // Totals rows on folded tables. The footer merges cells ("Total:" spans several columns) and
+    // Responsive hides footer cells by position, so once columns fold the figures land under the
+    // wrong column or vanish. While a table is folded, its footer is hidden and the figures are
+    // shown under the table instead, each named after the column it belongs to (kk-admin.css
+    // "Totals summary"). Footers with buttons or fields (bulk actions) are left as they are.
+    var kkFooterSummary = function(table) {
+        var $t = $(table);
+        var $foot = $t.children('tfoot');
+        if (!$foot.length || !$.fn.dataTable.isDataTable(table)) return;
+        var api = $t.DataTable();
+        var $box = $t.data('kkFootBox');
+        var collapsed = $t.hasClass('collapsed') && !$foot.find('button, input, select, form').length;
+        var items = [];
+        var title = '';
+        if (collapsed) {
+            $foot.children('tr').each(function() {
+                var col = 0;
+                $(this).children('td, th').each(function() {
+                    var start = col;
+                    col += parseInt(this.getAttribute('colspan'), 10) || 1;
+                    var text = $.trim($(this).text());
+                    if (!text) return;
+                    if (col - start > 1 || start === 0) {
+                        if (!title) title = text;
+                        return;
+                    }
+                    var header = api.column(start).header();
+                    var $copy = $(this).clone();
+                    $copy.find('[id]').addBack().removeAttr('id');
+                    items.push({ label: header ? $.trim($(header).text()) : '', nodes: $copy.contents() });
+                });
+            });
+        }
+        if (!items.length) {
+            $t.removeClass('kk-foot-folded');
+            if ($box) $box.prop('hidden', true);
+            return;
+        }
+        if (!$box) {
+            $box = $('<div class="kk-foot-summary" role="group"></div>').insertAfter($t);
+            $t.data('kkFootBox', $box);
+        }
+        $box.empty().prop('hidden', false).attr('aria-label', title);
+        if (title) $('<p class="kk-foot-title"></p>').text(title).appendTo($box);
+        var $list = $('<dl class="kk-foot-list"></dl>').appendTo($box);
+        $.each(items, function(i, item) {
+            var $item = $('<div class="kk-foot-item"></div>').appendTo($list);
+            $('<dt></dt>').text(item.label).appendTo($item);
+            $('<dd></dd>').append(item.nodes).appendTo($item);
+        });
+        $t.addClass('kk-foot-folded');
+    };
     // Responsive fires responsive-display with triggerHandler (it does not bubble), so listen on each table.
     var kkWatchDetails = function(table) {
         var $t = $(table);
@@ -583,6 +635,11 @@ $(document).ready(function () {
         $t.data('kkDetails', true).on('responsive-display.dt', function(e, api, row, shown) {
             if (shown) kkMarkEmptyDetails(row.node().nextSibling || row.node());
         });
+        // Footer figures are filled in on draw (footerCallback); folding changes on resize
+        $t.on('draw.dt responsive-resize.dt', function() {
+            setTimeout(function() { kkFooterSummary(table); }, 0);
+        });
+        kkFooterSummary(table);
     };
     $(document).on('init.dt', function(e, settings) { kkWatchDetails(settings.nTable); });
     $(function() { $('table.dataTable').each(function() { kkWatchDetails(this); }); });
