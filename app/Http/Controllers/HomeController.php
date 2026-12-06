@@ -236,8 +236,13 @@ class HomeController extends Controller
 
         $common_settings = ! empty(session('business.common_settings')) ? session('business.common_settings') : [];
 
+        // Raw dates for the dashboard chart, so it can format them in the business's own
+        // date format and language: days as Y-m-d, months as m-Y, and the financial year.
+        $kk_chart_dates = $dates;
+        $kk_chart_months = $fy_months;
+        $kk_fy = $fy;
 
-        return view('home.index', compact('sells_chart_1', 'sells_chart_2', 'widgets', 'all_locations', 'common_settings', 'is_admin'));
+        return view('home.index', compact('sells_chart_1', 'sells_chart_2', 'widgets', 'all_locations', 'common_settings', 'is_admin', 'kk_chart_dates', 'kk_chart_months', 'kk_fy'));
     }
 
     /**
@@ -248,19 +253,34 @@ class HomeController extends Controller
     public function getTotals()
     {
         if (request()->ajax()) {
+            // Business totals are dashboard data: only for users allowed to see it, and only
+            // for the locations they are permitted to see.
+            if (! auth()->user()->can('dashboard.data')) {
+                abort(403, 'Unauthorized action.');
+            }
+            $permitted_locations = auth()->user()->permitted_locations();
+
             $start = request()->start;
             $end = request()->end;
             $location_id = request()->location_id;
             $business_id = request()->session()->get('user.business_id');
 
+            if (! empty($location_id) && $permitted_locations != 'all' && ! in_array($location_id, $permitted_locations)) {
+                abort(403, 'Unauthorized action.');
+            }
+
             // get user id parameter
             $created_by = request()->user_id;
 
-            $purchase_details = $this->transactionUtil->getPurchaseTotals($business_id, $start, $end, $location_id, $created_by);
+            $purchase_details = $this->transactionUtil->getPurchaseTotals($business_id, $start, $end, $location_id, $created_by, $permitted_locations);
 
-            $sell_details = $this->transactionUtil->getSellTotals($business_id, $start, $end, $location_id, $created_by);
+            $sell_details = $this->transactionUtil->getSellTotals($business_id, $start, $end, $location_id, $created_by, $permitted_locations);
 
-            $total_ledger_discount = $this->transactionUtil->getTotalLedgerDiscount($business_id, $start, $end);
+            // Ledger discounts are recorded for the whole business, not per location, so they
+            // only apply when the user sees every location.
+            $total_ledger_discount = $permitted_locations == 'all'
+                ? $this->transactionUtil->getTotalLedgerDiscount($business_id, $start, $end)
+                : ['total_purchase_discount' => 0, 'total_sell_discount' => 0];
 
             $purchase_details['purchase_due'] = $purchase_details['purchase_due'] - $total_ledger_discount['total_purchase_discount'];
 
@@ -274,7 +294,8 @@ class HomeController extends Controller
                 $start,
                 $end,
                 $location_id,
-                $created_by
+                $created_by,
+                $permitted_locations
             );
 
             $total_purchase_inc_tax = ! empty($purchase_details['total_purchase_inc_tax']) ? $purchase_details['total_purchase_inc_tax'] : 0;

@@ -1,0 +1,96 @@
+/* Dashboard chart card. Every rule is scoped to body.kk-admin. Tokens come from kk-admin.css. */
+
+body.kk-admin .kk-ch .kk-c-card-head { flex-wrap: wrap; row-gap: 10px; }
+
+/* Two-way switch */
+body.kk-admin .kk-ch-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+body.kk-admin .kk-ch-switch-btn {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+body.kk-admin .kk-ch-switch-btn:hover { color: var(--ink); }
+body.kk-admin .kk-ch-switch-btn.is-on {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(20, 33, 27, 0.08);
+  color: var(--ink);
+}
+body.kk-admin .kk-ch-switch-btn:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 1px; }
+
+body.kk-admin .kk-ch-sub { margin: 0 0 8px; color: var(--ink-3); font-size: 12.5px; }
+
+/* Plot keeps its height so nothing jumps when the chart draws */
+body.kk-admin .kk-ch-plot { min-height: 320px; color: var(--ink-3); }
+body.kk-admin .kk-ch-plot .apexcharts-canvas { max-width: 100%; }
+body.kk-admin .kk-ch-plot .apexcharts-legend { justify-content: flex-start; padding-inline: 0; }
+body.kk-admin .kk-ch-plot .apexcharts-legend-text { color: var(--ink-2) !important; }
+body.kk-admin .kk-ch-plot .apexcharts-tooltip { border: 0; box-shadow: none; background: transparent; }
+body.kk-admin .kk-ch-empty[hidden],
+body.kk-admin .kk-ch-plot[hidden] { display: none; }
+
+/* Tooltip (markup built in kk-charts.js) */
+body.kk-admin .kk-ch-tip {
+  min-width: 170px;
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgba(20, 33, 27, 0.14);
+  color: var(--ink);
+  font-size: 13px;
+}
+body.kk-admin .kk-ch-tip-head { margin-bottom: 6px; color: var(--ink-3); font-size: 12px; font-weight: 600; }
+body.kk-admin .kk-ch-tip-row { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; }
+body.kk-admin .kk-ch-tip-swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
+body.kk-admin .kk-ch-tip-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+body.kk-admin .kk-ch-tip-val { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+body.kk-admin .kk-ch-tip-total { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+body.kk-admin .kk-ch-tip-total .kk-ch-tip-name { color: var(--ink); font-weight: 650; }
+
+/* Table fallback */
+body.kk-admin .kk-ch-details { margin-top: 12px; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+body.kk-admin .kk-ch-details > summary {
+  display: inline-block;
+  min-height: 32px;
+  padding: 5px 0;
+  color: var(--brand-bright);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+body.kk-admin .kk-ch-details > summary:hover { color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
+body.kk-admin .kk-ch-details > summary:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; border-radius: 4px; }
+body.kk-admin .kk-ch-tablewrap { max-height: 340px; margin-top: 8px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+body.kk-admin .kk-ch-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 13px; }
+body.kk-admin .kk-ch-table th,
+body.kk-admin .kk-ch-table td { padding: 7px 12px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.kk-admin .kk-ch-table th:first-child,
+body.kk-admin .kk-ch-table td:first-child { text-align: left; }
+body.kk-admin .kk-ch-table thead th { position: sticky; top: 0; background: var(--surface-2); color: var(--ink-2); font-weight: 650; }
+body.kk-admin .kk-ch-table tbody tr:last-child td { border-bottom: 0; }
+body.kk-admin .kk-ch-table td { color: var(--ink); }
+
+@media (max-width: 767px) {
+  body.kk-admin .kk-ch .kk-c-card-actions { width: 100%; margin-inline-start: 0; }
+  body.kk-admin .kk-ch-switch { width: 100%; }
+  body.kk-admin .kk-ch-switch-btn { flex: 1 1 0; min-height: 40px; }
+  body.kk-admin .kk-ch-plot { min-height: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.kk-admin .kk-ch * { transition: none !important; animation: none !important; }
+}

@@ -1,1031 +1,661 @@
 @extends('layouts.app')
 @section('title', __('home.home'))
 
+@php
+    // Dashboard (Sprint 3). Spec: docs/design/dashboard.md, styles: "Dashboard (Sprint 3)" in kk-admin.css.
+    // Without dashboard.data the controller passes no data, so every block below checks $kk_data first.
+    $kk_user = auth()->user();
+    $kk_data = $kk_user->can('dashboard.data');
+    $kk_locations = $kk_data && !empty($all_locations) ? $all_locations : [];
+    $kk_multi_location = count($kk_locations) > 1;
+    $kk_settings = !empty($common_settings) ? $common_settings : [];
+
+    $kk_can_sales = $kk_user->can('sell.view') || $kk_user->can('direct_sell.view');
+    $kk_show_chart = $kk_data && $kk_can_sales && !empty($kk_locations);
+    $kk_show = [
+        'sales_due' => $kk_data && $kk_can_sales,
+        'stock' => $kk_data && $kk_user->can('stock_report.view'),
+        'purchase_due' => $kk_data && $kk_user->can('purchase.view'),
+        'expiry' => $kk_data && $kk_user->can('stock_report.view') && session('business.enable_product_expiry') == 1,
+        'sales_orders' => $kk_data && ($kk_user->can('so.view_all') || $kk_user->can('so.view_own')),
+        'shipments' => $kk_data && ($kk_user->can('access_pending_shipments_only') || $kk_user->can('access_shipping') || $kk_user->can('access_own_shipping')),
+        'purchase_orders' => $kk_data && !empty($kk_settings['enable_purchase_order']) && ($kk_user->can('purchase_order.view_all') || $kk_user->can('purchase_order.view_own')),
+        'requisitions' => $kk_data && !empty($kk_settings['enable_purchase_requisition']) && ($kk_user->can('purchase_requisition.view_all') || $kk_user->can('purchase_requisition.view_own')),
+        'recovered' => $kk_data && $kk_user->can('account.access') && config('constants.show_payments_recovered_today') == true,
+    ];
+    $kk_show_attention = $kk_show['sales_due'] || $kk_show['stock'] || $kk_show['purchase_due'] || $kk_show['expiry'] || $kk_show['sales_orders'] || $kk_show['shipments'];
+    $kk_expiry_days = session('business.stock_expiry_alert_days', 30);
+
+    // New sale: the POS, only where the POS is switched on and the user may sell
+    $kk_enabled_modules = !empty(session('business.enabled_modules')) ? session('business.enabled_modules') : [];
+    $kk_can_pos = $kk_user->can('sell.create') && in_array('pos_sale', $kk_enabled_modules);
+    $kk_pos_url = $kk_can_pos ? action([\App\Http\Controllers\SellPosController::class, 'create']) : null;
+
+    // Greeting by the time of day (the Timezone middleware sets the business timezone)
+    $kk_now = \Carbon::now();
+    $kk_hour = (int) $kk_now->format('G');
+    $kk_greeting_key = $kk_hour < 12 ? 'kk_dash_greeting_morning' : ($kk_hour < 17 ? 'kk_dash_greeting_afternoon' : 'kk_dash_greeting_evening');
+    $kk_greeting = __('lang_v1.' . $kk_greeting_key, ['name' => Session::get('user.first_name')]);
+    $kk_date = $kk_now->translatedFormat('l') . ' ' . $kk_now->format(session('business.date_format', 'd-m-Y'));
+    if (count($kk_locations) == 1) {
+        $kk_subtitle = __('lang_v1.kk_dash_sub_location', ['date' => $kk_date, 'location' => reset($kk_locations)]);
+    } elseif ($kk_data) {
+        $kk_subtitle = __('lang_v1.kk_dash_sub_all', ['date' => $kk_date]);
+    } else {
+        $kk_subtitle = $kk_date;
+    }
+
+    // Tiles: values are filled by update_statistics() in home.js from /home/get-totals.
+    // good: which direction of change is good (up | down | none), for the comparison colour.
+    $kkHtml = function ($html) {
+        return new \Illuminate\Support\HtmlString($html);
+    };
+    $kkInfo = function ($attrs) {
+        return '<button type="button" class="kk-dash-info" data-toggle="popover" data-container="body" data-placement="auto bottom" data-html="true" data-trigger="hover" aria-label="' . e(__('lang_v1.kk_dash_details')) . '" ' . $attrs . '><i class="fa fa-info-circle" aria-hidden="true"></i></button>';
+    };
+    $kk_tiles_main = [
+        ['key' => 'total_sell', 'label' => __('lang_v1.kk_dash_sales'), 'icon' => 'cart', 'tone' => 'brand', 'good' => 'up'],
+        ['key' => 'invoice_due', 'label' => __('lang_v1.kk_dash_customers_owe'), 'icon' => 'wallet', 'tone' => 'amber', 'good' => 'down'],
+        ['key' => 'total_expense', 'label' => __('lang_v1.kk_dash_expenses'), 'icon' => 'receipt', 'tone' => 'neutral', 'good' => 'none'],
+        ['key' => 'net', 'label' => __('lang_v1.kk_dash_net'), 'icon' => 'cash', 'tone' => 'blue', 'good' => 'up',
+            'info' => 'data-content="' . e(__('lang_v1.kk_dash_net_help')) . '"'],
+    ];
+    $kk_tiles_more = [
+        ['key' => 'total_purchase', 'label' => __('lang_v1.kk_dash_purchases'), 'icon' => 'box', 'tone' => 'neutral'],
+        ['key' => 'purchase_due', 'label' => __('lang_v1.kk_dash_owed_suppliers'), 'icon' => 'wallet', 'tone' => 'amber'],
+        ['key' => 'total_sell_return', 'label' => __('lang_v1.kk_dash_sell_returns_due'), 'icon' => 'return', 'tone' => 'red',
+            'info' => 'id="total_srp" data-content="" data-label-total="' . e(__('lang_v1.total_sell_return')) . '" data-label-paid="' . e(__('lang_v1.total_sell_return_paid')) . '"'],
+        ['key' => 'total_purchase_return', 'label' => __('lang_v1.kk_dash_purchase_returns_due'), 'icon' => 'return', 'tone' => 'violet',
+            'info' => 'id="total_prp" data-content="" data-label-total="' . e(__('lang_v1.total_purchase_return')) . '" data-label-paid="' . e(__('lang_v1.total_purchase_return_paid')) . '"'],
+    ];
+    // The kit's stat tile prints label and value as text; HtmlString lets the label carry its
+    // info button and the value carry the class update_statistics() writes into (.total_sell ...).
+    foreach ([&$kk_tiles_main, &$kk_tiles_more] as &$kk_group) {
+        foreach ($kk_group as &$kk_tile) {
+            $kk_tile['label_html'] = $kkHtml(e($kk_tile['label']) . (!empty($kk_tile['info']) ? ' ' . $kkInfo($kk_tile['info']) : ''));
+            $kk_tile['value_html'] = $kkHtml('<span class="kk-dash-val ' . $kk_tile['key'] . '" data-kk-val><span class="kk-skel kk-skel--val"></span></span>');
+        }
+        unset($kk_tile);
+    }
+    unset($kk_group);
+@endphp
+
 @section('content')
-
-    <div class="tw-pb-6 theme-header-bg xl:tw-pb-0 ">
-        <div class="tw-px-5 tw-pt-3">
-            {{-- <div class="sm:tw-flex sm:tw-items-center sm:tw-justify-between sm:tw-gap-12">
-                <h1 class="tw-text-2xl tw-font-medium tw-tracking-tight tw-text-white">
-                    {{ __('home.welcome_message', ['name' => Session::get('user.first_name')]) }}
-                </h1>
-            </div> --}}
-                    <div class="sm:tw-flex sm:tw-items-center sm:tw-justify-between sm:tw-gap-12">
-                        <div class="tw-mt-2 sm:tw-w-1/2 md:tw-w-1/2">
-                            <h1
-                                class="tw-text-2xl md:tw-text-4xl tw-tracking-tight tw-text-primary-800 tw-font-semibold text-white tw-mb-10 md:tw-mb-0">
-                                {{ __('home.welcome_message', ['name' => Session::get('user.first_name')]) }}
-                            </h1>
+<div class="kk-dash">
+    <x-kk.page-header class="kk-dash-header" :title="$kk_greeting" :subtitle="$kk_subtitle"
+        data-kk-sub-all="{{ __('lang_v1.kk_dash_sub_all', ['date' => $kk_date]) }}"
+        data-kk-sub-location="{{ __('lang_v1.kk_dash_sub_location', ['date' => $kk_date, 'location' => '__LOCATION__']) }}">
+        @if ($kk_data || $kk_can_pos)
+            <x-slot:actions>
+                @if ($kk_data)
+                    @if ($kk_multi_location)
+                        <div class="kk-dash-loc">
+                            <label for="dashboard_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                            {!! Form::select('dashboard_location', $kk_locations, null, [
+                                'class' => 'form-control select2',
+                                'placeholder' => __('report.all_locations'),
+                                'id' => 'dashboard_location',
+                            ]) !!}
                         </div>
-    
-                        @if (auth()->user()->can('dashboard.data'))
-                            @if ($is_admin)
-                                <div class="tw-mt-2 sm:tw-w-1/3 md:tw-w-1/4 ">
-                                    @if (count($all_locations) > 1)
-                                        {!! Form::select('dashboard_location', $all_locations, null, [
-                                            'class' => 'form-control select2',
-                                            'placeholder' => __('lang_v1.select_location'),
-                                            'id' => 'dashboard_location',
-                                        ]) !!}
-                                    @endif
-                                </div>
-            
-                                <div class="tw-mt-2 sm:tw-w-1/3 md:tw-w-1/4 tw-text-right">
-                                    @if ($is_admin)
-                                        <button type="button" id="dashboard_date_filter"
-                                            class="tw-inline-flex tw-items-center tw-justify-center tw-w-full tw-gap-1 tw-px-3 tw-py-2 tw-text-sm tw-font-medium tw-text-gray-900 tw-transition-all tw-duration-200 tw-bg-white tw-rounded-lg sm:tw-w-auto hover:tw-bg-primary-50">
-                                            <svg aria-hidden="true" class="tw-size-5" xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path
-                                                    d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" />
-                                                <path d="M16 3v4" />
-                                                <path d="M8 3v4" />
-                                                <path d="M4 11h16" />
-                                                <path d="M7 14h.013" />
-                                                <path d="M10.01 14h.005" />
-                                                <path d="M13.01 14h.005" />
-                                                <path d="M16.015 14h.005" />
-                                                <path d="M13.015 17h.005" />
-                                                <path d="M7.01 17h.005" />
-                                                <path d="M10.01 17h.005" />
-                                            </svg>
-                                            <span>
-                                                {{ __('messages.filter_by_date') }}
-                                            </span>
-                                            <svg aria-hidden="true" class="tw-size-4" xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M6 9l6 6l6 -6" />
-                                            </svg>
-                                        </button>
-                                    @endif
-                                </div>
-                            @endif
-                        @endif
-                    </div>
-                    @if (auth()->user()->can('dashboard.data'))
-                        @if ($is_admin)
-                            <div class="tw-grid tw-grid-cols-1 tw-gap-4 tw-mt-6 sm:tw-grid-cols-2 xl:tw-grid-cols-4 sm:tw-gap-5">
-                            
-                                <div
-                                    class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm hover:tw-shadow-md tw-rounded-xl  tw-ring-1 tw-ring-gray-200">
-                                    <div class="tw-p-4 sm:tw-p-5">
-                                        <div class="tw-flex tw-items-center tw-gap-4">
-                                            <div
-                                                class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-rounded-full sm:tw-w-12 sm:tw-h-12 tw-shrink-0 tw-bg-sky-100 tw-text-sky-500">
-                                                <svg aria-hidden="true" class="tw-w-6 tw-h-6" xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                                                    <path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
-                                                    <path d="M17 17h-11v-14h-2" />
-                                                    <path d="M6 5l14 1l-1 7h-13" />
-                                                </svg>
-                                            </div>
-
-                                            <div class="tw-flex-1 tw-min-w-0">
-                                                <p
-                                                    class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                    {{ __('home.total_sell') }}
-                                                </p>
-                                                <p
-                                                    class="total_sell tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div
-                                    class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm hover:tw-shadow-md tw-rounded-xl hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                    <div class="tw-p-4 sm:tw-p-5">
-                                        <div class="tw-flex tw-items-center tw-gap-4">
-                                            <div
-                                                class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-green-500 tw-bg-green-100 tw-rounded-full sm:tw-w-12 sm:tw-h-12 tw-shrink-0">
-                                                <svg aria-hidden="true" class="tw-w-6 tw-h-6" xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                    <path
-                                                        d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2">
-                                                    </path>
-                                                    <path
-                                                        d="M14.8 8a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1">
-                                                    </path>
-                                                    <path d="M12 6v10"></path>
-                                                </svg>
-                                            </div>
-
-                                            <div class="tw-flex-1 tw-min-w-0">
-                                                <p
-                                                    class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                    {{ __('lang_v1.net') }} @show_tooltip(__('lang_v1.net_home_tooltip'))
-                                                </p>
-                                                <p
-                                                    class="net tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div
-                                    class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm hover:tw-shadow-md tw-rounded-xl hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                    <div class="tw-p-4 sm:tw-p-5">
-                                        <div class="tw-flex tw-items-center tw-gap-4">
-                                            <div
-                                                class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-yellow-500 tw-bg-yellow-100 tw-rounded-full sm:tw-w-12 sm:tw-h-12 shrink-0">
-                                                <svg aria-hidden="true" class="tw-w-6 tw-h-6" xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                    <path
-                                                        d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                    <path d="M9 7l1 0" />
-                                                    <path d="M9 13l6 0" />
-                                                    <path d="M13 17l2 0" />
-                                                </svg>
-                                            </div>
-
-                                            <div class="tw-flex-1 tw-min-w-0">
-                                                <p
-                                                    class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                    {{ __('home.invoice_due') }}
-                                                </p>
-                                                <p
-                                                    class="invoice_due tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div
-                                    class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm hover:tw-shadow-md tw-rounded-xl hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                    <div class="tw-p-4 sm:tw-p-5">
-                                        <div class="tw-flex tw-items-center tw-gap-4">
-                                            <div
-                                                class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-red-500 tw-bg-red-100 tw-rounded-full sm:tw-w-12 sm:tw-h-12 shrink-0">
-                                                <svg aria-hidden="true" class="tw-w-6 tw-h-6" xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <path d="M21 7l-18 0" />
-                                                    <path d="M18 10l3 -3l-3 -3" />
-                                                    <path d="M6 20l-3 -3l3 -3" />
-                                                    <path d="M3 17l18 0" />
-                                                </svg>
-                                            </div>
-
-                                            <div class="tw-flex-1 tw-min-w-0">
-                                                <p
-                                                    class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                    {{ __('lang_v1.total_sell_return') }}
-                                                    <i class="fa fa-info-circle text-info hover-q no-print" aria-hidden="true" data-container="body"
-                                                    data-toggle="popover" data-placement="auto bottom" id="total_srp"
-                                                    data-value="{{ __('lang_v1.total_sell_return') }}-{{ __('lang_v1.total_sell_return_paid') }}"
-                                                    data-content="" data-html="true" data-trigger="hover"></i>
-                                                </p>
-                                                <p
-                                                    class="total_sell_return tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-                                                </p>
-                                                {{-- <p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_sell_return') }}: <span
-                                                        class="total_sr"></span><br>
-                                                    {{ __('lang_v1.total_sell_return_paid') }}<span class="total_srp"></span></p> --}}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
                     @endif
-              
-        </div>
-        @if (auth()->user()->can('dashboard.data'))
-            @if ($is_admin)
-                <div class="tw-relative">
-                    <div class="tw-absolute tw-inset-0 tw-grid" aria-hidden="true">
-                        <div class="theme-header-bg"></div>
-                        <div class="tw-hidden sm:tw-block tw-bg-gray-100"></div>
+                    <button type="button" id="dashboard_date_filter" class="tw-dw-btn tw-dw-btn-outline kk-btn-page kk-dash-date">
+                        <x-kk.icon name="calendar" />
+                        <span class="sr-only">{{ __('lang_v1.kk_dash_date_range') }}:</span>
+                        <span class="kk-dash-date-label" data-kk-range>{{ __('lang_v1.kk_dash_range_today') }}</span>
+                        <svg class="kk-icon kk-dash-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                @endif
+                @if ($kk_can_pos)
+                    <a href="{{ $kk_pos_url }}" class="tw-dw-btn tw-dw-btn-primary kk-btn-page kk-dash-new-sale">
+                        <x-kk.icon name="plus" /> {{ __('lang_v1.kk_dash_new_sale') }}
+                    </a>
+                @endif
+            </x-slot:actions>
+        @endif
+    </x-kk.page-header>
+
+    <div class="kk-dash-body">
+        @if (!$kk_data)
+            {{-- No dashboard data (for example a cashier): a few permitted shortcuts instead of an empty page --}}
+            @php
+                $kk_can_sales_list = $kk_user->can('sell.view') || $kk_user->can('direct_sell.view') || $kk_user->can('view_own_sell_only');
+                $kk_can_products = $kk_user->can('product.view');
+            @endphp
+            @if ($kk_can_pos || $kk_can_sales_list || $kk_can_products)
+                <x-kk.card class="kk-dash-quick" :title="__('lang_v1.kk_dash_quick')" :subtitle="__('lang_v1.kk_dash_quick_sub')">
+                    <div class="kk-dash-quick-grid">
+                        @if ($kk_can_pos)
+                            <a class="kk-dash-quick-item" href="{{ $kk_pos_url }}">
+                                <span class="kk-dash-quick-icon"><x-kk.icon name="cart" size="20" /></span>
+                                <span>{{ __('lang_v1.kk_dash_open_pos') }}</span>
+                                <x-kk.icon name="arrow-right" size="16" class="kk-dash-quick-go" />
+                            </a>
+                        @endif
+                        @if ($kk_can_sales_list)
+                            <a class="kk-dash-quick-item" href="{{ action([\App\Http\Controllers\SellController::class, 'index']) }}">
+                                <span class="kk-dash-quick-icon"><x-kk.icon name="receipt" size="20" /></span>
+                                <span>{{ __('lang_v1.kk_dash_quick_sales') }}</span>
+                                <x-kk.icon name="arrow-right" size="16" class="kk-dash-quick-go" />
+                            </a>
+                        @endif
+                        @if ($kk_can_products)
+                            <a class="kk-dash-quick-item" href="{{ action([\App\Http\Controllers\ProductController::class, 'index']) }}">
+                                <span class="kk-dash-quick-icon"><x-kk.icon name="box" size="20" /></span>
+                                <span>{{ __('lang_v1.kk_dash_quick_products') }}</span>
+                                <x-kk.icon name="arrow-right" size="16" class="kk-dash-quick-go" />
+                            </a>
+                        @endif
                     </div>
-                    <div class="tw-px-5 tw-isolate">
-                        <div
-                            class="tw-grid tw-grid-cols-1 tw-gap-4 tw-mt-4 sm:tw-mt-6 sm:tw-grid-cols-2 xl:tw-grid-cols-4 sm:tw-gap-5">
-                            <div
-                                class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                <div class="tw-p-4 sm:tw-p-5">
-                                    <div class="tw-flex tw-items-center tw-gap-4">
-                                        <div
-                                            class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-rounded-full sm:tw-w-12 sm:tw-h-12 shrink-0 bg-sky-100 tw-text-sky-500">
-                                            <svg aria-hidden="true" class="tw-w-6 tw-h-6"
-                                                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                                stroke="currentColor" fill="none" stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path d="M12 3v12"></path>
-                                                <path d="M16 11l-4 4l-4 -4"></path>
-                                                <path d="M3 12a9 9 0 0 0 18 0"></path>
-                                            </svg>
-                                        </div>
+                </x-kk.card>
+            @endif
+        @else
+            {{-- ---------- Figures ---------- --}}
+            <section class="kk-dash-figures" aria-label="{{ __('lang_v1.kk_dash_figures') }}"
+                data-kk-text-k="{{ __('lang_v1.kk_num_thousand', ['num' => '__N__']) }}"
+                data-kk-text-m="{{ __('lang_v1.kk_num_million', ['num' => '__N__']) }}"
+                data-kk-text-same-day="{{ __('lang_v1.kk_dash_vs_same_day') }}"
+                data-kk-text-so-far="{{ __('lang_v1.kk_dash_so_far_today') }}"
+                data-kk-text-previous="{{ __('lang_v1.kk_dash_vs_previous', ['days' => '__N__']) }}"
+                data-kk-text-compared="{{ __('lang_v1.kk_dash_compared_with', ['range' => '__R__']) }}"
+                data-kk-text-better="{{ __('lang_v1.kk_dash_better') }}"
+                data-kk-text-worse="{{ __('lang_v1.kk_dash_worse') }}"
+                data-kk-text-new="{{ __('lang_v1.kk_dash_new_this_period') }}"
+                data-kk-text-no-sales="{{ __('lang_v1.kk_dash_no_sales_period') }}"
+                data-kk-text-loading="{{ __('lang_v1.kk_dash_loading') }}"
+                data-kk-text-exact="{{ __('lang_v1.kk_dash_show_exact') }}">
+                <p class="sr-only" aria-live="polite" data-kk-live></p>
 
-                                        <div class="tw-flex-1 tw-min-w-0">
-                                            <p
-                                                class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                {{ __('home.total_purchase') }}
-                                            </p>
-                                            <p
-                                                class="total_purchase tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                <div class="tw-p-4 sm:tw-p-5">
-                                    <div class="tw-flex tw-items-center tw-gap-4">
-                                        <div
-                                            class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-yellow-500 tw-bg-yellow-100 tw-rounded-full sm:tw-w-12 sm:tw-h-12 shrink-0">
-                                            <svg aria-hidden="true" class="tw-w-6 tw-h-6"
-                                                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                                stroke="currentColor" fill="none" stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M12 9v4" />
-                                                <path
-                                                    d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" />
-                                                <path d="M12 16h.01" />
-                                            </svg>
-                                        </div>
-
-                                        <div>
-                                            <p class="tw-text-sm tw-font-medium tw-text-gray-500">
-                                                {{ __('home.purchase_due') }}
-                                            </p>
-                                            <p
-                                                class="purchase_due tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div
-                                class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                <div class="tw-p-4 sm:tw-p-5">
-                                    <div class="tw-flex tw-items-center tw-gap-4">
-                                        <div
-                                            class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-red-500 tw-bg-red-100 tw-rounded-full sm:tw-w-12 sm:tw-h-12 shrink-0">
-                                            <svg aria-hidden="true" class="tw-w-6 tw-h-6"
-                                                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                                stroke="currentColor" fill="none" stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path
-                                                    d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2" />
-                                                <path d="M15 14v-2a2 2 0 0 0 -2 -2h-4l2 -2m0 4l-2 -2" />
-                                            </svg>
-                                        </div>
-
-                                        <div class="tw-flex-1 tw-min-w-0">
-                                            <p
-                                                class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                {{ __('lang_v1.total_purchase_return') }}
-                                                <i class="fa fa-info-circle text-info hover-q no-print" aria-hidden="true" data-container="body"
-                                                data-toggle="popover" data-placement="auto bottom" id="total_prp"
-                                                data-value="{{ __('lang_v1.total_purchase_return') }}-{{ __('lang_v1.total_purchase_return_paid') }}"
-                                                data-content="" data-html="true" data-trigger="hover"></i>
-                                            </p>
-                                            <p
-                                                class="total_purchase_return tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-                                            </p>
-                                            {{-- <p class="mb-0 text-muted fs-10 mt-5">
-                                                {{ __('lang_v1.total_purchase_return') }}: <span
-                                                    class="total_pr"></span><br>
-                                                {{ __('lang_v1.total_purchase_return_paid') }}<span
-                                                    class="total_prp"></span></p> --}}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div
-                                class="tw-transition-all tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-1 tw-ring-gray-200">
-                                <div class="tw-p-4 sm:tw-p-5">
-                                    <div class="tw-flex tw-items-center tw-gap-4">
-                                        <div
-                                            class="tw-inline-flex tw-items-center tw-justify-center tw-w-10 tw-h-10 tw-text-red-500 tw-bg-red-100 tw-rounded-full sm:tw-w-12 sm:tw-h-12 shrink-0">
-                                            <svg aria-hidden="true" class="tw-w-6 tw-h-6"
-                                                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                                stroke="currentColor" fill="none" stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path
-                                                    d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2">
-                                                </path>
-                                                <path
-                                                    d="M14.8 8a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1">
-                                                </path>
-                                                <path d="M12 6v10"></path>
-                                            </svg>
-                                        </div>
-
-                                        <div class="tw-flex-1 tw-min-w-0">
-                                            <p
-                                                class="tw-text-sm tw-font-medium tw-text-gray-500 tw-truncate tw-whitespace-nowrap">
-                                                {{ __('lang_v1.expense') }}
-                                            </p>
-                                            <p
-                                                class="total_expense tw-mt-0.5 tw-text-gray-900 tw-text-xl tw-truncate tw-font-semibold tw-tracking-tight tw-font-mono">
-
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="kk-dash-alert" role="alert" data-kk-totals-error hidden>
+                    <x-kk.icon name="alert" />
+                    <span>{{ __('lang_v1.kk_dash_totals_error') }}</span>
+                    <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-totals-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
                 </div>
-                {{-- @if (!empty($widgets['after_sale_purchase_totals']))
+
+                <div class="kk-dash-stats" data-kk-stats aria-busy="true">
+                    @foreach ($kk_tiles_main as $t)
+                        <x-kk.stat class="kk-dash-tile" data-kk-tile="{{ $t['key'] }}" data-kk-good="{{ $t['good'] }}"
+                            :label="$t['label_html']"
+                            :value="$t['value_html']"
+                            :icon="$t['icon']" :tone="$t['tone']">
+                            <span class="kk-dash-exact" id="kk-exact-{{ $t['key'] }}" hidden></span>
+                            <div class="kk-dash-cmp" data-kk-cmp><span class="kk-skel kk-skel--line"></span></div>
+                        </x-kk.stat>
+                    @endforeach
+                </div>
+
+                <button type="button" class="kk-dash-more-btn" aria-expanded="false" aria-controls="kk-dash-more"
+                    data-kk-more="{{ __('lang_v1.kk_dash_more_figures') }}" data-kk-fewer="{{ __('lang_v1.kk_dash_fewer_figures') }}">
+                    <span data-kk-more-label>{{ __('lang_v1.kk_dash_more_figures') }}</span>
+                    <svg class="kk-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="kk-dash-stats kk-dash-stats--more" id="kk-dash-more" data-kk-stats aria-busy="true">
+                    @foreach ($kk_tiles_more as $t)
+                        <x-kk.stat class="kk-dash-tile kk-dash-tile--compact" data-kk-tile="{{ $t['key'] }}"
+                            :label="$t['label_html']"
+                            :value="$t['value_html']"
+                            :icon="$t['icon']" :tone="$t['tone']">
+                            <span class="kk-dash-exact" id="kk-exact-{{ $t['key'] }}" hidden></span>
+                        </x-kk.stat>
+                    @endforeach
+                </div>
+            </section>
+
+            @if (!empty($widgets['after_sale_purchase_totals']))
+                <div class="kk-dash-widgets">
                     @foreach ($widgets['after_sale_purchase_totals'] as $widget)
                         {!! $widget !!}
                     @endforeach
-                @endif --}}
+                </div>
             @endif
-        @endif
-    </div>
-    @if (auth()->user()->can('dashboard.data'))
-        <div class="tw-px-5 tw-py-6">
-            <div class="tw-grid tw-grid-cols-1 tw-gap-4 sm:tw-gap-5 lg:tw-grid-cols-2">
-                @if (auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view'))
-                    @if (!empty($all_locations))
-                        <div
-                            class="tw-transition-all lg:tw-col-span-2 xl:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                            <div class="tw-p-4 sm:tw-p-5">
-                                <div class="tw-flex tw-items-center tw-gap-2.5">
-                                    <div
-                                        class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                        <svg aria-hidden="true" class="tw-size-5 tw-text-sky-500 tw-shrink-0"
-                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                            stroke="currentColor" fill="none" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
-                                            <path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
-                                            <path d="M17 17h-11v-14h-2"></path>
-                                            <path d="M6 5l14 1l-1 7h-13"></path>
-                                        </svg>
-                                    </div>
 
-                                    <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                        {{ __('home.sells_last_30_days') }}
-                                    </h3>
-                                </div>
-                                <div class="tw-mt-5">
-                                    <div
-                                        class="tw-grid tw-w-full tw-h-100 tw-border tw-border-gray-200 tw-border-dashed tw-rounded-xl tw-bg-gray-50 ">
-                                        <p class="tw-text-sm tw-italic tw-font-normal tw-text-gray-400">
-                                            {!! $sells_chart_1->container() !!}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+            {{-- ---------- Trend and what needs action ---------- --}}
+            @if ($kk_show_chart || $kk_show_attention)
+                <div class="kk-dash-grid @if (!$kk_show_chart || !$kk_show_attention) kk-dash-grid--single @endif">
+                    @if ($kk_show_chart)
+                        <div class="kk-dash-col kk-dash-col--chart">
+                            @include('home.partials.kk-sales-chart')
                         </div>
                     @endif
 
-                    {{-- @if (!empty($widgets['after_sales_last_30_days']))
-                        @foreach ($widgets['after_sales_last_30_days'] as $widget)
-                            {!! $widget !!}
-                        @endforeach
-                    @endif --}}
-                    @if (!empty($all_locations))
-                        <div
-                            class="tw-transition-all lg:tw-col-span-2 xl:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                            <div class="tw-p-4 sm:tw-p-5">
-                                <div class="tw-flex tw-items-center tw-gap-2.5">
-                                    <div
-                                        class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                        <svg aria-hidden="true" class="tw-size-5 tw-text-sky-500 tw-shrink-0"
-                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                            stroke="currentColor" fill="none" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
-                                            <path d="M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
-                                            <path d="M17 17h-11v-14h-2"></path>
-                                            <path d="M6 5l14 1l-1 7h-13"></path>
-                                        </svg>
-                                    </div>
-                                    <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                        {{ __('home.sells_current_fy') }}
-                                    </h3>
-                                </div>
-                                <div class="tw-mt-5">
-                                    <div
-                                        class="tw-grid tw-w-full tw-h-100 tw-border tw-border-gray-200 tw-border-dashed tw-rounded-xl tw-bg-gray-50 ">
-                                        <p class="tw-text-sm tw-italic tw-font-normal tw-text-gray-400">
-                                            {!! $sells_chart_2->container() !!}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                    @if ($kk_show_attention)
+                        <div class="kk-dash-col kk-dash-col--attention">
+                            <x-kk.card class="kk-dash-attention" icon="alert" :title="__('lang_v1.kk_dash_attention')" :subtitle="__('lang_v1.kk_dash_attention_sub')">
+                                <ul class="kk-dash-att-list" data-kk-att-list>
+                                    @php
+                                        $kk_att_rows = [
+                                            ['show' => $kk_show['sales_due'], 'table' => 'sales_payment_dues_table', 'card' => 'kk-dash-sales-due', 'label' => __('lang_v1.kk_dash_att_sales_due'), 'icon' => 'wallet', 'tone' => 'amber', 'badge' => 'warning'],
+                                            ['show' => $kk_show['stock'], 'table' => 'stock_alert_table', 'card' => 'kk-dash-low-stock', 'label' => __('lang_v1.kk_dash_att_low_stock'), 'icon' => 'box', 'tone' => 'red', 'badge' => 'danger'],
+                                            ['show' => $kk_show['purchase_due'], 'table' => 'purchase_payment_dues_table', 'card' => 'kk-dash-purchase-due', 'label' => __('lang_v1.kk_dash_att_purchase_due'), 'icon' => 'wallet', 'tone' => 'amber', 'badge' => 'warning'],
+                                            ['show' => $kk_show['expiry'], 'table' => 'stock_expiry_alert_table', 'card' => 'kk-dash-expiry', 'label' => __('lang_v1.kk_dash_att_expiring'), 'icon' => 'clock', 'tone' => 'amber', 'badge' => 'warning'],
+                                            ['show' => $kk_show['sales_orders'], 'table' => 'sales_order_table', 'card' => 'kk-dash-sales-orders', 'label' => __('lang_v1.kk_dash_att_sales_orders'), 'icon' => 'receipt', 'tone' => 'blue', 'badge' => 'info'],
+                                            ['show' => $kk_show['shipments'], 'table' => 'shipments_table', 'card' => 'kk-dash-shipments', 'label' => __('lang_v1.kk_dash_att_shipments'), 'icon' => 'truck', 'tone' => 'blue', 'badge' => 'info'],
+                                        ];
+                                    @endphp
+                                    @foreach ($kk_att_rows as $row)
+                                        @if ($row['show'])
+                                            <li class="kk-dash-att-row" data-kk-att="{{ $row['table'] }}" data-kk-badge="{{ $row['badge'] }}">
+                                                <a class="kk-dash-att-item kk-tone-{{ $row['tone'] }}" href="#{{ $row['card'] }}" data-kk-att-target="{{ $row['card'] }}">
+                                                    <span class="kk-dash-att-icon"><x-kk.icon :name="$row['icon']" size="17" /></span>
+                                                    <span class="kk-dash-att-label">{{ $row['label'] }}</span>
+                                                    <x-kk.badge :tone="$row['badge']" data-kk-att-count><span class="kk-skel kk-skel--badge"></span></x-kk.badge>
+                                                    <x-kk.icon name="arrow-right" size="15" class="kk-dash-att-go" />
+                                                </a>
+                                            </li>
+                                        @endif
+                                    @endforeach
+                                </ul>
+                                <x-kk.empty compact class="kk-dash-att-clear" icon="check" hidden="hidden"
+                                    :title="__('lang_v1.kk_dash_att_clear_title')" :text="__('lang_v1.kk_dash_att_clear_text')" />
+                            </x-kk.card>
                         </div>
                     @endif
-                @endif
-                {{-- @if (!empty($widgets['after_sales_current_fy']))
-                    @foreach ($widgets['after_sales_current_fy'] as $widget)
+                </div>
+            @endif
+
+            @if (!empty($widgets['after_sales_last_30_days']) || !empty($widgets['after_sales_current_fy']))
+                <div class="kk-dash-widgets">
+                    @foreach ($widgets['after_sales_last_30_days'] ?? [] as $widget)
                         {!! $widget !!}
                     @endforeach
-                @endif --}}
-                @if (auth()->user()->can('sell.view') || auth()->user()->can('direct_sell.view'))
-                    <div
-                        class="tw-transition-all lg:tw-col-span-1 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M12 9v4"></path>
-                                        <path
-                                            d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z">
-                                        </path>
-                                        <path d="M12 16h.01"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            {{ __('lang_v1.sales_payment_dues') }}
-                                            @show_tooltip(__('lang_v1.tooltip_sales_payment_dues'))
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        {!! Form::select('sales_payment_dues_location', $all_locations, null, [
-                                            'class' => 'form-control select2',
-                                            'placeholder' => __('lang_v1.select_location'),
-                                            'id' => 'sales_payment_dues_location',
-                                        ]) !!}
-                                    </div>
-                                </div>
-                            </div>
+                    @foreach ($widgets['after_sales_current_fy'] ?? [] as $widget)
+                        {!! $widget !!}
+                    @endforeach
+                </div>
+            @endif
 
-
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped" id="sales_payment_dues_table"
-                                            style="width: 100%;">
-                                            <thead>
-                                                <tr>
-                                                    <th>@lang('contact.customer')</th>
-                                                    <th>@lang('sale.invoice_no')</th>
-                                                    <th>@lang('home.due_amount')</th>
-                                                    <th class="not-export">@lang('messages.action')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
+            {{-- ---------- Lists: 5 rows each, "View all" opens the full page ---------- --}}
+            <div class="kk-dash-lists">
+                @if ($kk_show['sales_due'])
+                    <x-kk.card flush class="kk-dash-list" id="kk-dash-sales-due" tabindex="-1" icon="wallet"
+                        :title="__('lang_v1.sales_payment_dues')" :subtitle="__('lang_v1.kk_dash_due_sub')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="sales_payment_dues_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('sales_payment_dues_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'sales_payment_dues_location',
+                                    ]) !!}
                                 </div>
-                            </div>
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped" id="sales_payment_dues_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>@lang('contact.customer')</th>
+                                        <th>@lang('sale.invoice_no')</th>
+                                        <th>@lang('home.due_amount')</th>
+                                        <th class="not-export">@lang('messages.action')</th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
-                    </div>
-                @endif
-                @can('purchase.view')
-                    <div
-                        class="tw-transition-all lg:tw-col-span-1 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M12 9v4"></path>
-                                        <path
-                                            d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z">
-                                        </path>
-                                        <path d="M12 16h.01"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            {{ __('lang_v1.purchase_payment_dues') }}
-                                            @show_tooltip(__('tooltip.payment_dues'))
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        @if (count($all_locations) > 1)
-                                            {!! Form::select('purchase_payment_dues_location', $all_locations, null, [
-                                                'class' => 'form-control select2 ',
-                                                'placeholder' => __('lang_v1.select_location'),
-                                                'id' => 'purchase_payment_dues_location',
-                                            ]) !!}
-                                        @endif
-                                    </div>
-                                </div>
-
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped" id="purchase_payment_dues_table"
-                                            style="width: 100%;">
-                                            <thead>
-                                                <tr>
-                                                    <th>@lang('purchase.supplier')</th>
-                                                    <th>@lang('purchase.ref_no')</th>
-                                                    <th>@lang('home.due_amount')</th>
-                                                    <th class="not-export">@lang('messages.action')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden"
+                            :title="__('lang_v1.kk_dash_empty_sales_due')" :text="__('lang_v1.kk_dash_empty_sales_due_text')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
                         </div>
-                    </div>
-                @endcan
-                @can('stock_report.view')
-                    <div
-                        class="tw-transition-all lg:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path>
-                                        <path d="M12 8v4"></path>
-                                        <path d="M12 16h.01"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            {{ __('home.product_stock_alert') }}
-                                            @show_tooltip(__('tooltip.product_stock_alert'))
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        @if (count($all_locations) > 1)
-                                            {!! Form::select('stock_alert_location', $all_locations, null, [
-                                                'class' => 'form-control select2',
-                                                'placeholder' => __('lang_v1.select_location'),
-                                                'id' => 'stock_alert_location',
-                                            ]) !!}
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped" id="stock_alert_table"
-                                            style="width: 100%;">
-                                            <thead>
-                                                <tr>
-                                                    <th>@lang('sale.product')</th>
-                                                    <th>@lang('business.location')</th>
-                                                    <th>@lang('report.current_stock')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @if (session('business.enable_product_expiry') == 1)
-                        <div
-                            class="tw-transition-all lg:tw-col-span-1 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                            <div class="tw-p-4 sm:tw-p-5">
-                                <div class="tw-flex tw-items-center tw-gap-2.5">
-                                    <div
-                                        class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                        <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                            stroke="currentColor" fill="none" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                            <path d="M12 9v4"></path>
-                                            <path
-                                                d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z">
-                                            </path>
-                                            <path d="M12 16h.01"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                        <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                            <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                                {{ __('home.stock_expiry_alert') }}
-                                                @show_tooltip(
-                                                __('tooltip.stock_expiry_alert', [
-                                                'days'
-                                                =>session('business.stock_expiry_alert_days', 30) ]) )
-                                            </h3>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                    <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                        <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                            <input type="hidden" id="stock_expiry_alert_days"
-                                                value="{{ \Carbon::now()->addDays(session('business.stock_expiry_alert_days', 30))->format('Y-m-d') }}">
-                                            <table class="table table-bordered table-striped" id="stock_expiry_alert_table">
-                                                <thead>
-                                                    <tr>
-                                                        <th>@lang('business.product')</th>
-                                                        <th>@lang('business.location')</th>
-                                                        <th>@lang('report.stock_left')</th>
-                                                        <th>@lang('product.expires_in')</th>
-                                                    </tr>
-                                                </thead>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                @endcan
-                @if (auth()->user()->can('so.view_all') || auth()->user()->can('so.view_own'))
-                    <div
-                        class="tw-transition-all lg:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path>
-                                        <path d="M12 8v4"></path>
-                                        <path d="M12 16h.01"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            {{ __('lang_v1.sales_order') }}
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        @if (count($all_locations) > 1)
-                                            {!! Form::select('so_location', $all_locations, null, [
-                                                'class' => 'form-control select2',
-                                                'placeholder' => __('lang_v1.select_location'),
-                                                'id' => 'so_location',
-                                            ]) !!}
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped ajax_view"
-                                            id="sales_order_table">
-                                            <thead>
-                                                <tr>
-                                                    <th class="not-export">@lang('messages.action')</th>
-                                                    <th>@lang('messages.date')</th>
-                                                    <th>@lang('restaurant.order_no')</th>
-                                                    <th>@lang('sale.customer_name')</th>
-                                                    <th>@lang('lang_v1.contact_no')</th>
-                                                    <th>@lang('sale.location')</th>
-                                                    <th>@lang('sale.status')</th>
-                                                    <th>@lang('lang_v1.shipping_status')</th>
-                                                    <th>@lang('lang_v1.quantity_remaining')</th>
-                                                    <th>@lang('lang_v1.added_by')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endif
-                @if (
-                    !empty($common_settings['enable_purchase_requisition']) &&
-                        (auth()->user()->can('purchase_requisition.view_all') || auth()->user()->can('purchase_requisition.view_own')))
-                    <div
-                        class="tw-transition-all lg:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M10 10v4a1 1 0 0 0 1 1h2a1 1 0 0 0 1 -1v-4"></path>
-                                        <path d="M9 6h6"></path>
-                                        <path d="M10 6v-2a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2"></path>
-                                        <circle cx="12" cy="16" r="2"></circle>
-                                        <path d="M5 20h14a2 2 0 0 0 2 -2v-10"></path>
-                                        <path d="M15 16v4"></path>
-                                        <path d="M9 20v-4"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            @lang('lang_v1.purchase_requisition')
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        @if (count($all_locations) > 1)
-                                            @if (count($all_locations) > 1)
-                                                {!! Form::select('pr_location', $all_locations, null, [
-                                                    'class' => 'form-control select2',
-                                                    'placeholder' => __('lang_v1.select_location'),
-                                                    'id' => 'pr_location',
-                                                ]) !!}
-                                            @endif
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped ajax_view"
-                                            id="purchase_requisition_table" style="width: 100%;">
-                                            <thead>
-                                                <tr>
-                                                    <th class="not-export">@lang('messages.action')</th>
-                                                    <th>@lang('messages.date')</th>
-                                                    <th>@lang('purchase.ref_no')</th>
-                                                    <th>@lang('purchase.location')</th>
-                                                    <th>@lang('sale.status')</th>
-                                                    <th>@lang('lang_v1.required_by_date')</th>
-                                                    <th>@lang('lang_v1.added_by')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\SellController::class, 'index']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
                 @endif
 
-                @if (
-                    !empty($common_settings['enable_purchase_order']) &&
-                        (auth()->user()->can('purchase_order.view_all') || auth()->user()->can('purchase_order.view_own')))
-
-                    <div
-                        class="tw-transition-all lg:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <rect x="4" y="4" width="16" height="16" rx="2" />
-                                        <line x1="4" y1="10" x2="20" y2="10" />
-                                        <line x1="12" y1="4" x2="12" y2="20" />
-                                        <line x1="12" y1="10" x2="16" y2="10" />
-                                    </svg>
+                @if ($kk_show['stock'])
+                    <x-kk.card flush class="kk-dash-list" id="kk-dash-low-stock" tabindex="-1" icon="box"
+                        :title="__('home.product_stock_alert')" :subtitle="__('lang_v1.kk_dash_stock_sub')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="stock_alert_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('stock_alert_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'stock_alert_location',
+                                    ]) !!}
                                 </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            @lang('lang_v1.purchase_order')
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        @if (count($all_locations) > 1)
-                                            {!! Form::select('po_location', $all_locations, null, [
-                                                'class' => 'form-control select2',
-                                                'placeholder' => __('lang_v1.select_location'),
-                                                'id' => 'po_location',
-                                            ]) !!}
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped" id="stock_alert_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>@lang('sale.product')</th>
+                                        <th>@lang('business.location')</th>
+                                        <th>@lang('report.current_stock')</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden" :title="__('lang_v1.kk_dash_empty_stock')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\ReportController::class, 'getStockReport']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
+                @endif
+
+                @if ($kk_show['purchase_due'])
+                    <x-kk.card flush class="kk-dash-list" id="kk-dash-purchase-due" tabindex="-1" icon="wallet"
+                        :title="__('lang_v1.purchase_payment_dues')" :subtitle="__('lang_v1.kk_dash_due_sub')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="purchase_payment_dues_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('purchase_payment_dues_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'purchase_payment_dues_location',
+                                    ]) !!}
+                                </div>
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped" id="purchase_payment_dues_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>@lang('purchase.supplier')</th>
+                                        <th>@lang('purchase.ref_no')</th>
+                                        <th>@lang('home.due_amount')</th>
+                                        <th class="not-export">@lang('messages.action')</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden"
+                            :title="__('lang_v1.kk_dash_empty_purchase_due')" :text="__('lang_v1.kk_dash_empty_purchase_due_text')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\PurchaseController::class, 'index']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
+                @endif
+
+                @if ($kk_show['expiry'])
+                    <x-kk.card flush class="kk-dash-list" id="kk-dash-expiry" tabindex="-1" icon="clock"
+                        :title="__('home.stock_expiry_alert')" :subtitle="__('lang_v1.kk_dash_expiry_sub', ['days' => $kk_expiry_days])">
+                        <input type="hidden" id="stock_expiry_alert_days"
+                            value="{{ \Carbon::now()->addDays($kk_expiry_days)->format('Y-m-d') }}">
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped" id="stock_expiry_alert_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>@lang('business.product')</th>
+                                        <th>@lang('business.location')</th>
+                                        <th>@lang('report.stock_left')</th>
+                                        <th>@lang('product.expires_in')</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden"
+                            :title="__('lang_v1.kk_dash_empty_expiry', ['days' => $kk_expiry_days])" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\ReportController::class, 'getStockExpiryReport']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
+                @endif
+
+                @if ($kk_show['sales_orders'])
+                    <x-kk.card flush class="kk-dash-list kk-dash-list--wide" id="kk-dash-sales-orders" tabindex="-1" icon="receipt"
+                        :title="__('lang_v1.sales_order')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="so_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('so_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'so_location',
+                                    ]) !!}
+                                </div>
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped ajax_view" id="sales_order_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th class="not-export">@lang('messages.action')</th>
+                                        <th>@lang('messages.date')</th>
+                                        <th>@lang('restaurant.order_no')</th>
+                                        <th>@lang('sale.customer_name')</th>
+                                        <th>@lang('lang_v1.contact_no')</th>
+                                        <th>@lang('sale.location')</th>
+                                        <th>@lang('sale.status')</th>
+                                        <th>@lang('lang_v1.shipping_status')</th>
+                                        <th>@lang('lang_v1.quantity_remaining')</th>
+                                        <th>@lang('lang_v1.added_by')</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden" :title="__('lang_v1.kk_dash_empty_sales_orders')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\SalesOrderController::class, 'index']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
+                @endif
+
+                @if ($kk_show['shipments'])
+                    <x-kk.card flush class="kk-dash-list kk-dash-list--wide" id="kk-dash-shipments" tabindex="-1" icon="truck"
+                        :title="__('lang_v1.pending_shipments')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="pending_shipments_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('pending_shipments_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'pending_shipments_location',
+                                    ]) !!}
+                                </div>
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped ajax_view" id="shipments_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th class="not-export">@lang('messages.action')</th>
+                                        <th>@lang('messages.date')</th>
+                                        <th>@lang('sale.invoice_no')</th>
+                                        <th>@lang('sale.customer_name')</th>
+                                        <th>@lang('lang_v1.contact_no')</th>
+                                        <th>@lang('sale.location')</th>
+                                        <th>@lang('lang_v1.shipping_status')</th>
+                                        @if (!empty($custom_labels['shipping']['custom_field_1']))
+                                            <th>{{ $custom_labels['shipping']['custom_field_1'] }}</th>
                                         @endif
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped ajax_view"
-                                            id="purchase_order_table" style="width: 100%;">
-                                            <thead>
-                                                <tr>
-                                                    <th class="not-export">@lang('messages.action')</th>
-                                                    <th>@lang('messages.date')</th>
-                                                    <th>@lang('purchase.ref_no')</th>
-                                                    <th>@lang('purchase.location')</th>
-                                                    <th>@lang('purchase.supplier')</th>
-                                                    <th>@lang('sale.status')</th>
-                                                    <th>@lang('lang_v1.quantity_remaining')</th>
-                                                    <th>@lang('lang_v1.added_by')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                @endif
-                @if (auth()->user()->can('access_pending_shipments_only') ||
-                        auth()->user()->can('access_shipping') ||
-                        auth()->user()->can('access_own_shipping'))
-                    <div
-                        class="tw-transition-all lg:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
-                                        <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path>
-                                        <path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5"></path>
-                                        <path d="M3 9l4 0"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            @lang('lang_v1.pending_shipments')
-                                        </h3>
-                                    </div>
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        @if (count($all_locations) > 1)
-                                            {!! Form::select('pending_shipments_location', $all_locations, null, [
-                                                'class' => 'form-control select2 ',
-                                                'placeholder' => __('lang_v1.select_location'),
-                                                'id' => 'pending_shipments_location',
-                                            ]) !!}
+                                        @if (!empty($custom_labels['shipping']['custom_field_2']))
+                                            <th>{{ $custom_labels['shipping']['custom_field_2'] }}</th>
                                         @endif
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped ajax_view" id="shipments_table">
-                                            <thead>
-                                                <tr>
-                                                    <th class="not-export">@lang('messages.action')</th>
-                                                    <th>@lang('messages.date')</th>
-                                                    <th>@lang('sale.invoice_no')</th>
-                                                    <th>@lang('sale.customer_name')</th>
-                                                    <th>@lang('lang_v1.contact_no')</th>
-                                                    <th>@lang('sale.location')</th>
-                                                    <th>@lang('lang_v1.shipping_status')</th>
-                                                    @if (!empty($custom_labels['shipping']['custom_field_1']))
-                                                        <th>
-                                                            {{ $custom_labels['shipping']['custom_field_1'] }}
-                                                        </th>
-                                                    @endif
-                                                    @if (!empty($custom_labels['shipping']['custom_field_2']))
-                                                        <th>
-                                                            {{ $custom_labels['shipping']['custom_field_2'] }}
-                                                        </th>
-                                                    @endif
-                                                    @if (!empty($custom_labels['shipping']['custom_field_3']))
-                                                        <th>
-                                                            {{ $custom_labels['shipping']['custom_field_3'] }}
-                                                        </th>
-                                                    @endif
-                                                    @if (!empty($custom_labels['shipping']['custom_field_4']))
-                                                        <th>
-                                                            {{ $custom_labels['shipping']['custom_field_4'] }}
-                                                        </th>
-                                                    @endif
-                                                    @if (!empty($custom_labels['shipping']['custom_field_5']))
-                                                        <th>
-                                                            {{ $custom_labels['shipping']['custom_field_5'] }}
-                                                        </th>
-                                                    @endif
-                                                    <th>@lang('sale.payment_status')</th>
-                                                    <th>@lang('restaurant.service_staff')</th>
-                                                </tr>
-                                            </thead>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
+                                        @if (!empty($custom_labels['shipping']['custom_field_3']))
+                                            <th>{{ $custom_labels['shipping']['custom_field_3'] }}</th>
+                                        @endif
+                                        @if (!empty($custom_labels['shipping']['custom_field_4']))
+                                            <th>{{ $custom_labels['shipping']['custom_field_4'] }}</th>
+                                        @endif
+                                        @if (!empty($custom_labels['shipping']['custom_field_5']))
+                                            <th>{{ $custom_labels['shipping']['custom_field_5'] }}</th>
+                                        @endif
+                                        <th>@lang('sale.payment_status')</th>
+                                        <th>@lang('restaurant.service_staff')</th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
-                    </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden" :title="__('lang_v1.kk_dash_empty_shipments')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\SellController::class, 'shipments']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
                 @endif
-                @if (auth()->user()->can('account.access') && config('constants.show_payments_recovered_today') == true)
-                    <div
-                        class="tw-transition-all lg:tw-col-span-2 tw-duration-200 tw-bg-white tw-shadow-sm tw-rounded-xl tw-ring-1 hover:tw-shadow-md hover:tw--translate-y-0.5 tw-ring-gray-200">
-                        <div class="tw-p-4 sm:tw-p-5">
-                            <div class="tw-flex tw-items-center tw-gap-2.5">
-                                <div
-                                    class="tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-w-10 tw-h-10">
-                                    <svg aria-hidden="true" class="tw-text-yellow-500 tw-size-5 tw-shrink-0"
-                                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2"
-                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                        <path d="M12 9v4"></path>
-                                        <path
-                                            d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z">
-                                        </path>
-                                        <path d="M12 16h.01"></path>
-                                    </svg>
-                                </div>
-                                <div class="tw-flex tw-items-center tw-flex-1 tw-min-w-0 tw-gap-1">
-                                    <div class="tw-w-full sm:tw-w-1/2 md:tw-w-1/2">
-                                        <h3 class="tw-font-bold tw-text-base lg:tw-text-xl">
-                                            @lang('lang_v1.payment_recovered_today')
-                                        </h3>
-                                    </div>
 
+                @if ($kk_show['purchase_orders'])
+                    <x-kk.card flush class="kk-dash-list kk-dash-list--wide" id="kk-dash-purchase-orders" tabindex="-1" icon="cart"
+                        :title="__('lang_v1.purchase_order')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="po_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('po_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'po_location',
+                                    ]) !!}
                                 </div>
-                            </div>
-                            <div class="tw-flow-root tw-mt-5  tw-border-gray-200">
-                                <div class="tw--mx-4 tw--my-2 tw-overflow-x-auto sm:tw--mx-5">
-                                    <div class="tw-inline-block tw-min-w-full tw-py-2 tw-align-middle sm:tw-px-5">
-                                        <table class="table table-bordered table-striped" id="cash_flow_table">
-                                            <thead>
-                                                <tr>
-                                                    <th>@lang('messages.date')</th>
-                                                    <th>@lang('account.account')</th>
-                                                    <th>@lang('lang_v1.description')</th>
-                                                    <th>@lang('lang_v1.payment_method')</th>
-                                                    <th>@lang('lang_v1.payment_details')</th>
-                                                    <th>@lang('account.credit')</th>
-                                                    <th>@lang('lang_v1.account_balance')
-                                                        @show_tooltip(__('lang_v1.account_balance_tooltip'))</th>
-                                                    <th>@lang('lang_v1.total_balance')
-                                                        @show_tooltip(__('lang_v1.total_balance_tooltip'))</th>
-                                                </tr>
-                                            </thead>
-                                            <tfoot>
-                                                <tr class="bg-gray font-17 footer-total text-center">
-                                                    <td colspan="5"><strong>@lang('sale.total'):</strong></td>
-                                                    <td class="footer_total_credit"></td>
-                                                    <td colspan="2"></td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped ajax_view" id="purchase_order_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th class="not-export">@lang('messages.action')</th>
+                                        <th>@lang('messages.date')</th>
+                                        <th>@lang('purchase.ref_no')</th>
+                                        <th>@lang('purchase.location')</th>
+                                        <th>@lang('purchase.supplier')</th>
+                                        <th>@lang('sale.status')</th>
+                                        <th>@lang('lang_v1.quantity_remaining')</th>
+                                        <th>@lang('lang_v1.added_by')</th>
+                                    </tr>
+                                </thead>
+                            </table>
                         </div>
-                    </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden" :title="__('lang_v1.kk_dash_empty_purchase_orders')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\PurchaseOrderController::class, 'index']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
                 @endif
-                {{-- @if (!empty($widgets['after_dashboard_reports']))
+
+                @if ($kk_show['requisitions'])
+                    <x-kk.card flush class="kk-dash-list kk-dash-list--wide" id="kk-dash-requisitions" tabindex="-1" icon="inbox"
+                        :title="__('lang_v1.purchase_requisition')">
+                        @if ($kk_multi_location)
+                            <x-slot:actions>
+                                <div class="kk-dash-list-loc">
+                                    <label for="pr_location" class="sr-only">{{ __('lang_v1.kk_dash_location') }}</label>
+                                    {!! Form::select('pr_location', $kk_locations, null, [
+                                        'class' => 'form-control select2',
+                                        'placeholder' => __('report.all_locations'),
+                                        'id' => 'pr_location',
+                                    ]) !!}
+                                </div>
+                            </x-slot:actions>
+                        @endif
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped ajax_view" id="purchase_requisition_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th class="not-export">@lang('messages.action')</th>
+                                        <th>@lang('messages.date')</th>
+                                        <th>@lang('purchase.ref_no')</th>
+                                        <th>@lang('purchase.location')</th>
+                                        <th>@lang('sale.status')</th>
+                                        <th>@lang('lang_v1.required_by_date')</th>
+                                        <th>@lang('lang_v1.added_by')</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden" :title="__('lang_v1.kk_dash_empty_requisitions')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\PurchaseRequisitionController::class, 'index']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
+                @endif
+
+                @if ($kk_show['recovered'])
+                    <x-kk.card flush class="kk-dash-list kk-dash-list--wide" id="kk-dash-recovered" tabindex="-1" icon="cash"
+                        :title="__('lang_v1.payment_recovered_today')">
+                        <div class="kk-dash-table" data-kk-list-body>
+                            <table class="table table-bordered table-striped" id="cash_flow_table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>@lang('messages.date')</th>
+                                        <th>@lang('account.account')</th>
+                                        <th>@lang('lang_v1.description')</th>
+                                        <th>@lang('lang_v1.payment_method')</th>
+                                        <th>@lang('lang_v1.payment_details')</th>
+                                        <th>@lang('account.credit')</th>
+                                        <th>@lang('lang_v1.account_balance')
+                                            @show_tooltip(__('lang_v1.account_balance_tooltip'))</th>
+                                        <th>@lang('lang_v1.total_balance')
+                                            @show_tooltip(__('lang_v1.total_balance_tooltip'))</th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr class="bg-gray font-17 footer-total text-center">
+                                        <td colspan="5"><strong>@lang('sale.total'):</strong></td>
+                                        <td class="footer_total_credit"></td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <x-kk.empty compact class="kk-dash-list-empty" icon="check" hidden="hidden" :title="__('lang_v1.kk_dash_empty_recovered')" />
+                        <div class="kk-dash-list-error" role="alert" hidden>
+                            <span>{{ __('lang_v1.kk_dash_list_error') }}</span>
+                            <button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-sm" data-kk-list-retry>{{ __('lang_v1.kk_dash_try_again') }}</button>
+                        </div>
+                        <x-slot:footer>
+                            <a class="kk-link" href="{{ action([\App\Http\Controllers\AccountController::class, 'cashFlow']) }}">{{ __('lang_v1.kk_dash_view_all') }} <x-kk.icon name="arrow-right" size="14" /></a>
+                        </x-slot:footer>
+                    </x-kk.card>
+                @endif
+            </div>
+
+            @if (!empty($widgets['after_dashboard_reports']))
+                <div class="kk-dash-widgets">
                     @foreach ($widgets['after_dashboard_reports'] as $widget)
                         {!! $widget !!}
                     @endforeach
-                @endif --}}
-            </div>
-        </div>
-    @endif
+                </div>
+            @endif
+        @endif
+    </div>
+</div>
 
+<div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
+<div class="modal fade edit_pso_status_modal" tabindex="-1" role="dialog"></div>
+<div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel"></div>
 @endsection
 
-
-<div class="modal fade payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
-</div>
-<div class="modal fade edit_pso_status_modal" tabindex="-1" role="dialog"></div>
-<div class="modal fade edit_payment_modal" tabindex="-1" role="dialog" aria-labelledby="gridSystemModalLabel">
-</div>
-
 @section('css')
-    <style>
-        .select2-container {
-            width: 100% !important;
-        }
-    </style>
+    @if ($kk_show_chart)
+        <link rel="stylesheet" href="{{ asset('css/kk-charts.css?v=' . $asset_v) }}">
+    @endif
 @endsection
 
 @section('javascript')
@@ -1033,19 +663,17 @@
     <script src="{{ asset('js/payment.js?v=' . $asset_v) }}"></script>
     @includeIf('sales_order.common_js')
     @includeIf('purchase_order.common_js')
-    @if (!empty($all_locations))
-        {!! $sells_chart_1->script() !!}
-        {!! $sells_chart_2->script() !!}
+    @if ($kk_show_chart)
+        <script src="{{ asset('js/vendor/apexcharts/apexcharts.min.js?v=' . $asset_v) }}"></script>
+        <script src="{{ asset('js/kk-charts.js?v=' . $asset_v) }}"></script>
     @endif
+    @if ($kk_data)
     <script type="text/javascript">
         $(document).ready(function() {
-            sales_order_table = $('#sales_order_table').DataTable({
+            @if ($kk_show['sales_orders'])
+            sales_order_table = $('#sales_order_table').DataTable($.extend({}, kkDashList, {
                 processing: true,
                 serverSide: true,
-                fixedHeader:false,
-                scrollY: "75vh",
-                scrollX: true,
-                scrollCollapse: true,
                 aaSorting: [
                     [1, 'desc']
                 ],
@@ -1106,15 +734,20 @@
                         name: 'u.first_name'
                     },
                 ]
+            }));
+
+            $('#so_location').change(function() {
+                sales_order_table.ajax.reload();
             });
+            @endif
 
-            @if (auth()->user()->can('account.access') && config('constants.show_payments_recovered_today') == true)
-
-                // Cash Flow Table
+            @if ($kk_show['recovered'])
+                // Cash Flow Table. Keeps its pager: the footer total adds up the rows on the page.
                 cash_flow_table = $('#cash_flow_table').DataTable({
                     processing: true,
                     serverSide: true,
-                    fixedHeader:false,
+                    fixedHeader: false,
+                    dom: 'rt<"kk-dt-foot"ip>',
                     "ajax": {
                         "url": "{{ action([\App\Http\Controllers\AccountController::class, 'cashFlow']) }}",
                         "data": function(d) {
@@ -1173,21 +806,14 @@
                 });
             @endif
 
-            $('#so_location').change(function() {
-                sales_order_table.ajax.reload();
-            });
-            @if (!empty($common_settings['enable_purchase_order']))
+            @if ($kk_show['purchase_orders'])
                 //Purchase table
-                purchase_order_table = $('#purchase_order_table').DataTable({
+                purchase_order_table = $('#purchase_order_table').DataTable($.extend({}, kkDashList, {
                     processing: true,
                     serverSide: true,
-                    fixedHeader:false,
                     aaSorting: [
                         [1, 'desc']
                     ],
-                    scrollY: "75vh",
-                    scrollX: true,
-                    scrollCollapse: true,
                     ajax: {
                         url: '{{ action([\App\Http\Controllers\PurchaseOrderController::class, 'index']) }}',
                         data: function(d) {
@@ -1234,25 +860,21 @@
                             name: 'u.first_name'
                         }
                     ]
-                })
+                }));
 
                 $('#po_location').change(function() {
                     purchase_order_table.ajax.reload();
                 });
             @endif
 
-            @if (!empty($common_settings['enable_purchase_requisition']))
-                //Purchase table
-                purchase_requisition_table = $('#purchase_requisition_table').DataTable({
+            @if ($kk_show['requisitions'])
+                //Purchase requisition table
+                purchase_requisition_table = $('#purchase_requisition_table').DataTable($.extend({}, kkDashList, {
                     processing: true,
                     serverSide: true,
-                    fixedHeader:false,
                     aaSorting: [
                         [1, 'desc']
                     ],
-                    scrollY: "75vh",
-                    scrollX: true,
-                    scrollCollapse: true,
                     ajax: {
                         url: '{{ action([\App\Http\Controllers\PurchaseRequisitionController::class, 'index']) }}',
                         data: function(d) {
@@ -1294,7 +916,7 @@
                             name: 'u.first_name'
                         },
                     ]
-                })
+                }));
 
                 $('#pr_location').change(function() {
                     purchase_requisition_table.ajax.reload();
@@ -1328,16 +950,13 @@
                 });
             @endif
 
-            sell_table = $('#shipments_table').DataTable({
+            @if ($kk_show['shipments'])
+            sell_table = $('#shipments_table').DataTable($.extend({}, kkDashList, {
                 processing: true,
                 serverSide: true,
-                fixedHeader:false,
                 aaSorting: [
                     [1, 'desc']
                 ],
-                scrollY: "75vh",
-                scrollX: true,
-                scrollCollapse: true,
                 "ajax": {
                     "url": '{{ action([\App\Http\Controllers\SellController::class, 'index']) }}',
                     "data": function(d) {
@@ -1419,17 +1038,18 @@
                     }
                 ],
                 "fnDrawCallback": function(oSettings) {
-                    __currency_convert_recursively($('#sell_table'));
+                    __currency_convert_recursively($('#shipments_table'));
                 },
                 createdRow: function(row, data, dataIndex) {
                     $(row).find('td:eq(4)').attr('class', 'clickable_td');
                 }
-            });
+            }));
 
             $('#pending_shipments_location').change(function() {
                 sell_table.ajax.reload();
             });
+            @endif
         });
     </script>
-    
+    @endif
 @endsection
