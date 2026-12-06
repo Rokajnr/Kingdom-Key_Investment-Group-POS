@@ -429,18 +429,25 @@ $(document).ready(function () {
        expandable row when the screen is narrow. A table keeps its own scrolling
        if it is set up with kkKeepScroll: true or uses fixedColumns. */
     // How important a column is (1 = keep longest, 6 = fold first), from a column key
-    // such as "invoice_no", "final_total" or "transaction_date".
+    // such as "invoice_no", "final_total" or "transaction_date". A list keeps, in order:
+    // what the row is (invoice, reference, name), then who, when and how much, then its
+    // status and actions; contact details, counts and secondary money fold first.
+    // Columns with no match fold before all of these. Order of the tests matters.
     var kkPriority = function(text) {
         text = (text || '').toLowerCase().replace(/[_.\-]+/g, ' ').trim();
         if (/image|photo|picture/.test(text)) return 6;
-        if (/invoice|ref(erence)?( no)?\b|sku|^name$|product|contact id/.test(text)) return 1;
-        if (/return/.test(text)) return 4;
-        if (/(final |grand )?total|amount|payable|balance|due|price|stock|qty|quantity/.test(text)) return 2;
+        if (/note|details|custom field|staff|waiter|table name|service|recur|so qty|mass delete/.test(text)) return 6;
+        if (/\baction\b/.test(text)) return 3; // whole word: not "transaction_date"
+        if (/invoice|\bref( no)?\b|reference|sku|^product$|^name$|contact id/.test(text)) return 1;
+        if (/return/.test(text)) return 5;
+        if (/items|added by|user|payment method|location|category|brand|unit|^type$|mobile|phone|email|landline|tax number|address|pay term/.test(text)) return 5;
+        if (/shipping/.test(text)) return 4;
         if (/status/.test(text)) return 3;
+        if (/date/.test(text)) return 2;
         // "conatct" is deliberate: UltimatePOS names the sales list's customer column conatct_name
-        if (/customer|supplier|contact|conatct|business name|^name/.test(text)) return 3;
-        if (/date/.test(text)) return 4;
-        if (/action/.test(text)) return 5;
+        if (/customer|supplier|contact|conatct|business name|payment to/.test(text)) return 2;
+        if (/final total|grand total|total amount|^amount$|payable|^total$/.test(text)) return 2;
+        if (/paid|due|remaining|balance|price|stock|qty|quantity|total|amount/.test(text)) return 4;
         return null;
     };
     // The key for column i: its DataTables name or data field, which are the same in every

@@ -409,6 +409,9 @@ body.kk-admin .dataTables_processing.panel {
   body.kk-admin .kk-dt-tools .dataTables_length label { font-size: 0; gap: 0; }
   body.kk-admin .kk-dt-tools .dataTables_length select { font-size: 13.5px; }
   body.kk-admin .kk-dt-foot { justify-content: center; }
+  /* Pager on one line: Previous, the current page, Next */
+  body.kk-admin .kk-dt-foot .pagination { flex-wrap: nowrap; }
+  body.kk-admin .kk-dt-foot .pagination > li:not(.previous, .next, .active) { display: none; }
 }
 @media (pointer: coarse) {
   body.kk-admin .kk-dt-tools .dt-buttons > .kk-dt-btn,
@@ -555,13 +558,14 @@ body.kk-admin #scrollable-container table.dataTable > thead > tr > :is(th, td) {
   border-bottom: 1px solid var(--line) !important;
   background: var(--surface-2) !important;
   color: var(--ink-3) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
   white-space: nowrap;
   vertical-align: middle !important;
 }
+/* Long lists: the header row stays in view while the rows scroll under it (the page
+   scrolls inside #scrollable-container, and nothing between clips). */
+body.kk-admin #scrollable-container table.dataTable > thead > tr > th { position: sticky; top: 0; z-index: 2; }
 /* Dashboard cards wrap tables in a content-sized inline box inside a side-scroller,
    which hides the real width from Responsive: make that box fill the card instead. */
 body.kk-admin #scrollable-container .tw-inline-block.tw-min-w-full:has(> .dataTables_wrapper) { display: block; width: 100%; }
@@ -596,9 +600,17 @@ body.kk-admin #scrollable-container table.dataTable > tbody > tr > td.dataTables
   text-align: center;
   white-space: normal;
 }
-/* Sort arrows: quieter */
-body.kk-admin #scrollable-container table.dataTable thead :is(.sorting, .sorting_asc, .sorting_desc)::after,
-body.kk-admin #scrollable-container table.dataTable thead :is(.sorting, .sorting_asc, .sorting_desc)::before { opacity: 0.35; }
+/* Sort arrows: only on the sorted column, and on hover for the others */
+body.kk-admin #scrollable-container table.dataTable thead .sorting::after,
+body.kk-admin #scrollable-container table.dataTable thead .sorting::before { opacity: 0; }
+body.kk-admin #scrollable-container table.dataTable thead :is(.sorting_asc, .sorting_desc)::after,
+body.kk-admin #scrollable-container table.dataTable thead :is(.sorting_asc, .sorting_desc)::before { opacity: 0.6; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-admin #scrollable-container table.dataTable thead .sorting:hover::after,
+  body.kk-admin #scrollable-container table.dataTable thead .sorting:hover::before { opacity: 0.35; }
+}
+body.kk-admin #scrollable-container table.dataTable thead .sorting:focus-visible::after,
+body.kk-admin #scrollable-container table.dataTable thead .sorting:focus-visible::before { opacity: 0.35; }
 body.kk-admin #scrollable-container table.dataTable thead :is(.sorting_asc, .sorting_desc) { color: var(--ink) !important; }
 
 /* Status labels inside tables become tinted pills with readable text */
