@@ -502,6 +502,51 @@
             update.trigger('click');
         });
 
+        /* ---------- Register menu in the top bar (desktop) ----------------
+           Opens below its toggle; closes on a choice, Escape or a click outside.
+           On phones the toggle is hidden and the buttons sit in the Menu list. */
+        var regMenu = document.querySelector('[data-kk-reg-menu]');
+        if (regMenu) {
+            var regToggle = regMenu.querySelector('[data-kk-reg-toggle]');
+            var setRegOpen = function(open) {
+                regMenu.classList.toggle('is-open', open);
+                regToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            regToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                setRegOpen(!regMenu.classList.contains('is-open'));
+                if (regMenu.classList.contains('is-open')) {
+                    var first = regMenu.querySelector('[data-kk-reg-list] button, [data-kk-reg-list] a');
+                    if (first && e.detail === 0) first.focus();
+                }
+            });
+            regMenu.querySelector('[data-kk-reg-list]').addEventListener('click', function() { setRegOpen(false); });
+            document.addEventListener('click', function(e) {
+                if (regMenu.classList.contains('is-open') && !regMenu.contains(e.target)) setRegOpen(false);
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && regMenu.classList.contains('is-open')) {
+                    setRegOpen(false);
+                    regToggle.focus();
+                }
+            });
+        }
+
+        /* ---------- Category chips: fade the edge that has more ------------ */
+        var chipStrip = document.querySelector('.kk-chip-strip');
+        if (chipStrip) {
+            var chipWrap = chipStrip.parentNode;
+            var updateChipFade = function() {
+                var max = chipStrip.scrollWidth - chipStrip.clientWidth;
+                chipWrap.classList.toggle('kk-fade-start', chipStrip.scrollLeft > 2);
+                chipWrap.classList.toggle('kk-fade-end', max - chipStrip.scrollLeft > 2);
+            };
+            chipStrip.addEventListener('scroll', updateChipFade, { passive: true });
+            window.addEventListener('resize', updateChipFade);
+            new MutationObserver(updateChipFade).observe(chipStrip, { childList: true, subtree: true });
+            updateChipFade();
+        }
+
         /* ---------- Search results ----------------------------------------
            pos.js owns the search (source, auto-add, select); only the look of
            the results is replaced here: a row per product with name, SKU,

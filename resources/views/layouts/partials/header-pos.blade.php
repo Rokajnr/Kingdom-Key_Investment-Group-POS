@@ -118,6 +118,7 @@
                 <strong class="!tw-m-3">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-arrow-back-up tw-text-[#EF4B53] tw-inline-block" width="20" height="20" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg>
                     <span class="tw-inline md:tw-hidden">{{ __('lang_v1.sell_return') }}</span>
+                    <span class="kk-top-label">@lang('lang_v1.pos_top_return')</span>
                 </strong>
             </button>
 
@@ -127,6 +128,7 @@
                 <strong class="!tw-m-3">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-player-pause tw-text-[#A5ADBB] tw-inline-block" width="20" height="20" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"/><path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"/></svg>
                     <span class="tw-inline md:tw-hidden">{{ __('lang_v1.view_suspended_sales') }}</span>
+                    <span class="kk-top-label">@lang('lang_v1.pos_top_suspended')</span>
                 </strong>
             </button>
 
@@ -145,7 +147,18 @@
                 <span class="pos-nav-divider tw-inline-block tw-w-px tw-h-[18px] tw-bg-[#e2e8f0] tw-flex-shrink-0 tw-self-center tw-rounded-[1px] tw-mx-[3px]"></span>
             @endif
 
-            {{-- ===== Cash Register ===== --}}
+            {{-- ===== Cash Register =====
+                 Desktop: one labelled "Register" menu holding both register actions (kk-pos.css,
+                 pos_layout_script). Phones: the wrapper and its toggle disappear, so the two
+                 buttons sit in the Menu list as before. --}}
+            @if (auth()->user()->can('view_cash_register') || auth()->user()->can('close_cash_register'))
+            <div class="kk-reg-menu" data-kk-reg-menu>
+                <button type="button" class="kk-reg-toggle" data-kk-reg-toggle aria-expanded="false" aria-haspopup="true" aria-controls="kk_reg_list">
+                    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+                    <span>@lang('lang_v1.pos_top_register')</span>
+                    <svg class="kk-reg-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="kk-reg-list" id="kk_reg_list" data-kk-reg-list>
             @can('view_cash_register')
                 <button type="button" id="register_details" title="{{ __('cash_register.register_details') }}"
                     class="tw-shadow-[rgba(17,_17,_26,_0.1)_0px_0px_16px] tw-bg-white hover:tw-bg-white/60 tw-cursor-pointer tw-border-2 tw-flex tw-items-center tw-justify-center tw-rounded-md md:tw-w-10 tw-w-auto tw-h-10 tw-text-gray-600 active:tw-scale-95 tw-transition-transform btn-modal pull-right"
@@ -170,6 +183,9 @@
                     </strong>
                 </button>
             @endcan
+                </div>
+            </div>
+            @endif
 
             @if (!empty($pos_settings['inline_service_staff']) || in_array('tables', $enabled_modules) || in_array('service_staff', $enabled_modules))
                 <span class="pos-nav-divider tw-inline-block tw-w-px tw-h-[18px] tw-bg-[#e2e8f0] tw-flex-shrink-0 tw-self-center tw-rounded-[1px] tw-mx-[3px]"></span>

@@ -14,7 +14,6 @@
 <div class="kk-catalog-head">
     <div>
         <h2>@lang('lang_v1.pos_build_sale')</h2>
-        <p class="kk-sub">@lang('lang_v1.pos_build_sale_hint')</p>
     </div>
     <button type="button" class="kk-btn kk-btn--secondary kk-btn--sm kk-review-btn" data-kk-cart-open>
         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1l1.6-6.8H6.1"/></svg>

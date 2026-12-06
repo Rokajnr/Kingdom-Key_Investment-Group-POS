@@ -3350,3 +3350,154 @@ body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove:focus-
   body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-discount { min-height: 36px; }
   body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove { width: 30px; height: 30px; }
 }
+
+/* ==========================================================================
+   Round 11: top bar and catalog header tidy-up.
+   ========================================================================== */
+
+/* ---------- No floating install button on the POS (it covered tiles and Pay).
+   It stays on every other page; config/pwa.php is unchanged. */
+body.kk-pos #install-button,
+body.kk-pos #install-prompt { display: none !important; }
+
+/* ---------- Top bar, desktop (1024px and up) --------------------------------
+   Return and Suspended carry short labels; the two register actions sit in one
+   labelled "Register" menu; Back, Calculator, Full screen and Customer display
+   stay as icons. Below 1024px everything is in the Menu list as before. */
+body.kk-pos .kk-top-label,
+body.kk-pos #pos_header_more_options .kk-top-label { display: none !important; }
+body.kk-pos .kk-reg-menu,
+body.kk-pos .kk-reg-list { display: contents; }
+body.kk-pos .kk-reg-toggle { display: none; }
+/* Same weight and size app.css gives the other toolbar labels (it targets direct children only) */
+body.kk-pos .kk-reg-list > button > strong { font-size: 13px; font-weight: 500; }
+
+@media (min-width: 1024px) {
+  body.kk-pos #pos_header_more_options #return_sale,
+  body.kk-pos #pos_header_more_options #view_suspended_sales { width: auto !important; }
+  body.kk-pos #pos_header_more_options #return_sale strong,
+  body.kk-pos #pos_header_more_options #view_suspended_sales strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 11px !important;
+  }
+  body.kk-pos #pos_header_more_options .kk-top-label { display: inline !important; font-size: 12.5px; font-weight: 650; }
+
+  body.kk-pos .kk-reg-menu { position: relative; display: block; flex: none; }
+  body.kk-pos .kk-reg-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 10px 0 11px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease-out);
+  }
+  body.kk-pos .kk-reg-toggle:active { transform: scale(0.97); }
+  body.kk-pos .kk-reg-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  body.kk-pos .kk-reg-menu.is-open .kk-reg-toggle { background: var(--surface); border-color: var(--line); color: var(--ink); }
+  body.kk-pos .kk-reg-chevron { color: var(--ink-4); transition: transform 0.16s var(--ease-out); }
+  body.kk-pos .kk-reg-menu.is-open .kk-reg-chevron { transform: rotate(180deg); }
+
+  body.kk-pos .kk-reg-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1060;
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    transform-origin: top right;
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.14s var(--ease-out), transform 0.14s var(--ease-out), visibility 0s linear 0.14s;
+  }
+  body.kk-pos .kk-reg-menu.is-open .kk-reg-list {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out), visibility 0s;
+  }
+  body.kk-pos .kk-reg-list > button,
+  body.kk-pos .kk-reg-list > a {
+    display: flex !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ink-2) !important;
+  }
+  body.kk-pos .kk-reg-list > button strong { display: inline-flex; align-items: center; gap: 10px; margin: 0 10px !important; font-size: 13px; }
+  body.kk-pos .kk-reg-list .md\:tw-hidden { display: inline !important; }
+  body.kk-pos .kk-reg-list svg.icon { color: currentColor !important; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-reg-toggle:hover { background: var(--surface); border-color: var(--line); color: var(--ink); }
+  body.kk-pos .kk-reg-list > button:hover { background: var(--surface-2) !important; color: var(--ink) !important; }
+  body.kk-pos .kk-reg-list > #close_register:hover { background: var(--danger-soft) !important; color: var(--danger) !important; }
+}
+
+/* ---------- Below 1024px: the register buttons keep their place in the Menu list */
+@media (max-width: 1023.98px) {
+  body.kk-pos .pos-header.kk-menu-open .kk-reg-list > button {
+    display: flex !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    height: 44px !important;
+    padding: 0 12px !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ink-2) !important;
+  }
+  body.kk-pos .pos-header.kk-menu-open .kk-reg-list > button strong { display: inline-flex; align-items: center; gap: 10px; margin: 0 10px !important; }
+  body.kk-pos .pos-header.kk-menu-open .kk-reg-list svg.icon { color: currentColor !important; }
+}
+@media (max-width: 1023.98px) and (hover: hover) and (pointer: fine) {
+  body.kk-pos .pos-header.kk-menu-open .kk-reg-list > button:hover { background: var(--surface-2) !important; }
+}
+
+/* ---------- Catalog header: no hint line; no heading on phones ------------ */
+@media (max-width: 767.98px) {
+  body.kk-pos .kk-catalog-head { display: none; }
+  body.kk-pos .kk-tools .kk-search-row { margin-top: 0; }
+}
+
+/* ---------- Category chips: fade whichever edge has more to scroll -------- */
+body.kk-pos .kk-chip-strip-wrap.kk-fade-end .kk-chip-strip {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+}
+body.kk-pos .kk-chip-strip-wrap.kk-fade-start .kk-chip-strip {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+  mask-image: linear-gradient(to right, transparent, #000 32px);
+}
+body.kk-pos .kk-chip-strip-wrap.kk-fade-start.kk-fade-end .kk-chip-strip {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 44px), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.kk-pos .kk-reg-list,
+  body.kk-pos .kk-reg-menu.is-open .kk-reg-list { transform: none; }
+}
