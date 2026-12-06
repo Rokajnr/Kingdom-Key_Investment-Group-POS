@@ -3046,10 +3046,10 @@ body.kk-pos .kk-paybar .kk-paybar-pay {
   height: 56px;
   padding: 0 20px 0 26px;
   border-radius: 16px;
-  font-size: 18px;
-  font-weight: 720;
+  font-size: 16px;
+  font-weight: 700;
 }
-body.kk-pos .kk-paybar .kk-paybar-pay svg { width: 20px; height: 20px; }
+body.kk-pos .kk-paybar .kk-paybar-pay svg { width: 18px; height: 18px; }
 /* Narrow phones: the total must never be cut, so the tile and Pay give a little back
    (pos_layout_script also steps the total's size down for very long amounts) */
 @media (max-width: 419.98px) {
