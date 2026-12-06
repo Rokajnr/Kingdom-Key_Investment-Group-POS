@@ -38,7 +38,20 @@ sshaccess/.ftpquota
 " - Copy.env"
 *Copy.env
 /.agents
-/.claude
+# .claude stays local, except the shared agent team and the skills it uses
+/.claude/*
+!/.claude/TEAM.md
+!/.claude/agents/
+!/.claude/tools/
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/emil-design-eng/
+!/.claude/skills/review-animations/
+!/.claude/skills/improve-animations/
+!/.claude/skills/mobile-native/
+!/.claude/skills/break-ui/
+!/.claude/skills/fix-layout-shift/
+!/.claude/skills/learn-taste/
 /.gemini
 /.impeccable
 /.agents
