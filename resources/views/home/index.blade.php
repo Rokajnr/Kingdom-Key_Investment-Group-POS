@@ -240,13 +240,16 @@
                                                 <a class="kk-dash-att-item kk-tone-{{ $row['tone'] }}" href="#{{ $row['card'] }}" data-kk-att-target="{{ $row['card'] }}">
                                                     <span class="kk-dash-att-icon"><x-kk.icon :name="$row['icon']" size="17" /></span>
                                                     <span class="kk-dash-att-label">{{ $row['label'] }}</span>
-                                                    <x-kk.badge :tone="$row['badge']" data-kk-att-count><span class="kk-skel kk-skel--badge"></span></x-kk.badge>
+                                                    <x-kk.badge tone="neutral" data-kk-att-count><span class="kk-skel kk-skel--badge"></span></x-kk.badge>
                                                     <x-kk.icon name="arrow-right" size="15" class="kk-dash-att-go" />
                                                 </a>
                                             </li>
                                         @endif
                                     @endforeach
                                 </ul>
+                                <p class="kk-dash-att-none" data-kk-att-none data-kk-template="{{ __('lang_v1.kk_dash_att_none', ['items' => '__ITEMS__']) }}" hidden>
+                                    <x-kk.icon name="check" size="15" /><span data-kk-att-none-text></span>
+                                </p>
                                 <x-kk.empty compact class="kk-dash-att-clear" icon="check" hidden="hidden"
                                     :title="__('lang_v1.kk_dash_att_clear_title')" :text="__('lang_v1.kk_dash_att_clear_text')" />
                             </x-kk.card>

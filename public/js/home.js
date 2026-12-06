@@ -233,7 +233,11 @@ $(document).ready(function() {
         }
         var count = settings.fnRecordsDisplay();
         var $body = $card.find('[data-kk-list-body]');
-        var wasHidden = $body.prop('hidden');
+        var wasHidden = $body.prop('hidden') || $card.hasClass('is-empty');
+        // An empty list hides its whole card ("Needs attention" already says it is clear), unless the
+        // card's own location filter is set: then it stays, so the filter can be changed back.
+        var filtered = $card.find('select').filter(function() { return !!$(this).val(); }).length > 0;
+        $card.toggleClass('is-empty', count === 0 && !filtered);
         $card.removeClass('is-loading-error').find('.kk-dash-list-error').prop('hidden', true);
         $body.prop('hidden', count === 0);
         $card.find('.kk-dash-list-empty').prop('hidden', count !== 0);
@@ -255,7 +259,7 @@ $(document).ready(function() {
             return;
         }
         $table.closest('.dataTables_wrapper').find('.dataTables_processing').hide();
-        $card.addClass('is-loading-error');
+        $card.addClass('is-loading-error').removeClass('is-empty');
         $card.find('[data-kk-list-body]').prop('hidden', true);
         $card.find('.kk-dash-list-empty').prop('hidden', true);
         $card.find('.kk-dash-list-error').prop('hidden', false);
@@ -560,4 +564,12 @@ function kkAttentionCount(tableId, count) {
     var $card = $row.closest('.kk-dash-attention');
     $card.find('[data-kk-att-list]').prop('hidden', allZero);
     $card.find('.kk-dash-att-clear').prop('hidden', !allZero);
+
+    // Rows with nothing waiting are hidden (CSS, .is-zero) and named on one quiet line instead
+    var $none = $card.find('[data-kk-att-none]');
+    var clear = $rows.filter('[data-kk-count="0"]').map(function() {
+        return $.trim($(this).find('.kk-dash-att-label').text());
+    }).get();
+    $none.find('[data-kk-att-none-text]').text(String($none.attr('data-kk-template') || '').replace('__ITEMS__', clear.join(', ')));
+    $none.prop('hidden', allZero || clear.length === 0);
 }
