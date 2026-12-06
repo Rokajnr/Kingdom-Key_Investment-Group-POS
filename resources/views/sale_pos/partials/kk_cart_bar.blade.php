@@ -18,8 +18,15 @@
     data-label-many="@lang('lang_v1.pos_cart_item_many')"
     data-label-review="@lang('lang_v1.pos_review_sale')">
     <button type="button" class="kk-paybar-summary" data-kk-cart-open aria-controls="kk_cart_panel" aria-expanded="false">
-        <span data-kk-bar-label>@lang('lang_v1.pos_no_items_yet')</span>
-        <strong data-kk-bar-total></strong>
+        {{-- Cart tile with the number of lines, as in the design --}}
+        <span class="kk-paybar-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+            <span class="kk-paybar-count" data-kk-bar-count hidden></span>
+        </span>
+        <span class="kk-paybar-text">
+            <span data-kk-bar-label>@lang('lang_v1.pos_no_items_yet')</span>
+            <strong data-kk-bar-total></strong>
+        </span>
     </button>
     <button type="button" class="kk-btn kk-btn--primary kk-paybar-pay" data-kk-bar-pay>
         @lang('lang_v1.pos_pay')

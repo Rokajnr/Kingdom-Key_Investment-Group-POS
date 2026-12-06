@@ -14,6 +14,13 @@
     var form = document.getElementById(POS_FORM_ID);
     var cartPanel = document.getElementById('kk_cart_panel');
     var payBar = document.getElementById('kk_cart_bar');
+    // One-shot animations clean up after themselves so the next one can play
+    document.addEventListener('animationend', function(e) {
+        var el = e.target;
+        if (!el.classList) return;
+        if (el === payBar) el.classList.remove('is-bumped');
+        el.classList.remove('kk-row-in', 'kk-row-tint');
+    });
     var SHEET_QUERY = window.matchMedia('(max-width: 1023.98px)');
 
     // The POS page never scrolls itself; keep the phone's pull-to-refresh and
@@ -124,14 +131,27 @@
         };
     }
 
+    // Already showing (a scanner adding items in a burst): swap the words in place
+    // with a quick fade and restart the timer, rather than replaying the entrance
     function showToast(text) {
         if (!toastEl) return;
-        toastEl.querySelector('[data-kk-toast-text]').textContent = text;
-        toastEl.classList.remove('is-visible');
-        void toastEl.offsetWidth;
-        toastEl.classList.add('is-visible');
+        var textEl = toastEl.querySelector('[data-kk-toast-text]');
+        var showing = toastEl.classList.contains('is-visible');
+        textEl.textContent = text;
+        if (showing) {
+            if (textEl.animate) textEl.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+        } else {
+            toastEl.classList.add('is-visible');
+        }
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function() { toastEl.classList.remove('is-visible'); }, 2400);
+    }
+
+    // Replay a one-shot CSS animation class on an element
+    function replay(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
     }
 
     function announceAdds(rows, inCart) {
@@ -145,9 +165,12 @@
         if (!addedId) return;
         addPendingUntil = 0;
         var name = '';
+        var wasInCart = (previous[addedId] || 0) > 0;
         rows.forEach(function(row) {
             var idEl = row.querySelector('.row_variation_id');
             var nameEl = row.querySelector('td .tw-font-semibold');
+            // Same product added again: a short tint on its line shows where the quantity went up
+            if (wasInCart && idEl && idEl.value === addedId) replay(row, 'kk-row-tint');
             if (idEl && idEl.value === addedId && nameEl && !name) {
                 var copy = nameEl.cloneNode(true);
                 $(copy).find('i').remove();
@@ -162,6 +185,8 @@
 
     /* ---------- Current sale summary ---------------------------------------- */
     var lastRowCount = null;
+    // Lines already on screen; a line not in here is new and fades in (not on first load)
+    var seenRows = typeof WeakSet === 'function' ? new WeakSet() : null;
 
     function readQty(input) {
         if (typeof __read_number === 'function') return __read_number($(input)) || 0;
@@ -203,12 +228,32 @@
             if (btn) btn.classList.toggle('is-empty', count === 0);
         });
 
-        // Pay bar on phones and tablets
+        // Pay bar on phones and tablets: cart tile with the line count, "5 items", the total
         if (payBar) {
             payBar.querySelector('[data-kk-bar-label]').textContent = count === 0
                 ? payBar.getAttribute('data-label-empty')
-                : itemsLabel() + ' · ' + payBar.getAttribute('data-label-review');
-            payBar.querySelector('[data-kk-bar-total]').textContent = total;
+                : itemsLabel();
+            var barTotal = payBar.querySelector('[data-kk-bar-total]');
+            barTotal.textContent = total;
+            // Very long amounts: step the size down until the whole figure fits (never cut a total)
+            barTotal.style.fontSize = '';
+            if (barTotal.clientWidth) {
+                var size = parseFloat(getComputedStyle(barTotal).fontSize);
+                while (barTotal.scrollWidth > barTotal.clientWidth && size > 13) {
+                    size -= 1;
+                    barTotal.style.fontSize = size + 'px';
+                }
+            }
+            var badge = payBar.querySelector('[data-kk-bar-count]');
+            if (badge) {
+                badge.textContent = count > 99 ? '99+' : String(count);
+                badge.hidden = count === 0;
+            }
+            var summaryBtn = payBar.querySelector('[data-kk-cart-open]');
+            if (summaryBtn) {
+                if (count === 0) summaryBtn.removeAttribute('aria-label');
+                else summaryBtn.setAttribute('aria-label', itemsLabel() + ', ' + total + ' - ' + payBar.getAttribute('data-label-review'));
+            }
             payBar.classList.toggle('is-empty', count === 0);
             payBar.querySelector('[data-kk-bar-pay]').disabled = count === 0;
         }
@@ -250,9 +295,18 @@
                 : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
         });
 
-        if (lastRowCount !== null && count > lastRowCount && payBar) {
-            payBar.classList.remove('is-bumped');
-            void payBar.offsetWidth;
+        // New lines fade in; lines present at page load (edit sale) do not
+        if (seenRows) {
+            rows.forEach(function(row) {
+                if (seenRows.has(row)) return;
+                seenRows.add(row);
+                if (lastRowCount !== null) replay(row, 'kk-row-in');
+            });
+        }
+
+        // Pay bar bump on add; skipped while one is still playing so a burst of
+        // scans does not restart it from zero each time
+        if (lastRowCount !== null && count > lastRowCount && payBar && !payBar.classList.contains('is-bumped')) {
             payBar.classList.add('is-bumped');
         }
         if (lastRowCount > 0 && count === 0) setCartOpen(false);
