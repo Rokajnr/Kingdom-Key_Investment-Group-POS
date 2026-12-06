@@ -3,10 +3,21 @@
 
 @section('content')
 
-<!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1>{{ __('report.trending_products')}}</h1>
-</section>
+@php
+    // Summary strip (Sprint 4). Units are only added up when every product shown uses the same unit.
+    $kk_list = collect($kk_rows)->sortByDesc('value')->values();
+    $kk_best = $kk_list->first();
+    $kk_one_unit = $kk_list->count() > 0 && $kk_list->pluck('unit')->unique()->count() === 1;
+    $kk_units = $kk_list->sum('value');
+    $kk_dec = session('currency')['decimal_separator'] ?? '.';
+    $kk_qty = fn ($v) => rtrim(rtrim(number_format($v, session('business.quantity_precision', 2), $kk_dec, session('currency')['thousand_separator'] ?? ','), '0'), $kk_dec);
+    $kk_fmt_date = fn ($d) => \Carbon::parse($d)->format(session('business.date_format') ?: 'Y-m-d');
+    $kk_sub = !empty($kk_range['from'])
+        ? __('lang_v1.kk_chart_sub_trending', ['from' => $kk_fmt_date($kk_range['from']), 'to' => $kk_fmt_date($kk_range['to'])])
+        : __('lang_v1.kk_chart_sub_trending_all');
+@endphp
+
+<x-kk.report-header :title="__('report.trending_products')" :subtitle="$kk_sub" filters />
 
 <!-- Main content -->
 <section class="content">
@@ -69,30 +80,42 @@
             @endcomponent
         </div>
     </div>
-    <div class="row">
-        <div class="col-xs-12">
-            @component('components.widget', ['class' => 'box-primary'])
-                @slot('title')
-                    @lang('report.top_trending_products') @show_tooltip(__('tooltip.top_trending_products'))
-                @endslot
-                {!! $chart->container() !!}
-            @endcomponent
-        </div>
+    <div class="kk-c-strip">
+        <x-kk.stat size="compact" lead icon="trend-up" :label="__('lang_v1.kk_rep_best_seller')"
+            :value="$kk_best ? $kk_best['label'] : '–'"
+            :hint="$kk_best ? $kk_qty($kk_best['value']) . ' ' . $kk_best['unit'] : null" />
+        @if ($kk_one_unit)
+            <x-kk.stat size="compact" icon="box" tone="neutral" :label="__('lang_v1.kk_rep_units_shown')"
+                :value="$kk_qty($kk_units) . ' ' . $kk_best['unit']" :hint="__('lang_v1.kk_rep_across_products')" />
+            <x-kk.stat size="compact" icon="percent" tone="neutral" :label="__('lang_v1.kk_rep_top_share')"
+                :value="$kk_units != 0 ? number_format(($kk_best['value'] / $kk_units) * 100, 0, $kk_dec, '') . '%' : '–'"
+                :hint="__('lang_v1.kk_rep_of_units_shown')" />
+        @endif
+        <x-kk.stat size="compact" icon="inbox" tone="neutral" :label="__('lang_v1.kk_rep_products_shown')" :value="(string) $kk_list->count()" />
     </div>
-    <div class="row no-print">
-        <div class="col-sm-12">
-            <button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white pull-right" 
-            aria-label="Print" onclick="window.print();"
-            ><i class="fa fa-print"></i> @lang( 'messages.print' )</button>
-        </div>
-    </div>
+
+    @include('report.partials.kk-rank-chart', [
+        'kind' => 'quantity',
+        'rows' => $kk_rows,
+        'title' => __('report.top_trending_products'),
+        'subtitle' => __('tooltip.top_trending_products'),
+        'aria' => __('lang_v1.kk_chart_aria_trending'),
+        'empty' => __('lang_v1.kk_chart_empty_trending'),
+        'emptyText' => __('lang_v1.kk_chart_empty_trending_text'),
+        'showTable' => true,
+    ])
 
 </section>
 <!-- /.content -->
 
 @endsection
 
+@section('css')
+    <link rel="stylesheet" href="{{ asset('css/kk-charts.css?v=' . $asset_v) }}">
+@endsection
+
 @section('javascript')
     <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
-    {!! $chart->script() !!}
+    <script src="{{ asset('js/vendor/apexcharts/apexcharts.min.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/kk-charts.js?v=' . $asset_v) }}"></script>
 @endsection

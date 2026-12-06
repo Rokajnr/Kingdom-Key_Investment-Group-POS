@@ -3122,7 +3122,8 @@ class TransactionUtil extends Util
                             ->whereIn('type', ['expense', 'expense_refund']);
         // ->where('payment_status', 'paid');
 
-
+        // Only the locations the user may see (pass filters['permitted_locations'] to override)
+        $permitted_locations = $filters['permitted_locations'] ?? (auth()->check() ? auth()->user()->permitted_locations() : 'all');
         if(!empty($permitted_locations)){
             if ($permitted_locations != 'all') {
                 $query->whereIn('transactions.location_id', $permitted_locations);

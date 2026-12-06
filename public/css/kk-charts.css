@@ -94,3 +94,10 @@ body.kk-admin .kk-ch-table td { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   body.kk-admin .kk-ch * { transition: none !important; animation: none !important; }
 }
+
+/* Ranked bars (Expense report, Trending products: report/partials/kk-rank-chart) */
+body.kk-admin .kk-ch--rank .kk-ch-plot { min-height: 160px; }
+body.kk-admin .kk-ch--rank .apexcharts-datalabel { font-variant-numeric: tabular-nums; }
+@media print {
+  body.kk-admin .kk-ch--rank { break-inside: avoid; }
+}

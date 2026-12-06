@@ -3,12 +3,7 @@
 
 @section('content')
 
-<!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang( 'report.tax_report' )
-        <small class="tw-text-sm md:tw-text-base tw-text-gray-700 tw-font-semibold">@lang( 'report.tax_report_msg' )</small>
-    </h1>
-</section>
+<x-kk.report-header :title="__('report.tax_report')" :subtitle="__('report.tax_report_msg')" filters />
 
 <!-- Main content -->
 <section class="content">
@@ -36,75 +31,17 @@
             @endcomponent
         </div>
     </div>
-    {{--<div class="row">
-        <div class="col-md-4 col-sm-12">
-            @component('components.widget')
-                @slot('title')
-                    {{ __('report.input_tax') }} @show_tooltip(__('tooltip.input_tax'))
-                @endslot
-                <div class="input_tax">
-                    <i class="fas fa-sync fa-spin fa-fw"></i>
-                </div>
-            @endcomponent
-        </div>
-
-        <div class="col-md-4 col-sm-12">
-            @component('components.widget')
-                @slot('title')
-                    {{ __('report.output_tax') }} @show_tooltip(__('tooltip.output_tax'))
-                @endslot
-                <div class="output_tax">
-                    <i class="fas fa-sync fa-spin fa-fw"></i>
-                </div>
-            @endcomponent
-        </div>
-
-        <div class="col-md-4 col-sm-12">
-            @component('components.widget')
-                @slot('title')
-                    {{ __('lang_v1.expense_tax') }} @show_tooltip(__('lang_v1.expense_tax_tooltip'))
-                @endslot
-                <div class="expense_tax">
-                    <i class="fa fa-refresh fa-spin fa-fw"></i>
-                </div>
-            @endcomponent
-        </div>
-    </div>--}}
-
-    <div class="row">
-        <div class="col-xs-12">
-            @component('components.widget')
-                @slot('title')
-                    {{ __('lang_v1.tax_overall') }} @show_tooltip(__('tooltip.tax_overall'))
-                @endslot
-                <h3 class="text-muted">
-                    {{ __('lang_v1.output_tax_minus_input_tax') }}: 
-                    <span class="tax_diff">
-                        <i class="fas fa-sync fa-spin fa-fw"></i>
-                    </span>
-                </h3>
-            @endcomponent
-        </div>
+    <div class="kk-c-strip">
+        <x-kk.stat size="compact" icon="trend-up" :label="__('report.output_tax')" value-class="output_tax" />
+        <x-kk.stat size="compact" icon="trend-down" tone="neutral" :label="__('report.input_tax')" value-class="input_tax" />
+        <x-kk.stat size="compact" icon="wallet" tone="neutral" :label="__('lang_v1.expense_tax')" value-class="expense_tax" />
+        <x-kk.stat size="compact" lead icon="percent" :label="__('lang_v1.output_tax_minus_input_tax')" value-class="tax_diff" />
     </div>
-    <div class="row no-print">
-        <div class="col-sm-12">
-            <button class="tw-dw-btn tw-dw-btn-primary tw-text-white pull-right tw-mb-2" aria-label="Print"
-                onclick="window.print();">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="icon icon-tabler icons-tabler-outline icon-tabler-printer">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2" />
-                    <path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" />
-                    <path d="M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z" />
-                </svg> @lang('messages.print')
-            </button>
-        </div>
-    </div>
+
     <div class="row">
         <div class="col-md-12">
            <!-- Custom Tabs -->
-            <div class="nav-tabs-custom">
+            <div class="nav-tabs-custom kk-c-tabs">
                 <ul class="nav nav-tabs">
                     <li class="active">
                         <a href="#input_tax_tab" data-toggle="tab" aria-expanded="true"><i class="fa fas fa-arrow-circle-down" aria-hidden="true"></i> @lang('report.input_tax') ( @lang('lang_v1.purchase') )</a>

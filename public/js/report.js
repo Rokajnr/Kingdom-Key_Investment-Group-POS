@@ -9,9 +9,7 @@ $(document).ready(function() {
             updatePurchaseSell();
         });
         $('#purchase_sell_date_filter').on('cancel.daterangepicker', function(ev, picker) {
-            $('#purchase_sell_date_filter').html(
-                '<i class="fa fa-calendar"></i> ' + LANG.filter_by_date
-            );
+            __kk_range_reset($('#purchase_sell_date_filter'));
         });
         updatePurchaseSell();
     }
@@ -251,9 +249,7 @@ $(document).ready(function() {
             updateStockAdjustmentReport();
         });
         $('#purchase_sell_date_filter').on('cancel.daterangepicker', function(ev, picker) {
-            $('#purchase_sell_date_filter').html(
-                '<i class="fa fa-calendar"></i> ' + LANG.filter_by_date
-            );
+            __kk_range_reset($('#purchase_sell_date_filter'));
         });
         updateStockAdjustmentReport();
     }
@@ -737,9 +733,7 @@ $(document).ready(function() {
             updateProfitLoss();
         });
         $('#profit_loss_date_filter').on('cancel.daterangepicker', function(ev, picker) {
-            $('#profit_loss_date_filter').html(
-                '<i class="fa fa-calendar"></i> ' + LANG.filter_by_date
-            );
+            __kk_range_reset($('#profit_loss_date_filter'));
         });
         updateProfitLoss();
     }
@@ -1508,7 +1502,7 @@ function updatePurchaseSell() {
 
     var data = { start_date: start, end_date: end, location_id: location_id };
 
-    var loader = __fa_awesome();
+    var loader = $('body').hasClass('kk-admin') ? '<span class="kk-skel kk-skel--val" aria-hidden="true"></span>' : __fa_awesome();
     $('.total_purchase').html(loader);
     $('.purchase_due').html(loader);
     $('.total_sell').html(loader);
@@ -1543,6 +1537,9 @@ function updatePurchaseSell() {
 
             $('.difference_due').html(__currency_trans_from_en(data.difference.due, true));
             __highlight(data.difference.due, $('.difference_due'));
+            // Kit ledger and strip (Sprint 4): a negative result reads as a loss
+            $('.sell_minus_purchase').closest('.kk-c-ledger-row').toggleClass('is-loss', data.difference.total < 0);
+            $('.sell_minus_purchase').closest('.kk-c-stat-value').toggleClass('is-negative', data.difference.total < 0);
 
             // $('.purchase_due').html( __currency_trans_from_en(data.purchase_due, true));
         },
@@ -1580,7 +1577,7 @@ function updateStockAdjustmentReport() {
 
     var data = { start_date: start, end_date: end, location_id: location_id };
 
-    var loader = __fa_awesome();
+    var loader = $('body').hasClass('kk-admin') ? '<span class="kk-skel kk-skel--val" aria-hidden="true"></span>' : __fa_awesome();
     $('.total_amount').html(loader);
     $('.total_recovered').html(loader);
     $('.total_normal').html(loader);
@@ -1788,7 +1785,7 @@ function show_child_payments(rowData) {
 }
 
 function get_stock_value() {
-    var loader = __fa_awesome();
+    var loader = $('body').hasClass('kk-admin') ? '<span class="kk-skel kk-skel--val" aria-hidden="true"></span>' : __fa_awesome();
     $('#closing_stock_by_pp').html(loader);
     $('#closing_stock_by_sp').html(loader);
     $('#potential_profit').html(loader);
@@ -1807,7 +1804,7 @@ function get_stock_value() {
             $('#closing_stock_by_pp').text(__currency_trans_from_en(data.closing_stock_by_pp));
             $('#closing_stock_by_sp').text(__currency_trans_from_en(data.closing_stock_by_sp));
             $('#potential_profit').text(__currency_trans_from_en(data.potential_profit));
-            $('#profit_margin').text(__currency_trans_from_en(data.profit_margin, false));
+            $('#profit_margin').text(__currency_trans_from_en(data.profit_margin, false) + '%');
         },
     });
 }
@@ -1823,8 +1820,8 @@ function updateTaxReport() {
     var contact_id = $('#tax_report_contact_id').val();
     var data = { start_date: start, end_date: end, location_id: location_id, contact_id: contact_id };
 
-    var loader = '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
-    $('.tax_diff').html(loader);
+    var loader = $('body').hasClass('kk-admin') ? '<span class="kk-skel kk-skel--val" aria-hidden="true"></span>' : '<i class="fas fa-sync fa-spin fa-fw margin-bottom"></i>';
+    $('.tax_diff, .output_tax, .input_tax, .expense_tax').html(loader);
     $.ajax({
         method: 'GET',
         url: '/reports/tax-report',
@@ -1833,6 +1830,20 @@ function updateTaxReport() {
         success: function(data) {
             $('.tax_diff').html(__currency_trans_from_en(data.tax_diff, true));
             __highlight(data.tax_diff, $('.tax_diff'));
+            // Summary strip (Sprint 4)
+            $('.output_tax').html(__currency_trans_from_en(data.output_tax, true));
+            $('.input_tax').html(__currency_trans_from_en(data.input_tax, true));
+            $('.expense_tax').html(__currency_trans_from_en(data.expense_tax, true));
         },
     });
+}
+
+// Range pills (kit range-button) keep their icons: reset only the label on Cancel
+function __kk_range_reset($btn) {
+    var $label = $btn.find('[data-kk-range]');
+    if ($label.length) {
+        $label.text(LANG.filter_by_date);
+    } else {
+        $btn.html('<i class="fa fa-calendar"></i> ' + LANG.filter_by_date);
+    }
 }

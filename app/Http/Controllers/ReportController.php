@@ -1059,6 +1059,9 @@ class ReportController extends Controller
 
             return [
                 'tax_diff' => $tax_diff,
+                'output_tax' => $total_output_tax,
+                'input_tax' => $input_tax_details['total_tax'],
+                'expense_tax' => $expense_tax_details['total_tax'],
             ];
         }
 
@@ -1099,16 +1102,20 @@ class ReportController extends Controller
 
         $products = $this->productUtil->getTrendingProducts($business_id, $filters);
 
-        $values = [];
-        $labels = [];
+        // Horizontal bar chart payload (report/partials/kk-rank-chart, KKCharts.rankBars)
+        $kk_rows = [];
         foreach ($products as $product) {
-            $values[] = (float) $product->total_unit_sold;
-            $labels[] = $product->product.' - '.$product->sku.' ('.$product->unit.')';
+            $kk_rows[] = [
+                'label' => (string) $product->product,
+                'sub' => (string) $product->sku,
+                'unit' => (string) $product->unit,
+                'value' => (float) $product->total_unit_sold,
+            ];
         }
-
-        $chart = new CommonChart;
-        $chart->labels($labels)
-            ->dataset(__('report.total_unit_sold'), 'column', $values);
+        $kk_range = [
+            'from' => $filters['start_date'] ?? null,
+            'to' => $filters['end_date'] ?? null,
+        ];
 
         $categories = Category::forDropdown($business_id, 'product');
         $brands = Brands::forDropdown($business_id);
@@ -1117,7 +1124,7 @@ class ReportController extends Controller
         $business_locations = BusinessLocation::forDropdown($business_id, true);
 
         return view('report.trending_products')
-                    ->with(compact('chart', 'categories', 'brands', 'units', 'business_locations'));
+                    ->with(compact('kk_rows', 'kk_range', 'categories', 'brands', 'units', 'business_locations'));
     }
 
     public function getTrendingProductsAjax()
@@ -1150,19 +1157,38 @@ class ReportController extends Controller
             $filters['end_date'] = \Carbon::now()->endOfMonth()->format('Y-m-d');
         }
 
+        // A location the user may not see is refused, not silently widened
+        $permitted_locations = auth()->user()->permitted_locations();
+        if (! empty($filters['location_id']) && $permitted_locations != 'all' && ! in_array($filters['location_id'], $permitted_locations)) {
+            abort(403, 'Unauthorized action.');
+        }
+        $filters['permitted_locations'] = $permitted_locations;
+
         $expenses = $this->transactionUtil->getExpenseReport($business_id, $filters);
 
-        $values = [];
-        $labels = [];
-        foreach ($expenses as $expense) {
-            $values[] = (float) $expense->total_expense;
-            $labels[] = ! empty($expense->category) ? $expense->category : __('report.others');
-        }
+        // The same length of time just before, for the change on the Total tile
+        $kk_start = \Carbon::parse($filters['start_date']);
+        $kk_end = \Carbon::parse($filters['end_date']);
+        $kk_days = $kk_start->diffInDays($kk_end) + 1;
+        $kk_prev_filters = $filters;
+        $kk_prev_filters['end_date'] = $kk_start->copy()->subDay()->format('Y-m-d');
+        $kk_prev_filters['start_date'] = $kk_start->copy()->subDays($kk_days)->format('Y-m-d');
+        $kk_prev = $this->transactionUtil->getExpenseReport($business_id, $kk_prev_filters, 'total');
+        $kk_prev_total = (float) ($kk_prev->total_expense ?? 0);
 
-        $chart = new CommonChart;
-        $chart->labels($labels)
-            ->title(__('report.expense_report'))
-            ->dataset(__('report.total_expense'), 'column', $values);
+        // Horizontal bar chart payload: top 8 categories, then "Other" as the true sum of the rest
+        $kk_rows = collect($expenses)->map(function ($e) {
+            return [
+                'label' => ! empty($e->category) ? (string) $e->category : __('report.others'),
+                'value' => (float) $e->total_expense,
+            ];
+        })->sortByDesc('value')->values();
+        if ($kk_rows->count() > 9) {
+            $kk_rest = $kk_rows->slice(8)->sum('value');
+            $kk_rows = $kk_rows->take(8)->push(['label' => __('lang_v1.kk_chart_other'), 'value' => (float) $kk_rest, 'other' => true]);
+        }
+        $kk_rows = $kk_rows->all();
+        $kk_range = ['from' => $filters['start_date'], 'to' => $filters['end_date'], 'days' => $kk_days, 'prev_total' => $kk_prev_total];
 
         $categories = ExpenseCategory::where('business_id', $business_id)
                             ->pluck('name', 'id');
@@ -1170,7 +1196,7 @@ class ReportController extends Controller
         $business_locations = BusinessLocation::forDropdown($business_id, true);
 
         return view('report.expense_report')
-                    ->with(compact('chart', 'categories', 'business_locations', 'expenses'));
+                    ->with(compact('kk_rows', 'kk_range', 'categories', 'business_locations', 'expenses'));
     }
 
     /**

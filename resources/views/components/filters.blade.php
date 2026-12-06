@@ -5,24 +5,13 @@
 
 @once
 <style>
-    /* grid-trick for smooth height animation — can't do this with Tailwind utilities */
-    .pf-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.4,0,.2,1); }
-    .pf-body--open { grid-template-rows: 1fr; }
+    /* grid-trick for the height animation: open 200ms, close 150ms, none under reduced motion */
+    .pf-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .15s cubic-bezier(.23,1,.32,1); }
+    .pf-body--open { grid-template-rows: 1fr; transition-duration: .2s; }
     .pf-inner { overflow: hidden; }
-    /* left accent bar via pseudo-element */
     .pf-btn { position: relative; }
-    .pf-btn::before {
-        content: '';
-        position: absolute;
-        left: 0; top: 0; bottom: 0;
-        width: 3px;
-        background: var(--theme-700, #004EEB);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform .25s cubic-bezier(.4,0,.2,1);
-    }
-    .pf-open .pf-btn::before { transform: scaleX(1); }
     .pf-open .pf-btn { border-bottom-color: #e5e7eb !important; }
+    @media (prefers-reduced-motion: reduce) { .pf-body { transition: none; } }
 </style>
 @endonce
 
@@ -57,7 +46,7 @@ function pfToggle(id) {
         <span class="tw-flex tw-items-center tw-gap-2.5">
             {{-- Icon badge --}}
             <span class="tw-flex tw-items-center tw-justify-center tw-w-7 tw-h-7 tw-rounded-lg tw-shrink-0 tw-text-xs tw-transition-colors tw-duration-200"
-                  style="background: color-mix(in srgb, var(--theme-700, #004EEB) 10%, transparent); color: var(--theme-700, #004EEB);">
+                  style="background: color-mix(in srgb, var(--theme-700, currentColor) 10%, transparent); color: var(--theme-700, currentColor);">
                 @if (!empty($icon))
                     {!! $icon !!}
                 @else
@@ -76,7 +65,7 @@ function pfToggle(id) {
 
         {{-- Chevron --}}
         <svg class="pf-chevron tw-w-4 tw-h-4 tw-shrink-0 tw-transition-all tw-duration-300 {{ $isOpen ? 'tw-rotate-180' : '' }}"
-             style="color: var(--theme-700, #004EEB);"
+             style="color: var(--theme-700, currentColor);"
              xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2.5"
              stroke-linecap="round" stroke-linejoin="round">

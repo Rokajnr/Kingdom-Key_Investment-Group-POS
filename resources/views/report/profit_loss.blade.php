@@ -3,62 +3,26 @@
 
 @section('content')
 
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('report.profit_loss')
-        </h1>
-    </section>
+    <x-kk.report-header :title="__('report.profit_loss')">
+        <x-slot:controls>
+            <x-kk.report-location id="profit_loss_location_filter" :locations="$business_locations" />
+            <x-kk.range-button id="profit_loss_date_filter" />
+        </x-slot:controls>
+        <x-slot:actions>
+            <div id="ai-analysis-container" class="ai-analysis-content"></div>
+        </x-slot:actions>
+    </x-kk.report-header>
 
     <!-- Main content -->
     <section class="content">
-        <div class="print_section">
-            <h2>{{ session()->get('business.name') }} - @lang('report.profit_loss')</h2>
-        </div>
-
-        <div class="row no-print">
-            <div class="col-md-3 col-xs-12">
-                <div class="input-group">
-                    <span class="input-group-addon bg-light-blue"><i class="fa fa-map-marker"></i></span>
-                    <select class="form-control select2" id="profit_loss_location_filter">
-                        @foreach ($business_locations as $key => $value)
-                            <option value="{{ $key }}">{{ $value }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
-            <div class="col-md-3 col-xs-12">
-                <div class="input-group">
-                    <button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm" id="profit_loss_date_filter">
-                        <span><i class="fa fa-calendar"></i> {{ __('messages.filter_by_date') }}</span>
-                        <i class="fa fa-caret-down"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-xs-12 tw-flex tw-items-center tw-justify-end tw-gap-2">
-                <div id="ai-analysis-container" class="ai-analysis-content"></div>
-                <button class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm no-print" aria-label="Print"
-                    onclick="window.print();">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="icon icon-tabler icons-tabler-outline icon-tabler-printer">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2" />
-                        <path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" />
-                        <path d="M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z" />
-                    </svg> @lang('messages.print')
-                </button>
-            </div>
-        </div>
-        <div class="row tw-mt-4">
+        <div class="row">
             <div id="pl_data_div">
             </div>
         </div>
         <div class="row no-print">
             <div class="col-md-12">
                 <!-- Custom Tabs -->
-                <div class="nav-tabs-custom">
+                <div class="nav-tabs-custom kk-c-tabs">
                     <ul class="nav nav-tabs">
                         <li class="active">
                             <a href="#profit_by_products" data-toggle="tab" aria-expanded="true"><i class="fa fa-cubes"

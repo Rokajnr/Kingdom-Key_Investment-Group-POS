@@ -70,7 +70,7 @@
 
             <x-kk.card :title="__('lang_v1.kk_sg_icons')" icon="store">
                 <div class="kk-sg-icons">
-                    @foreach (['cart', 'cash', 'receipt', 'users', 'box', 'alert', 'clock', 'wallet', 'truck', 'return', 'chart', 'trend-up', 'trend-down', 'search', 'plus', 'download', 'calendar', 'check', 'inbox', 'arrow-right', 'filter', 'store'] as $icon)
+                    @foreach (['cart', 'cash', 'receipt', 'users', 'box', 'alert', 'clock', 'wallet', 'truck', 'return', 'chart', 'trend-up', 'trend-down', 'search', 'plus', 'download', 'calendar', 'check', 'inbox', 'arrow-right', 'filter', 'store', 'printer', 'chevron-down', 'x', 'percent', 'tag'] as $icon)
                         <span title="{{ $icon }}"><x-kk.icon :name="$icon" size="20" /><small>{{ $icon }}</small></span>
                     @endforeach
                 </div>
@@ -107,6 +107,102 @@
                 </tbody>
             </table>
         </x-kk.card>
+
+        {{-- Sprint 4: reports and forms --}}
+        <x-kk.card :title="__('lang_v1.kk_sg_reports')" :subtitle="__('lang_v1.kk_sg_example_values')" icon="chart">
+            <div class="kk-c-strip">
+                <x-kk.stat size="compact" icon="cart" :label="__('home.total_sell')" :money="248500" />
+                <x-kk.stat size="compact" icon="box" tone="neutral" :label="__('lang_v1.cogs')" :money="171200" />
+                <x-kk.stat size="compact" icon="wallet" tone="neutral" :label="__('report.total_expense')" :money="52300" />
+                <x-kk.stat size="compact" lead icon="chart" :label="__('report.net_profit')" :money="25000" />
+            </div>
+            <div class="kk-c-chips kk-sg-chips">
+                <span class="kk-c-chip"><span class="kk-c-chip-text"><span class="kk-c-chip-key">@lang('product.category'):</span> <span class="kk-c-chip-val">@lang('lang_v1.kk_sg_example')</span></span><button type="button" class="kk-c-chip-x" aria-label="{{ __('lang_v1.kk_rep_remove_filter', ['name' => __('product.category')]) }}"><x-kk.icon name="x" size="12" /></button></span>
+                <span class="kk-c-chip"><span class="kk-c-chip-text"><span class="kk-c-chip-key">@lang('product.brand'):</span> <span class="kk-c-chip-val">@lang('lang_v1.kk_sg_example')</span></span><button type="button" class="kk-c-chip-x" aria-label="{{ __('lang_v1.kk_rep_remove_filter', ['name' => __('product.brand')]) }}"><x-kk.icon name="x" size="12" /></button></span>
+                <button type="button" class="kk-link kk-c-chips-clear">@lang('lang_v1.kk_rep_clear_all')</button>
+            </div>
+            <div class="kk-sg-grid kk-sg-grid--two">
+                <x-kk.ledger class="kk-c-ledger--result">
+                    <x-kk.ledger-row :label="__('report.opening_stock')" :note="__('lang_v1.by_purchase_price')" :amount="120000" />
+                    <x-kk.ledger-row variant="total" :label="__('lang_v1.cogs')" :amount="171200" :signed="false" />
+                    <x-kk.ledger-row variant="brand" :label="__('lang_v1.gross_profit')" :amount="77300" :badge="__('lang_v1.kk_rep_pct_of_sales', ['pct' => '31.1'])" />
+                    <x-kk.ledger-row variant="grand" :label="__('report.net_profit')" :amount="25000" :help="__('lang_v1.kk_sg_formula')" />
+                </x-kk.ledger>
+                <x-kk.ledger class="kk-c-ledger--result">
+                    <x-kk.ledger-row :label="__('report.total_expense')" :amount="98000" />
+                    <x-kk.ledger-row variant="brand" :label="__('lang_v1.gross_profit')" :amount="-4200" :badge="__('lang_v1.kk_rep_pct_of_sales', ['pct' => '-1.7'])" />
+                    <x-kk.ledger-row variant="grand" :label="__('report.net_profit')" :amount="-18600" :badge="__('lang_v1.kk_rep_pct_of_sales', ['pct' => '-7.5'])" />
+                </x-kk.ledger>
+            </div>
+        </x-kk.card>
+
+        <x-kk.card :title="__('lang_v1.kk_sg_buttons')" icon="check">
+            @foreach (['', 'tw-dw-btn-sm', 'tw-dw-btn-xs', 'tw-dw-btn-lg'] as $size)
+                <div class="kk-sg-row kk-sg-row--spaced">
+                    <button type="button" class="tw-dw-btn tw-dw-btn-primary {{ $size }}">@lang('lang_v1.kk_sg_primary')</button>
+                    <button type="button" class="tw-dw-btn tw-dw-btn-outline {{ $size }}">@lang('lang_v1.kk_sg_secondary')</button>
+                    <button type="button" class="tw-dw-btn tw-dw-btn-ghost {{ $size }}">@lang('lang_v1.kk_sg_ghost')</button>
+                    <button type="button" class="tw-dw-btn tw-dw-btn-error {{ $size }}">@lang('lang_v1.kk_sg_danger')</button>
+                    <button type="button" class="tw-dw-btn tw-dw-btn-primary {{ $size }}" disabled>@lang('lang_v1.kk_sg_disabled')</button>
+                </div>
+            @endforeach
+            <div class="kk-sg-row kk-sg-row--spaced">
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#kk_sg_dialog">@lang('lang_v1.kk_sg_open_dialog')</button>
+            </div>
+        </x-kk.card>
+
+        <x-kk.card :title="__('lang_v1.kk_sg_fields')" icon="receipt">
+            <div class="row">
+                <div class="col-sm-4"><div class="form-group">
+                    <label for="kk_sg_f1">@lang('lang_v1.kk_sg_field_label'):*</label>
+                    <input type="text" id="kk_sg_f1" class="form-control" placeholder="{{ __('lang_v1.kk_sg_example') }}" required>
+                    <p class="help-block">@lang('lang_v1.kk_sg_help')</p>
+                </div></div>
+                <div class="col-sm-4"><div class="form-group has-error">
+                    <label for="kk_sg_f2">@lang('lang_v1.kk_sg_field_label'):</label>
+                    <input type="text" id="kk_sg_f2" class="form-control error" value="—">
+                    <label class="error" for="kk_sg_f2">@lang('lang_v1.kk_sg_error')</label>
+                </div></div>
+                <div class="col-sm-4"><div class="form-group">
+                    <label for="kk_sg_f3">@lang('product.category'):</label>
+                    <select id="kk_sg_f3" class="form-control select2" style="width:100%">
+                        <option value="">@lang('messages.all')</option>
+                        <option>@lang('lang_v1.kk_sg_example') 1</option>
+                        <option>@lang('lang_v1.kk_sg_example') 2</option>
+                    </select>
+                </div></div>
+                <div class="col-sm-4"><div class="form-group">
+                    <label for="kk_sg_f4">@lang('lang_v1.kk_sg_field_label'):</label>
+                    <input type="text" id="kk_sg_f4" class="form-control" value="{{ __('lang_v1.kk_sg_example') }}" disabled>
+                </div></div>
+                <div class="col-sm-4"><div class="form-group">
+                    <label for="kk_sg_f5">@lang('lang_v1.kk_sg_field_label'):</label>
+                    <div class="input-group"><span class="input-group-addon"><i class="fa fa-calendar"></i></span><input type="text" id="kk_sg_f5" class="form-control"></div>
+                </div></div>
+            </div>
+        </x-kk.card>
+
+        <div class="modal fade" id="kk_sg_dialog" tabindex="-1" role="dialog" aria-labelledby="kk_sg_dialog_title">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('messages.close') }}"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title" id="kk_sg_dialog_title">@lang('lang_v1.kk_sg_dialog_title')</h4>
+                        <p class="modal-sub">@lang('lang_v1.kk_sg_example_values')</p>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="kk_sg_f6">@lang('lang_v1.kk_sg_field_label'):*</label>
+                            <input type="text" id="kk_sg_f6" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary">@lang('messages.save')</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">@lang('messages.cancel')</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 @endsection
 
@@ -120,6 +216,8 @@
         body.kk-admin .kk-sg-icons span { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 10px; color: var(--ink-2); }
         body.kk-admin .kk-sg-icons span:hover { background: var(--surface-2); }
         body.kk-admin .kk-sg-icons small { color: var(--ink-3); font-size: 11px; }
+        body.kk-admin .kk-sg-row--spaced { margin-bottom: 12px; }
+        body.kk-admin .kk-sg-chips { padding: 0 0 16px; }
     </style>
 @endsection
 
@@ -127,7 +225,7 @@
     <script>
         $(document).ready(function() {
             $('#kk_sg_table').DataTable({ paging: true, pageLength: 25, ordering: true });
-            __currency_convert_recursively($('#kk_sg_table'));
+            __currency_convert_recursively($('#scrollable-container'));
         });
     </script>
 @endsection

@@ -6,10 +6,19 @@
     trend: up | down | flat (colours the change; up is good unless inverse is set)
     full: the exact value, shown as a tooltip and read by screen readers.
     Slot: optional sparkline or extra content under the value.
+    size="compact": the smaller report tile. lead: brand-tinted (the figure the page is about).
+    money: a raw number shown in the business currency (display_currency) instead of value;
+    below zero it turns red. valueId / valueClass: on the value, for figures a script fills in
+    later; with neither value nor money the tile shows a loading bar until then.
 --}}
 @props([
     'label',
-    'value',
+    'value' => null,
+    'money' => null,
+    'size' => null,
+    'lead' => false,
+    'valueId' => null,
+    'valueClass' => null,
     'full' => null,
     'icon' => 'chart',
     'tone' => 'brand',
@@ -22,14 +31,15 @@
 @php
     $good = $trend === 'flat' || $trend === null ? null : (($trend === 'up') xor $inverse);
     $tag = $href ? 'a' : 'div';
+    $negative = is_numeric($money) && $money < 0;
 @endphp
-<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class(['kk-c-stat', 'kk-tone-' . $tone]) }}>
+<{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class(['kk-c-stat', 'kk-tone-' . $tone, 'kk-c-stat--compact' => $size === 'compact', 'kk-c-stat--lead' => $lead]) }}>
     <div class="kk-c-stat-top">
         <span class="kk-c-stat-icon"><x-kk.icon :name="$icon" size="18" /></span>
         <span class="kk-c-stat-label">{{ $label }}</span>
     </div>
-    <div class="kk-c-stat-value" @if ($full) title="{{ $full }}" @endif>
-        @if ($full)<span aria-hidden="true">{{ $value }}</span><span class="sr-only">{{ $full }}</span>@else{{ $value }}@endif
+    <div class="kk-c-stat-value {{ $valueClass }} {{ $negative ? 'is-negative' : '' }}" @if ($valueId) id="{{ $valueId }}" @endif @if ($full) title="{{ $full }}" @endif>
+        @if ($money !== null)<span class="display_currency" data-currency_symbol="true">{{ $money }}</span>@elseif ($full)<span aria-hidden="true">{{ $value }}</span><span class="sr-only">{{ $full }}</span>@elseif ($value === null)<span class="kk-skel kk-skel--val" aria-hidden="true"></span>@else{{ $value }}@endif
     </div>
     @if (trim($slot))
         <div class="kk-c-stat-extra">{{ $slot }}</div>

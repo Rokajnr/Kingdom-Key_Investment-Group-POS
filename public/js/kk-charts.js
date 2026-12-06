@@ -1,5 +1,6 @@
 /*
- * KKCharts: shared ApexCharts setup for the back office, and the dashboard sales chart.
+ * KKCharts: shared ApexCharts setup for the back office, the dashboard sales chart and the
+ * ranked bars of the Expense and Trending reports (report/partials/kk-rank-chart.blade.php).
  * Needs: jQuery, moment, ApexCharts (public/js/vendor/apexcharts), and from common.js / functions.js
  * the currency globals and __currency_trans_from_en. Page markup: home/partials/kk-sales-chart.blade.php.
  * No colour, name or currency is fixed here: colours come from CSS variables, money from the business settings.
@@ -390,7 +391,142 @@
         render();
     }
 
+    /* ---------- ranked horizontal bars (Expense report, Trending products) ----------
+       Markup: report/partials/kk-rank-chart.blade.php. One series, largest first, brand colour;
+       "Other" grey; a negative bar red with its minus sign. Value at each bar end; x axis hidden. */
+
+    var RED = '#ec4647';
+
+    function quantity(v, unit) {
+        v = Number(v) || 0;
+        var s = typeof window.__currency_trans_from_en === 'function'
+            ? window.__currency_trans_from_en(v, false, false, undefined, true)
+            : String(v);
+        return unit ? s + ' ' + unit : s;
+    }
+
+    function pct(part, whole) {
+        if (!whole) { return ''; }
+        var dec = (typeof window.__currency_decimal_separator === 'string' && window.__currency_decimal_separator) || '.';
+        return String(Math.round((part / whole) * 1000) / 10).replace('.', dec) + '%';
+    }
+
+    function RankBars($root) {
+        var data;
+        try { data = JSON.parse($root.find('script[data-kk-chart-data]').first().text()); } catch (e) { return; }
+        var text = data.text || {};
+        var isMoney = data.kind === 'money';
+        var rows = (data.rows || []).slice().sort(function (a, b) {
+            if (a.other) { return 1; }
+            if (b.other) { return -1; }
+            return (Number(b.value) || 0) - (Number(a.value) || 0);
+        });
+        var $plot = $root.find('[data-kk-plot]');
+        var $empty = $root.find('[data-kk-empty]');
+        var $details = $root.find('[data-kk-details]');
+        var $table = $root.find('[data-kk-table]');
+        var total = rows.reduce(function (s, r) { return s + Math.abs(Number(r.value) || 0); }, 0);
+        var chart = null;
+
+        function fmt(r) { return isMoney ? money(r.value) : quantity(r.value, r.unit); }
+
+        if (!rows.length) {
+            $plot.attr('hidden', true);
+            $details.attr('hidden', true);
+            $empty.html('<div class="kk-c-empty kk-c-empty--compact"><p class="kk-c-empty-title">' + esc(text.empty || '') +
+                '</p><p class="kk-c-empty-text">' + esc(text.empty_text || '') + '</p></div>').removeAttr('hidden');
+            return;
+        }
+
+        if ($table.length) {
+            var html = '<table class="kk-ch-table"><thead><tr><th scope="col">' + esc(text.rank) + '</th><th scope="col">' +
+                esc(isMoney ? text.category : text.product) + '</th>' + (isMoney ? '' : '<th scope="col">' + esc(text.sku) + '</th>') +
+                '<th scope="col">' + esc(isMoney ? text.total : text.units) + '</th><th scope="col">' + esc(text.share) + '</th></tr></thead><tbody>';
+            rows.forEach(function (r, i) {
+                html += '<tr><td>' + (r.other ? '' : (i + 1)) + '</td><td>' + esc(r.label) + '</td>' +
+                    (isMoney ? '' : '<td>' + esc(r.sub || '') + '</td>') + '<td>' + esc(fmt(r)) + '</td><td>' +
+                    esc(pct(Math.abs(Number(r.value) || 0), total)) + '</td></tr>';
+            });
+            $table.html(html + '</tbody></table>');
+        }
+
+        if (typeof window.ApexCharts !== 'function') {
+            $plot.attr('hidden', true);
+            $details.attr('open', 'open');
+            return;
+        }
+
+        function render() {
+            if (chart) { try { chart.destroy(); } catch (e) { /* gone */ } chart = null; }
+            var b = brand();
+            var phone = isPhone();
+            var o = defaults({ height: Math.max(160, rows.length * 38 + 24) });
+            o.chart.type = 'bar';
+            o.chart.height = Math.max(160, rows.length * 38 + 24);
+            o.series = [{ name: isMoney ? text.total : text.units, data: rows.map(function (r) { return Number(r.value) || 0; }) }];
+            o.colors = rows.map(function (r) { return r.other ? GREY : ((Number(r.value) || 0) < 0 ? RED : b); });
+            o.plotOptions = { bar: { horizontal: true, distributed: true, barHeight: '62%', borderRadius: 3, borderRadiusApplication: 'end',
+                dataLabels: { position: 'top' } } };
+            o.dataLabels = {
+                enabled: true,
+                textAnchor: 'start',
+                offsetX: 6,
+                style: { fontSize: '12px', fontWeight: 650, colors: [cssVar('--ink', '#14211b')] },
+                formatter: function (v, ctx) {
+                    var r = rows[ctx.dataPointIndex];
+                    return isMoney ? (phone ? compact(v, text) : money(v)) : quantity(v, r && r.unit);
+                }
+            };
+            o.legend.show = false;
+            o.grid.yaxis = { lines: { show: false } };
+            o.grid.xaxis = { lines: { show: false } };
+            o.grid.padding = { left: 4, right: phone ? 64 : 110 };
+            o.xaxis = {
+                categories: rows.map(function (r) { return r.label; }),
+                labels: { show: false },
+                axisBorder: { show: false },
+                axisTicks: { show: false }
+            };
+            o.yaxis = { labels: { maxWidth: phone ? 120 : 220, style: { fontSize: '12.5px', colors: [cssVar('--ink-2', '#45524b')] } } };
+            if (rows.some(function (r) { return (Number(r.value) || 0) < 0; })) {
+                o.annotations = { xaxis: [{ x: 0, borderColor: cssVar('--line-strong', '#c9d1c8'), strokeDashArray: 0 }] };
+            }
+            o.tooltip = {
+                custom: function (ctx) {
+                    var r = rows[ctx.dataPointIndex] || {};
+                    var h = '<div class="kk-ch-tip"><div class="kk-ch-tip-head">' + esc(r.label || '') + '</div>';
+                    if (r.sub) { h += '<div class="kk-ch-tip-row"><span class="kk-ch-tip-name">' + esc(text.sku) + '</span><span class="kk-ch-tip-val">' + esc(r.sub) + '</span></div>'; }
+                    h += '<div class="kk-ch-tip-row"><span class="kk-ch-tip-name">' + esc(isMoney ? text.total : text.units) + '</span><span class="kk-ch-tip-val">' + esc(fmt(r)) + '</span></div>';
+                    h += '<div class="kk-ch-tip-row"><span class="kk-ch-tip-name">' + esc(text.share) + '</span><span class="kk-ch-tip-val">' + esc(pct(Math.abs(Number(r.value) || 0), total)) + '</span></div>';
+                    return h + '</div>';
+                },
+                fixed: { enabled: phone, position: 'topLeft', offsetX: 0, offsetY: 0 }
+            };
+            $plot.attr({ role: 'img', 'aria-label': text.aria || '' }).removeAttr('hidden').empty();
+            chart = new window.ApexCharts($plot[0], o);
+            chart.render();
+        }
+
+        render();
+        var wasPhone = isPhone();
+        $(window).on('resize', function () {
+            if (isPhone() !== wasPhone) { wasPhone = isPhone(); render(); }
+        });
+        // Print: the table disclosure prints open
+        $(window).on('beforeprint', function () {
+            $details.each(function () { $(this).data('kkWasOpen', this.open); this.open = true; });
+        }).on('afterprint', function () {
+            $details.each(function () { this.open = !!$(this).data('kkWasOpen'); });
+        });
+    }
+
     function init() {
+        $('[data-kk-rank-chart]').each(function () {
+            var $el = $(this);
+            if ($el.data('kkChartReady')) { return; }
+            $el.data('kkChartReady', true);
+            RankBars($el);
+        });
         $('[data-kk-sales-chart]').each(function () {
             var $el = $(this);
             if ($el.data('kkChartReady')) { return; }
@@ -409,7 +545,9 @@
         defaults: defaults,
         money: money,
         compact: compact,
+        quantity: quantity,
         date: fmtDate,
+        rankBars: RankBars,
         init: init
     };
 

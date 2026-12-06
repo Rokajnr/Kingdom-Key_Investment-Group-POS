@@ -557,6 +557,212 @@ $(document).ready(function () {
         }
     });
 
+    /* ---------- Required labels (kk-admin.css "Forms", Sprint 4) ---------------
+       Labels end in ":*" in the views; show a red star instead and drop the colon.
+       The field keeps its own required attribute. */
+    var kkMarkRequired = function(root) {
+        if (!$('body').hasClass('kk-admin')) return;
+        $(root).find('label').each(function() {
+            var label = this;
+            if (label.getAttribute('data-kk-req')) return;
+            var last = label.lastChild;
+            while (last && last.nodeType === 3 && !last.nodeValue.trim()) last = last.previousSibling;
+            if (!last || last.nodeType !== 3) return;
+            var m = last.nodeValue.match(/^([\s\S]*?):?\s*\*\s*$/);
+            if (!m) return;
+            label.setAttribute('data-kk-req', '1');
+            last.nodeValue = m[1];
+            var star = document.createElement('span');
+            star.className = 'kk-req';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = '*';
+            label.insertBefore(star, last.nextSibling);
+        });
+    };
+    kkMarkRequired('#scrollable-container');
+    $(document).on('shown.bs.modal', '.modal', function() { kkMarkRequired(this); });
+
+    /* ---------- Report pages (kit report-header, Sprint 4) ----------------------
+       Subline and print line repeat location and range; Filters opens the page's
+       filter panel (components/filters); active filters show as chips that clear
+       their field; ledger "Details" buttons open their sub rows. */
+    var $kkReport = $('[data-kk-report]').first();
+    if ($kkReport.length) {
+        var kkRep = $kkReport[0];
+        var kkLabelText = function(el) {
+            var lab = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+            if (!lab) lab = $(el).closest('label')[0] || $(el).closest('.form-group').find('label').first()[0];
+            if (!lab) return '';
+            var clone = lab.cloneNode(true);
+            $(clone).find('.kk-req, input, select').remove();
+            return clone.textContent.replace(/[:*]+\s*$/, '').replace(/\s+/g, ' ').trim();
+        };
+        var kkRangeText = function() {
+            var r = kkRep.querySelector('[data-kk-range]');
+            return r ? r.textContent.replace(/\s+/g, ' ').trim() : '';
+        };
+        var kkLocText = function() {
+            var s = kkRep.querySelector('[data-kk-report-loc] select');
+            return s && s.selectedIndex > -1 ? s.options[s.selectedIndex].text.trim() : '';
+        };
+        var kkUpdateSub = function() {
+            var text = [kkLocText(), kkRangeText()].filter(Boolean).join(' · ');
+            if (!text) return;
+            $kkReport.find('.kk-c-page-sub').text(text);
+            $kkReport.find('[data-kk-print-meta]').text(text);
+        };
+        $kkReport.on('change', '[data-kk-report-loc] select', kkUpdateSub);
+        var kkRangeEl = kkRep.querySelector('[data-kk-range]');
+        if (kkRangeEl && window.MutationObserver) {
+            new MutationObserver(kkUpdateSub).observe(kkRangeEl, { childList: true, characterData: true, subtree: true });
+        }
+        kkUpdateSub();
+        // The range pill starts as "Filter by date" though the figures use the picker's default range: show it
+        setTimeout(function() {
+            var $btn = $(kkRangeEl).closest('button');
+            var picker = $btn.data('daterangepicker');
+            if (picker && picker.startDate && typeof moment_date_format !== 'undefined') {
+                kkRangeEl.textContent = picker.startDate.format(moment_date_format) + ' ~ ' + picker.endDate.format(moment_date_format);
+            }
+        }, 0);
+
+        // Filters panel and chips
+        var $panel = $('#scrollable-container [id^="pf_"]').first();
+        var $toggle = $kkReport.find('[data-kk-filters-toggle]');
+        var $chips = $kkReport.find('[data-kk-chips]');
+        if (!$panel.length) {
+            $toggle.remove();
+        } else {
+            $panel.addClass('kk-c-filter-panel');
+            $toggle.attr('aria-controls', $panel.attr('id') + '_body');
+            $toggle.on('click', function() {
+                if (typeof pfToggle === 'function') pfToggle($panel.attr('id'));
+                $toggle.attr('aria-expanded', $panel.hasClass('pf-open') ? 'true' : 'false');
+            });
+            var kkFields = function() {
+                return $panel.find('select, input').filter(function() {
+                    return !$(this).is('[type="hidden"], [type="button"], [type="submit"], [data-kk-no-chip]') && this.name !== '_token';
+                });
+            };
+            var kkChipValue = function(el) {
+                if (el.type === 'checkbox' || el.type === 'radio') return el.checked ? '✓' : '';
+                if (el.tagName === 'SELECT') {
+                    if (el.multiple) {
+                        return $(el).find('option:selected').map(function() { return this.value !== '' ? this.text.trim() : null; }).get().join(', ');
+                    }
+                    if (el.value === '' || el.selectedIndex < 0) return '';
+                    return el.options[el.selectedIndex].text.trim();
+                }
+                return (el.value || '').trim();
+            };
+            var kkClearField = function(el) {
+                var $el = $(el);
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    if ($el.data('iCheck')) { $el.iCheck('uncheck'); } else { $el.prop('checked', false).trigger('change'); }
+                } else if ($el.data('daterangepicker')) {
+                    $el.val('').trigger('cancel.daterangepicker', [$el.data('daterangepicker')]).trigger('change');
+                } else {
+                    $el.val(el.multiple ? [] : '').trigger('change');
+                }
+            };
+            // Panels that apply by submitting a GET form (Expenses, Trending): removing a chip applies at once
+            var kkApplyForm = function() {
+                var form = $panel.find('form').filter(function() { return (this.method || '').toLowerCase() === 'get'; })[0];
+                if (!form || !$(form).find('[type="submit"]').length) return false;
+                form.submit();
+                return true;
+            };
+            var kkBuildChips = function(focusIndex) {
+                var removeLabel = $kkReport.attr('data-kk-remove-label') || '';
+                var printParts = [];
+                $chips.empty();
+                kkFields().each(function() {
+                    var el = this;
+                    var value = kkChipValue(el);
+                    if (!value) return;
+                    var key = kkLabelText(el);
+                    var chip = document.createElement('span');
+                    chip.className = 'kk-c-chip';
+                    var text = document.createElement('span');
+                    text.className = 'kk-c-chip-text';
+                    text.title = key ? key + ': ' + value : value;
+                    if (key && value !== '✓') {
+                        var k = document.createElement('span');
+                        k.className = 'kk-c-chip-key';
+                        k.textContent = key + ':';
+                        text.appendChild(k);
+                        text.appendChild(document.createTextNode(' '));
+                    }
+                    var v = document.createElement('span');
+                    v.className = 'kk-c-chip-val';
+                    v.textContent = value === '✓' ? key : value;
+                    text.appendChild(v);
+                    var x = document.createElement('button');
+                    x.type = 'button';
+                    x.className = 'kk-c-chip-x';
+                    x.setAttribute('aria-label', removeLabel.replace('__NAME__', key || value));
+                    x.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+                    x.addEventListener('click', function() {
+                        var idx = $chips.find('.kk-c-chip-x').index(x);
+                        kkClearField(el);
+                        if (kkApplyForm()) return;
+                        kkBuildChips(idx);
+                    });
+                    chip.appendChild(text);
+                    chip.appendChild(x);
+                    $chips[0].appendChild(chip);
+                    printParts.push(text.title);
+                });
+                var n = $chips.children().length;
+                if (n >= 2) {
+                    var all = document.createElement('button');
+                    all.type = 'button';
+                    all.className = 'kk-link kk-c-chips-clear';
+                    all.textContent = $kkReport.attr('data-kk-clear-label') || '';
+                    all.addEventListener('click', function() {
+                        kkFields().each(function() { if (kkChipValue(this)) kkClearField(this); });
+                        if (kkApplyForm()) return;
+                        kkBuildChips(-1);
+                    });
+                    $chips[0].appendChild(all);
+                }
+                $chips.prop('hidden', n === 0);
+                $kkReport.find('[data-kk-filter-count]').text(n).prop('hidden', n === 0);
+                $kkReport.find('[data-kk-print-filters]').text(printParts.join(' · '));
+                if (typeof focusIndex === 'number') {
+                    var $xs = $chips.find('.kk-c-chip-x');
+                    if (focusIndex >= 0 && $xs.length) {
+                        $xs.eq(Math.min(focusIndex, $xs.length - 1)).trigger('focus');
+                    } else {
+                        $toggle.trigger('focus');
+                    }
+                }
+            };
+            var kkChipTimer;
+            $panel.on('change ifChanged apply.daterangepicker cancel.daterangepicker', 'select, input', function() {
+                clearTimeout(kkChipTimer);
+                kkChipTimer = setTimeout(function() { kkBuildChips(); }, 0);
+            });
+            // Fields that load their options or values late (select2, date pickers)
+            setTimeout(function() { kkBuildChips(); }, 300);
+        }
+
+        $(window).on('beforeprint', function() {
+            var label = $kkReport.attr('data-kk-printed-label') || '';
+            var meta = [kkLocText(), kkRangeText()].filter(Boolean).join(' · ');
+            var when = typeof moment === 'function' && typeof moment_date_format !== 'undefined'
+                ? moment().format(moment_date_format + ' ' + (typeof moment_time_format !== 'undefined' ? moment_time_format : 'HH:mm'))
+                : new Date().toLocaleString();
+            $kkReport.find('[data-kk-print-meta]').text([meta, label.replace('__DATE__', when)].filter(Boolean).join(' · '));
+        });
+    }
+    // Ledger "Details": open or close the sub rows of one group (P&L loads by ajax, so delegated)
+    $(document).on('click', '[data-kk-ledger-toggle]', function() {
+        var open = this.getAttribute('aria-expanded') !== 'true';
+        this.setAttribute('aria-expanded', open ? 'true' : 'false');
+        $('[data-kk-ledger-group="' + this.getAttribute('data-kk-ledger-toggle') + '"]').prop('hidden', !open);
+    });
+
 
    
 
