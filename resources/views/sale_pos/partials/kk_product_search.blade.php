@@ -15,6 +15,10 @@
             // Phones swap in the short wording (pos_layout_script); the full one is cut at 375px
             'data-placeholder-full' => __('lang_v1.pos_search_placeholder'),
             'data-placeholder-short' => __('lang_v1.pos_search_placeholder_short'),
+            // Words for the styled result rows (pos_layout_script)
+            'data-label-out' => __('lang_v1.pos_out_of_stock'),
+            'data-label-none' => __('lang_v1.pos_search_no_match'),
+            'data-label-add' => __('lang_v1.pos_search_add_product'),
             'autocomplete' => 'off',
             'disabled' => is_null($default_location ?? null) && empty($transaction) ? true : false,
         ]) !!}

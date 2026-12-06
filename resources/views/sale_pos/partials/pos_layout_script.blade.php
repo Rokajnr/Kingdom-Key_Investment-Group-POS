@@ -126,6 +126,8 @@
     if (typeof window.pos_product_row === 'function') {
         var origPosProductRow = window.pos_product_row;
         window.pos_product_row = function() {
+            // Nothing to add (e.g. the "No match" row in search results): ignore
+            if (arguments[0] == null && arguments[2] == null) return;
             addPendingUntil = Date.now() + 10000;
             return origPosProductRow.apply(this, arguments);
         };
@@ -452,6 +454,101 @@
         $(document).on('keydown', '.kk-cart .pos_totals_cell.kk-total-zero', function(e) {
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).find('.pos_totals_edit').first().trigger('click'); }
         });
+
+        /* ---------- Search results ----------------------------------------
+           pos.js owns the search (source, auto-add, select); only the look of
+           the results is replaced here: a row per product with name, SKU,
+           a stock pill and the price. Sellable products come first and the
+           first one is highlighted, so Enter adds it. No results shows
+           "No match" with Add product instead of an error popup. */
+        var $search = $('#search_product');
+        var searchAc = $search.length ? $search.data('ui-autocomplete') : null;
+        if (searchAc) {
+            var srLabels = {
+                out: $search.attr('data-label-out') || '',
+                none: $search.attr('data-label-none') || '',
+                add: $search.attr('data-label-add') || ''
+            };
+            // Same rules pos.js uses to allow selling with no stock
+            var canSellWithoutStock = function() {
+                return $('input#is_overselling_allowed').length > 0 ||
+                    ($('#sale_type').length && $('#sale_type').val() == 'sales_order') ||
+                    ($('#status').length && ($('#status').val() == 'quotation' || $('#status').val() == 'draft'));
+            };
+            var isUnavailable = function(item) {
+                return item.enable_stock == 1 && item.qty_available <= 0 && !canSellWithoutStock();
+            };
+            // Prices with the currency; stock as "74 Bgs", keeping decimals only when it has them
+            var fmt = function(value, symbol) {
+                var n = parseFloat(value) || 0;
+                if (typeof __currency_trans_from_en !== 'function') return String(n);
+                if (!symbol && Math.round(n) === n) return __currency_trans_from_en(n, false, false, 0);
+                return __currency_trans_from_en(n, symbol, false, __currency_precision, !symbol);
+            };
+
+            // Runs before pos.js's own response handler
+            $search.on('autocompleteresponse', function(e, ui) {
+                var list = ui.content;
+                if (list.length === 1 && list[0].auto_added) return;
+                if (list.length === 0) {
+                    // auto_added makes pos.js skip its error popup; value keeps the typed text
+                    list.push({ auto_added: true, kk_empty: true, label: '', value: $search.val() });
+                    searchAc.options.autoFocus = false;
+                    if (!$('#__is_mobile').length) $search.select();
+                    return;
+                }
+                list.forEach(function(item, i) { item._kkOrder = i; });
+                list.sort(function(a, b) {
+                    return (isUnavailable(a) - isUnavailable(b)) || (a._kkOrder - b._kkOrder);
+                });
+                searchAc.options.autoFocus = !isUnavailable(list[0]);
+            });
+
+            searchAc._renderMenu = function(ul, items) {
+                var self = this;
+                $(ul).addClass('kk-search-menu');
+                $.each(items, function(i, item) { self._renderItemData(ul, item); });
+            };
+
+            searchAc._renderItem = function(ul, item) {
+                if (item.kk_empty) {
+                    var empty = $('<div class="kk-sr kk-sr--empty">')
+                        .append($('<span class="kk-sr-none">').text(srLabels.none.replace(':term', item.value || '')));
+                    var addBtn = $('button.pos_add_quick_product').first();
+                    if (addBtn.length) {
+                        $('<button type="button" class="kk-sr-add">').text(srLabels.add)
+                            .on('mousedown', function(ev) { ev.preventDefault(); })
+                            .on('click', function(ev) {
+                                // Keep the click away from the menu, which would "select" this row
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                searchAc.close();
+                                addBtn.trigger('click');
+                            })
+                            .appendTo(empty);
+                    }
+                    return $('<li class="ui-state-disabled kk-sr-item">').append(empty).appendTo(ul);
+                }
+                if (item.auto_added) return $('<li style="display:none;">').appendTo(ul);
+
+                var out = isUnavailable(item);
+                var name = item.name + (item.type == 'variable' && item.variation ? ' - ' + item.variation : '');
+                var price = item.variation_group_price ? item.variation_group_price : item.selling_price;
+                var row = $('<div class="kk-sr">');
+                $('<span class="kk-sr-main">')
+                    .append($('<span class="kk-sr-name">').text(name))
+                    .append($('<span class="kk-sr-sku">').text(item.sub_sku || ''))
+                    .appendTo(row);
+                if (item.enable_stock == 1) {
+                    $('<span class="kk-sr-stock">')
+                        .toggleClass('is-out', item.qty_available <= 0)
+                        .text(item.qty_available <= 0 ? srLabels.out : fmt(item.qty_available, false) + (item.unit ? ' ' + item.unit : ''))
+                        .appendTo(row);
+                }
+                $('<span class="kk-sr-price">').text(fmt(price, true)).appendTo(row);
+                return $('<li class="kk-sr-item">').toggleClass('ui-state-disabled', out).append(row).appendTo(ul);
+            };
+        }
 
         // More options menu beside Pay
         function setMoreOpen(open) {

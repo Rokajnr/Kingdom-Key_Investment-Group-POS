@@ -3172,3 +3172,112 @@ body.kk-pos.kk-sheet .kk-cart #pos_table .pos_remove_row { width: 36px !importan
   body.kk-pos .kk-search-field #search_product { font-size: 16px; }
 }
 body.kk-pos .kk-search-field #search_product::placeholder { font-size: 14px; text-overflow: ellipsis; }
+
+/* ==========================================================================
+   Round 9: search results as product rows (rendered by pos_layout_script)
+   ========================================================================== */
+body.kk-pos .ui-autocomplete.kk-search-menu {
+  z-index: 1030;
+  max-height: min(60vh, 440px);
+  margin-top: 6px;
+  padding: 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgba(8, 18, 12, 0.35), 0 2px 6px rgba(16, 28, 20, 0.06);
+  font-family: inherit;
+}
+body.kk-pos .kk-search-menu .kk-sr-item { margin: 0; padding: 0; border: 0; list-style: none; }
+body.kk-pos .kk-search-menu .kk-sr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* The highlighted row: first result on open, then the arrow keys (Enter adds it) */
+body.kk-pos .kk-search-menu .kk-sr.ui-state-active {
+  margin: 0;
+  border: 0;
+  background: var(--brand-softer);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--brand-line);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-search-menu .kk-sr-item:not(.ui-state-disabled) .kk-sr:hover { background: var(--surface-2); }
+  body.kk-pos .kk-search-menu .kk-sr.ui-state-active:hover { background: var(--brand-softer); }
+}
+body.kk-pos .kk-sr-main { display: flex; flex: 1 1 auto; flex-direction: column; gap: 1px; min-width: 0; }
+body.kk-pos .kk-sr-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body.kk-pos .kk-sr-sku { font-size: 11px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+body.kk-pos .kk-sr-sku:empty { display: none; }
+body.kk-pos .kk-sr-stock {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.kk-pos .kk-sr-stock.is-out { background: #f6d9d6; color: #8c2926; }
+body.kk-pos .kk-sr-price {
+  flex: none;
+  min-width: 84px;
+  font-size: 13px;
+  font-weight: 750;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Out of stock (when the business does not allow selling without stock) */
+body.kk-pos .kk-search-menu .kk-sr-item.ui-state-disabled { opacity: 1; }
+body.kk-pos .kk-search-menu .kk-sr-item.ui-state-disabled .kk-sr { cursor: not-allowed; }
+body.kk-pos .kk-search-menu .kk-sr-item.ui-state-disabled .kk-sr-name,
+body.kk-pos .kk-search-menu .kk-sr-item.ui-state-disabled .kk-sr-price { color: var(--ink-4); }
+/* No match */
+body.kk-pos .kk-search-menu .kk-sr--empty { justify-content: space-between; cursor: default; }
+body.kk-pos .kk-sr-none { min-width: 0; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+body.kk-pos .kk-sr-add {
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--brand-line);
+  border-radius: 10px;
+  background: var(--brand-softer);
+  color: var(--brand);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s var(--ease), transform 0.12s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-sr-add:hover { background: var(--brand-soft); }
+}
+body.kk-pos .kk-sr-add:active { transform: scale(0.97); }
+body.kk-pos .kk-sr-add:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Phones: the SKU and stock stack under the name so the price keeps its room */
+@media (max-width: 479.98px) {
+  body.kk-pos .kk-search-menu .kk-sr { flex-wrap: wrap; row-gap: 3px; min-height: 52px; }
+  body.kk-pos .kk-sr-main { flex-basis: calc(100% - 100px); }
+  body.kk-pos .kk-sr-stock { order: 3; }
+  body.kk-pos .kk-sr-price { order: 2; min-width: 0; }
+}
