@@ -23,7 +23,6 @@
         </span>
         <span class="kk-side-brand-text">
             <span class="kk-side-brand-name side-bar-heading" title="{{ $kk_side_name }}">{{ $kk_side_name }}</span>
-            <span class="kk-side-brand-status"><span class="kk-side-brand-dot"></span>@lang('lang_v1.kk_sidebar_online')</span>
         </span>
     </a>
 

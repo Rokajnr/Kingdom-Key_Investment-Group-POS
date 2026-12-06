@@ -1958,7 +1958,6 @@ return [
     'kk_chart_sku' => 'SKU',
     'kk_chart_units' => 'Units sold',
     'kk_chart_category' => 'Category',
-    'kk_sidebar_online' => 'Online',
     'pos_toast_added' => ':name added to the sale.',
     'pos_toast_added_more' => ':name added - :qty in the sale.',
     'kk_sidebar_home' => ':name - go to the dashboard',

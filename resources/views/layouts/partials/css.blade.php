@@ -81,20 +81,6 @@
         -webkit-box-orient: vertical;
         overflow-wrap: anywhere;
     }
-    .kk-side-brand-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        color: rgba(255, 255, 255, 0.72);
-    }
-    .kk-side-brand-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #4ade80;
-        box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
-    }
     #side-bar a svg, #side-bar a i {
         color: #9ca3af;
     }
