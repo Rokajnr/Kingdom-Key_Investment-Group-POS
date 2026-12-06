@@ -1979,6 +1979,9 @@ class SellPosController extends Controller
                 'u.short_name as unit'
             )
                 ->with(['media', 'group_prices'])
+                // Products that can be sold first, out-of-stock ones last, each A-Z,
+                // so the best grid positions are not spent on faded tiles
+                ->orderByRaw('CASE WHEN p.enable_stock = 1 AND COALESCE(VLD.qty_available, 0) <= 0 THEN 1 ELSE 0 END ASC')
                 ->orderBy('p.name', 'asc')
                 ->paginate(50);
 
