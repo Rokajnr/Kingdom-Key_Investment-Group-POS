@@ -1,4 +1,4 @@
-<div class="modal-dialog modal-lg" role="document">
+<div class="modal-dialog modal-lg kk-register-tables" role="document">
   <div class="modal-content">
     {!! Form::open(['url' => action([\App\Http\Controllers\CashRegisterController::class, 'postCloseRegister']), 'method' => 'post' ]) !!}
 
@@ -104,3 +104,4 @@
     {!! Form::close() !!}
   </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
+@include('cash_register.partials.kk_phone_tables')

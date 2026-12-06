@@ -242,7 +242,7 @@
         	@endif
         @endforeach
 		<div class="input-group input-number">
-			<span class="input-group-btn !tw-hidden md:!tw-table-cell"><button type="button" aria-label="{{ __('lang_v1.pos_decrease_qty', ['name' => $product->product_name]) }}" class="btn quantity-down!tw-text-red-600 active:tw-scale-95 tw-transition-transform !tw-border-slate-300 !tw-px-3 tw-inline-flex tw-items-center tw-justify-center tw-leading-none"><i class="fa fa-minus"></i></button></span>
+			<span class="input-group-btn !tw-hidden md:!tw-table-cell"><button type="button" aria-label="{{ __('lang_v1.pos_decrease_qty', ['name' => $product->product_name]) }}" class="btn quantity-down !tw-text-red-600 active:tw-scale-95 tw-transition-transform !tw-border-slate-300 !tw-px-3 tw-inline-flex tw-items-center tw-justify-center tw-leading-none"><i class="fa fa-minus"></i></button></span>
 			<input type="text" data-min="1" inputmode="decimal" aria-label="{{ __('lang_v1.pos_quantity_of', ['name' => $product->product_name]) }}"
 				class="form-control pos_quantity input_number mousetrap input_quantity tw-text-center tw-font-bold !tw-w-full md:!tw-w-auto"
 				value="{{@format_quantity($product->quantity_ordered)}}" name="products[{{$row_count}}][quantity]" data-allow-overselling="@if(empty($pos_settings['allow_overselling'])){{'false'}}@else{{'true'}}@endif"
@@ -260,7 +260,7 @@
 					data-msg_max_default="@lang('validation.custom-messages.quantity_not_available', ['qty'=> $product->formatted_qty_available, 'unit' => $product->unit  ])"
 				@endif
 			>
-			<span class="input-group-btn !tw-hidden md:!tw-table-cell"><button type="button" aria-label="{{ __('lang_v1.pos_increase_qty', ['name' => $product->product_name]) }}" class="btn quantity-up!tw-text-emerald-600 active:tw-scale-95 tw-transition-transform !tw-border-slate-300 !tw-px-3 tw-inline-flex tw-items-center tw-justify-center tw-leading-none"><i class="fa fa-plus"></i></button></span>
+			<span class="input-group-btn !tw-hidden md:!tw-table-cell"><button type="button" aria-label="{{ __('lang_v1.pos_increase_qty', ['name' => $product->product_name]) }}" class="btn quantity-up !tw-text-emerald-600 active:tw-scale-95 tw-transition-transform !tw-border-slate-300 !tw-px-3 tw-inline-flex tw-items-center tw-justify-center tw-leading-none"><i class="fa fa-plus"></i></button></span>
 		</div>
 		
 		<input type="hidden" name="products[{{$row_count}}][product_unit_id]" value="{{$product->unit_id}}">

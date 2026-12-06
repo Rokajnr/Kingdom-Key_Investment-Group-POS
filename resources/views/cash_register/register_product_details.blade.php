@@ -6,7 +6,7 @@
       <tr>
         <th>#</th>
         <th>@lang('product.sku')</th>
-        <th>@lang('sale.product')</th>
+        <th data-kk-title>@lang('sale.product')</th>
         <th>@lang('sale.qty')</th>
         <th>@lang('sale.total_amount')</th>
       </tr>
