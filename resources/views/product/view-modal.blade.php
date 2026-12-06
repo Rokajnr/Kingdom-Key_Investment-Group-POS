@@ -109,8 +109,11 @@
       				</div>
 	      		</div>
       			<div class="col-sm-3 col-md-3 invoice-col">
-      				<div class="thumbnail">
-      					<img src="{{$product->image_url}}" alt="Product image">
+      				<div class="kk-product-photo">
+      					@if(!empty($product->image))
+      					<img src="{{$product->image_url}}" alt="{{ $product->name }}" onerror="this.remove()">
+      					@endif
+      					<span class="kk-product-photo-empty"><x-kk.icon name="image" size="28" /><span>@lang('lang_v1.kk_no_photo')</span></span>
       				</div>
       			</div>
       		</div>

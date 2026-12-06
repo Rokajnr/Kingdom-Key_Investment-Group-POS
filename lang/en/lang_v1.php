@@ -1873,6 +1873,7 @@ return [
     'kk_dash_att_shipments' => 'Pending shipments',
     'kk_dash_att_clear_title' => 'Nothing needs attention',
     'kk_dash_att_none' => 'All clear: :items',
+    'kk_no_photo' => 'No photo',
     'kk_dash_att_clear_text' => 'Payments, stock and orders are up to date.',
     'kk_dash_due_sub' => 'Due in the next 7 days or overdue',
     'kk_dash_stock_sub' => 'At or below the alert quantity',

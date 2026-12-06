@@ -698,6 +698,13 @@ body.kk-admin .kk-foot-list { display: grid; grid-template-columns: repeat(auto-
 body.kk-admin .kk-foot-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 body.kk-admin .kk-foot-item > dt { color: var(--ink-3); font-size: 12px; font-weight: 500; line-height: 1.3; }
 body.kk-admin .kk-foot-item > dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* Product photo in the product view: a capped square; with no photo (or one that fails to load) a small "No photo" tile */
+body.kk-admin .kk-product-photo { width: 100%; max-width: 240px; }
+body.kk-admin .kk-product-photo > img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); }
+body.kk-admin .kk-product-photo:has(> img) > .kk-product-photo-empty { display: none; }
+body.kk-admin .kk-product-photo-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 112px; height: 112px; border: 1px dashed var(--line-strong); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink-3); font-size: 12.5px; font-weight: 500; }
+body.kk-admin .kk-product-photo-empty > svg { color: var(--ink-4); }
+
 /* Code columns (invoice, reference, SKU; common.js adds kk-code) stay on one line:
    "KK-24254" must not break after its hyphen */
 body.kk-admin :is(#scrollable-container, .modal) table.dataTable > tbody > tr > td.kk-code { white-space: nowrap; }
