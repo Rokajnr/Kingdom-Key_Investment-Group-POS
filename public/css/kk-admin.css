@@ -724,7 +724,7 @@ body.kk-admin .kk-sell-items-total > p { margin: 0; }
 body.kk-admin .kk-sell-items-total span { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 body.kk-admin .kk-sell-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 10px; padding-bottom: 10px; color: var(--ink-3); font-size: 13.5px; }
 body.kk-admin .kk-sell-sum > b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (min-width: 992px) { body.kk-admin .col-md-4.kk-sell-sum { width: calc(33.33333% - 30px); margin: 26px 15px 0; padding: 9px 12px; border-radius: var(--radius-control); background: var(--surface-2); } }
+@media (min-width: 992px) { body.kk-admin .col-md-4.kk-sell-sum { width: calc(33.33333% - 30px); margin: 26px 15px 0; padding: 9px 12px; border-radius: var(--radius-control); background: var(--surface-2); } body.kk-admin .col-md-4.col-md-offset-4.kk-sell-sum { margin-left: calc(33.33333% + 15px); } }
 body.kk-admin .kk-sell-sum-total { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
 body.kk-admin .kk-sell-sum-total > span { color: var(--ink-2); font-size: 15px; font-weight: 600; }
 body.kk-admin .kk-sell-sum-total > b { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
