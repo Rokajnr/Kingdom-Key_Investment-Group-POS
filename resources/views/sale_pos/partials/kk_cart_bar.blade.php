@@ -5,6 +5,13 @@
     on the page.
 --}}
 <div class="kk-sheet-backdrop" data-kk-cart-close hidden></div>
+{{-- "Ndola Lime added to the sale." after each add, as in the prototype; filled by pos_layout_script --}}
+<div class="kk-toast no-print" id="kk_toast" role="status" aria-live="polite"
+    data-label-added="@lang('lang_v1.pos_toast_added')"
+    data-label-more="@lang('lang_v1.pos_toast_added_more')">
+    <svg class="kk-toast-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+    <span class="kk-toast-text" data-kk-toast-text></span>
+</div>
 <div class="kk-paybar no-print" id="kk_cart_bar"
     data-label-empty="@lang('lang_v1.pos_no_items_yet')"
     data-label-one="@lang('lang_v1.pos_cart_item_one')"

@@ -1904,5 +1904,7 @@ return [
     'kk_chart_m' => 'm',
     'kk_chart_aria' => 'Sales chart. The same figures are in the table below the chart.',
     'kk_sidebar_online' => 'Online',
+    'pos_toast_added' => ':name added to the sale.',
+    'pos_toast_added_more' => ':name added - :qty in the sale.',
     'kk_sidebar_home' => ':name - go to the dashboard',
 ];

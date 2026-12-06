@@ -3,8 +3,9 @@
     featured_products. pos.js adds the product on click of div.product_box using
     data-variation_id; keep both. Out-of-stock cards keep product_out_of_stock.
 
-    The photo fills the top; without one, the product's initials sit on a soft
-    tint of its category colour. Stock and SKU share one quiet line under the name.
+    Text only, no photo, so more products fit on screen: a thin strip in the
+    category colour on the leading edge, the name, then stock and SKU on one
+    quiet line, then the price and the add button.
 
     Expects: $kk_variation_id, $kk_name, $kk_title, $kk_sku, $kk_category_id,
     $kk_enable_stock, $kk_qty, $kk_alert_qty, $kk_unit, $kk_image, $kk_price (null to hide)
@@ -21,26 +22,16 @@
             ? number_format((float) $kk_qty, 0, '', session('currency')['thousand_separator'] ?? ',')
             : app(\App\Utils\Util::class)->num_f($kk_qty, false, null, true);
     }
-    // "NPK 50KGs" -> "N5", "Ndola Lime" -> "NL"
-    $kk_words = preg_split('/[^\pL\pN]+/u', (string) $kk_name, -1, PREG_SPLIT_NO_EMPTY);
-    $kk_initials = mb_strtoupper(mb_substr($kk_words[0] ?? '?', 0, 1) . (isset($kk_words[1]) ? mb_substr($kk_words[1], 0, 1) : mb_substr($kk_words[0] ?? '', 1, 1)));
 @endphp
 <div class="col-md-3 col-xs-4 no-print kk-card-col">
     <div class="product_box kk-card kk-tone-{{ $kk_tone }} @if ($kk_is_out) product_out_of_stock is-out @endif @if ($kk_is_low) is-low @endif"
         data-variation_id="{{ $kk_variation_id }}" role="button" tabindex="0" title="{{ $kk_title }}">
-        <span class="kk-card-media @if (!empty($kk_image)) has-image @endif">
-            @if (!empty($kk_image))
-                <img src="{{ $kk_image }}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-image');this.remove();">
-            @endif
-            <span class="kk-card-initials" aria-hidden="true">{{ $kk_initials }}</span>
-            @if ($kk_is_out)
-                <span class="kk-card-flag">@lang('lang_v1.pos_out_of_stock')</span>
-            @endif
-        </span>
         <span class="kk-card-body">
             <span class="kk-card-name">{{ $kk_name }}</span>
             <span class="kk-card-meta">
-                @if ($kk_enable_stock && !$kk_is_out)
+                @if ($kk_is_out)
+                    <span class="kk-stock is-out">@lang('lang_v1.pos_out_of_stock')</span>
+                @elseif ($kk_enable_stock)
                     <span class="kk-stock @if ($kk_is_low) is-low @endif">
                         {{ $kk_is_low ? __('lang_v1.pos_left_in_stock', ['qty' => $kk_qty_text]) : __('lang_v1.pos_in_stock', ['qty' => $kk_qty_text]) }}
                     </span>

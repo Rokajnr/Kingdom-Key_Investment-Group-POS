@@ -106,6 +106,60 @@
         if (pay) pay.focus();
     }
 
+    /* ---------- "Added to the sale" toast ----------------------------------
+       pos.js adds every product through pos_product_row() (tap, search, barcode,
+       weighing scale). Mark that an add is on its way; when the cart next shows
+       more of a product, name it in a short toast. Typing a quantity in the cart
+       does not go through pos_product_row, so it stays quiet. */
+    var toastEl = document.getElementById('kk_toast');
+    var toastTimer = null;
+    var addPendingUntil = 0;
+    var lastInCart = null;
+
+    if (typeof window.pos_product_row === 'function') {
+        var origPosProductRow = window.pos_product_row;
+        window.pos_product_row = function() {
+            addPendingUntil = Date.now() + 10000;
+            return origPosProductRow.apply(this, arguments);
+        };
+    }
+
+    function showToast(text) {
+        if (!toastEl) return;
+        toastEl.querySelector('[data-kk-toast-text]').textContent = text;
+        toastEl.classList.remove('is-visible');
+        void toastEl.offsetWidth;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { toastEl.classList.remove('is-visible'); }, 2400);
+    }
+
+    function announceAdds(rows, inCart) {
+        var previous = lastInCart;
+        lastInCart = inCart;
+        if (!previous || !toastEl || Date.now() > addPendingUntil) return;
+        var addedId = null;
+        Object.keys(inCart).forEach(function(id) {
+            if (inCart[id] > (previous[id] || 0)) addedId = id;
+        });
+        if (!addedId) return;
+        addPendingUntil = 0;
+        var name = '';
+        rows.forEach(function(row) {
+            var idEl = row.querySelector('.row_variation_id');
+            var nameEl = row.querySelector('td .tw-font-semibold');
+            if (idEl && idEl.value === addedId && nameEl && !name) {
+                var copy = nameEl.cloneNode(true);
+                $(copy).find('i').remove();
+                name = copy.textContent.replace(/\s+/g, ' ').trim();
+            }
+        });
+        if (!name) return;
+        var qty = Math.round(inCart[addedId] * 100) / 100;
+        var label = qty > 1 ? toastEl.getAttribute('data-label-more') : toastEl.getAttribute('data-label-added');
+        showToast(label.replace(':name', name).replace(':qty', qty));
+    }
+
     /* ---------- Current sale summary ---------------------------------------- */
     var lastRowCount = null;
 
@@ -181,6 +235,7 @@
             if (!idEl) return;
             inCart[idEl.value] = (inCart[idEl.value] || 0) + (qtyEl ? readQty(qtyEl) : 1);
         });
+        announceAdds(rows, inCart);
         $all('.kk-card[data-variation_id]').forEach(function(card) {
             var qty = inCart[card.getAttribute('data-variation_id')] || 0;
             card.classList.toggle('is-in-cart', qty > 0);
