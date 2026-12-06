@@ -81,13 +81,13 @@ class AdminlteCustomPresenter extends Presenter
     {
         $open = $item->hasActiveOnChild();
 
+        // One chevron pointing to the inline end; CSS turns it down when the group is open.
         $dropdownToggle = '<a href="#" role="button" aria-expanded="' . ($open ? 'true' : 'false') . '" class="drop_down kk-nav-item' . $this->getActiveStateOnChild($item) . '" ' . $item->getAttributes() . '>' .
             $this->formatIcon($item->icon) . '<span class="kk-nav-text">' . $item->title . '</span>' .
-            '<svg aria-hidden="true" class="svg kk-nav-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">' . $this->getArray($item) .
-            '</svg>' .
+            '<svg aria-hidden="true" class="kk-nav-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6" /></svg>' .
             '</a>';
 
-        return '<div class="kk-nav-group">' . $dropdownToggle . $this->getChildMenuItems($item) . '</div>' . PHP_EOL;
+        return '<div class="kk-nav-group' . ($open ? ' is-open' : '') . '">' . $dropdownToggle . $this->getChildMenuItems($item) . '</div>' . PHP_EOL;
     }
 
     /**
@@ -113,9 +113,9 @@ class AdminlteCustomPresenter extends Presenter
             return '';
         }
 
-        // display stays inline: common.js opens and closes .chiled with slideToggle.
-        $displayStyle = $item->hasActiveOnChild() ? 'block' : 'none';
-        $children = '<div class="chiled kk-nav-sub" style="display:' . $displayStyle . '">';
+        // Open/closed is the group's is-open class (common.js); kk-admin.css animates the height.
+        // The inner wrapper is what the grid row clips, so it carries the padding.
+        $children = '<div class="chiled kk-nav-sub"><div class="kk-nav-sub-inner">';
 
         foreach ($item->getChilds() as $child) {
             $active = $child->isActive();
@@ -124,7 +124,7 @@ class AdminlteCustomPresenter extends Presenter
                 '</a>' . PHP_EOL;
         }
 
-        return $children . '</div>';
+        return $children . '</div></div>';
     }
 
     /**
@@ -143,14 +143,5 @@ class AdminlteCustomPresenter extends Presenter
         $html = strpos($icon, '<svg') !== false ? $icon : '<i class="' . e($icon) . '"></i>';
 
         return '<span class="kk-nav-icon" aria-hidden="true">' . $html . '</span>';
-    }
-
-    public function getArray($item)
-    {
-        if ($item->hasActiveOnChild()) {
-            return '<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 9l6 6l6 -6" />';
-        }
-
-        return '<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 6l-6 6l6 6" />';
     }
 }

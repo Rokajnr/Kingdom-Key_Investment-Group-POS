@@ -1603,6 +1603,7 @@ body.kk-admin .kk-rail {
   --rail-active: rgba(255, 255, 255, 0.13);
   --rail-line: rgba(255, 255, 255, 0.12);
   --rail-accent: color-mix(in srgb, var(--theme-700, #067647) 30%, #ffffff);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   gap: 12px;
   padding: 14px 12px 0;
   color: var(--rail-ink);
@@ -1610,6 +1611,14 @@ body.kk-admin .kk-rail {
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.07);
 }
 body.kk-admin .kk-rail.small-view-side-active { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+/* Phone/tablet drawer slides in from the edge (opened by .small-view-button in common.js).
+   Closing is instant: the scrim's quick fade carries it. */
+@media (max-width: 1023.98px) {
+  body.kk-admin .kk-rail.small-view-side-active { transition: transform 300ms var(--ease-drawer); }
+  @starting-style {
+    body.kk-admin .kk-rail.small-view-side-active { transform: translateX(-100%); }
+  }
+}
 
 /* Brand: logo tile + business name */
 body.kk-admin .kk-side-brand {
@@ -1674,7 +1683,7 @@ body.kk-admin .kk-rail-search {
   border: 1px solid var(--rail-line);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.07);
-  transition: background 0.16s var(--ease), border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 body.kk-admin .kk-rail-search:hover { background: rgba(255, 255, 255, 0.1); }
 body.kk-admin .kk-rail-search:focus-within {
@@ -1755,7 +1764,7 @@ body.kk-admin .kk-nav-item {
   font-weight: 500;
   line-height: 1.3;
   text-decoration: none;
-  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+  transition: background-color 120ms ease, color 120ms ease;
 }
 body.kk-admin .kk-nav-item:hover { background: var(--rail-hover); color: var(--rail-ink); }
 body.kk-admin .kk-nav-item:focus { color: var(--rail-ink); text-decoration: none; outline: none; }
@@ -1782,14 +1791,37 @@ body.kk-admin .kk-nav-item:hover .kk-nav-icon { opacity: 1; }
 body.kk-admin .kk-nav-icon svg { width: 19px; height: 19px; color: currentColor; }
 body.kk-admin .kk-nav-icon i { width: auto; height: auto; font-size: 16px; color: currentColor; }
 body.kk-admin .kk-nav-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-body.kk-admin .kk-nav-chevron { flex: none; width: 16px; height: 16px; color: var(--rail-ink-3); transition: color 0.16s var(--ease); }
-body.kk-admin .drop_down[aria-expanded="true"] .kk-nav-chevron,
+body.kk-admin .kk-nav-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--rail-ink-3);
+  transition: transform 200ms var(--ease-out), color 120ms ease;
+}
+body.kk-admin .kk-nav-group.is-open > .drop_down .kk-nav-chevron { transform: rotate(90deg); color: var(--rail-ink); }
 body.kk-admin .kk-nav-item:hover .kk-nav-chevron { color: var(--rail-ink); }
 [dir="rtl"] body.kk-admin .kk-nav-chevron { transform: scaleX(-1); }
+[dir="rtl"] body.kk-admin .kk-nav-group.is-open > .drop_down .kk-nav-chevron { transform: scaleX(-1) rotate(90deg); }
 
 /* Sub-menu: indented under a faint guide line; the current page gets a dot on the line */
-body.kk-admin .kk-nav-sub { position: relative; margin: 2px 0 6px; padding-inline-start: 44px; }
-body.kk-admin .kk-nav-sub::before {
+/* Height animates via the grid row (0fr to 1fr): a measured-height accordion with no JS,
+   interruptible. Opening is a touch slower than closing. visibility keeps closed links
+   out of the tab order once the row has shut. */
+body.kk-admin .kk-nav-sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 180ms var(--ease-out), visibility 0s linear 180ms;
+}
+body.kk-admin .kk-nav-group.is-open > .kk-nav-sub {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 240ms var(--ease-out), visibility 0s;
+}
+body.kk-admin .kk-nav-sub-inner { position: relative; min-height: 0; overflow: hidden; padding-inline-start: 44px; }
+body.kk-admin .kk-nav-sub-inner > .kk-nav-subitem:first-child { margin-top: 2px; }
+body.kk-admin .kk-nav-sub-inner > .kk-nav-subitem:last-child { margin-bottom: 6px; }
+body.kk-admin .kk-nav-sub-inner::before {
   content: "";
   position: absolute;
   inset-inline-start: 21px;
@@ -1809,7 +1841,7 @@ body.kk-admin .kk-nav-subitem {
   font-size: 13px;
   line-height: 1.3;
   text-decoration: none;
-  transition: background 0.16s var(--ease), color 0.16s var(--ease);
+  transition: background-color 120ms ease, color 120ms ease;
 }
 body.kk-admin .kk-nav-subitem:hover { background: rgba(255, 255, 255, 0.06); color: var(--rail-ink); }
 body.kk-admin .kk-nav-subitem:focus { color: var(--rail-ink); text-decoration: none; outline: none; }
@@ -1828,8 +1860,15 @@ body.kk-admin .kk-nav-subitem.is-active::before {
   transform: translateY(-50%);
 }
 
+/* Reduced motion: colours still change, nothing moves. The drawer fades instead of sliding;
+   sub-menus and the chevron switch at once. */
 @media (prefers-reduced-motion: reduce) {
-  body.kk-admin :is(.kk-nav-item, .kk-nav-subitem, .kk-rail-search, .kk-nav-chevron) { transition: none; }
+  body.kk-admin :is(.kk-nav-sub, .kk-nav-group.is-open > .kk-nav-sub) { transition: none; }
+  body.kk-admin .kk-nav-chevron { transition: color 120ms ease; }
+  body.kk-admin .kk-rail.small-view-side-active { transition: opacity 200ms ease; }
+  @starting-style {
+    body.kk-admin .kk-rail.small-view-side-active { transform: none; opacity: 0; }
+  }
 }
 
 /* ==========================================================================

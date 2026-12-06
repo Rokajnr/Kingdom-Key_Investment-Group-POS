@@ -1224,53 +1224,46 @@ $(function () {
     });
 
     // --- Sidebar dropdown toggle ---
+    // Open/closed is a class: kk-admin.css animates the height and turns the chevron with
+    // transitions, so a second click mid-way reverses smoothly instead of queueing.
     $(document).on('click', '.drop_down', function (event) {
         event.preventDefault();
-        var $chiled = $(this).next('.chiled');
-        $('.chiled').not($chiled).slideUp();
-        $('.drop_down').not(this).attr('aria-expanded', 'false');
-        $(this).attr('aria-expanded', $chiled.is(':visible') ? 'false' : 'true');
-        $chiled.slideToggle(function () {
-            $('.svg').each(function () {
-                var $currentSvgElement = $(this);
-                if ($currentSvgElement.closest('.drop_down').next('.chiled').is(':visible')) {
-                    $currentSvgElement.html(
-                        '<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 9l6 6l6 -6" />'
-                    );
-                } else {
-                    $currentSvgElement.html(
-                        '<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 6l-6 6l6 6" />'
-                    );
-                }
-            });
-        });
+        var $group = $(this).closest('.kk-nav-group');
+        var open = !$group.hasClass('is-open');
+        $('.kk-nav-group.is-open').not($group).removeClass('is-open')
+            .children('.drop_down').attr('aria-expanded', 'false');
+        $group.toggleClass('is-open', open);
+        $(this).attr('aria-expanded', open ? 'true' : 'false');
     });
 
     // --- Sidebar mobile open / overlay close ---
     $(document).on('click', '.small-view-button', function () {
+        // The drawer slides in with CSS (kk-admin.css); the scrim fades in step with it
         $('.side-bar').addClass('small-view-side-active');
-        $('.overlay').fadeIn('slow');
+        $('.overlay').stop(true).fadeIn(300);
     });
 
     $(document).on('click', '.overlay', function () {
-        $('.overlay').fadeOut('slow');
+        $('.overlay').stop(true).fadeOut(150);
         $('.side-bar').removeClass('small-view-side-active');
     });
 
     // --- Sidebar responsive resize ---
     $(window).on('resize', function () {
-        if ($(window).width() >= 992) {
-            $('.overlay').fadeOut('slow');
+        // 1024 = Tailwind lg, where the rail is always shown
+        if ($(window).width() >= 1024) {
+            $('.overlay').stop(true).fadeOut(150);
             $('.side-bar').removeClass('small-view-side-active');
         }
         if ($('.side-bar').hasClass('small-view-side-active')) {
-            $('.overlay').fadeIn('slow');
+            $('.overlay').stop(true).fadeIn(300);
         }
     });
 
     // --- Sidebar collapse toggle ---
     $(document).on('click', '.side-bar-collapse', function () {
-        $('.side-bar').toggle('slow');
+        // Instant: animating the rail's width reflows the whole page every frame
+        $('.side-bar').toggle();
     });
 });
 
