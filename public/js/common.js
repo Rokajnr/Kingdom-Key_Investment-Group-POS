@@ -423,6 +423,127 @@ $(document).ready(function () {
             },
         },
     });
+    /* ---------- Tables that fit (kk-admin.css, Sprint 2) ----------------------
+       Every list: no fixed-height scroll box inside the card (the page scrolls),
+       and the Responsive extension folds the less important columns into an
+       expandable row when the screen is narrow. A table keeps its own scrolling
+       if it is set up with kkKeepScroll: true or uses fixedColumns. */
+    var kkPriority = function(text) {
+        text = (text || '').toLowerCase();
+        if (/image|photo|picture/.test(text)) return 6;
+        if (/invoice|ref(erence)?\b|sku|^name$|product|contact id/.test(text)) return 1;
+        if (/return/.test(text)) return 4;
+        if (/(final |grand )?total|amount|payable|balance|due|price|stock|qty|quantity/.test(text)) return 2;
+        if (/status/.test(text)) return 3;
+        if (/customer|supplier|contact|business name|^name/.test(text)) return 3;
+        if (/date/.test(text)) return 4;
+        if (/action/.test(text)) return 5;
+        return null;
+    };
+    var kkWrap = function(original) {
+        var wrapped = function(options) {
+            if (this.length && $('body').hasClass('kk-admin') && options && typeof options === 'object' &&
+                !options.kkKeepScroll && !options.fixedColumns && !$.fn.dataTable.isDataTable(this[0])) {
+                delete options.scrollY;
+                delete options.scrollX;
+                delete options.scrollCollapse;
+                delete options.sScrollY;
+                delete options.sScrollX;
+                delete options.bScrollCollapse;
+                if (options.responsive === undefined) {
+                    // The row toggle goes on a lead column that never folds away: the
+                    // first key column (invoice, SKU, name...), else the first that is not Action.
+                    var $ths = this.first().find('thead tr:first > th');
+                    var lead = -1;
+                    $ths.each(function(i) {
+                        if (lead < 0 && kkPriority($(this).text().trim()) === 1) lead = i;
+                    });
+                    $ths.each(function(i) {
+                        if (lead < 0 && !/action/i.test($(this).text())) lead = i;
+                    });
+                    if (lead < 0) lead = 0;
+                    $ths.eq(lead).addClass('all');
+                    options.kkLead = lead;
+                    options.responsive = { details: { type: 'column', target: 'td.dtr-control' } };
+                }
+                this.each(function() {
+                    $(this).find('thead tr:first > th').each(function() {
+                        if (this.hasAttribute('data-priority')) return;
+                        var p = kkPriority($(this).text().trim());
+                        if (p) this.setAttribute('data-priority', p);
+                    });
+                    $(this).css('width', '100%');
+                });
+            }
+            return original.apply(this, arguments);
+        };
+        return $.extend(wrapped, original);
+    };
+    // Responsive 2.2 measures footer cells and fails when the footer has merged
+    // (colspan) cells, as most totals rows here do: measure those tables without it.
+    var kkResponsive = $.fn.dataTable && $.fn.dataTable.Responsive;
+    if (kkResponsive && !kkResponsive.prototype.kkSafe) {
+        var kkResizeAuto = kkResponsive.prototype._resizeAuto;
+        kkResponsive.prototype._resizeAuto = function() {
+            var settings = this.s.dt.settings()[0];
+            var foot = settings.nTFoot;
+            var merged = foot && this.s.dt.columns().footer().toArray().some(function(n) { return !n; });
+            if (merged) settings.nTFoot = null;
+            try {
+                return kkResizeAuto.apply(this, arguments);
+            } finally {
+                if (merged) settings.nTFoot = foot;
+            }
+        };
+        kkResponsive.prototype.kkSafe = true;
+    }
+    if ($.fn.DataTable && !$.fn.DataTable.kkWrapped) {
+        $.fn.DataTable = kkWrap($.fn.DataTable);
+        $.fn.dataTable = kkWrap($.fn.dataTable);
+        $.fn.DataTable.kkWrapped = $.fn.dataTable.kkWrapped = true;
+    }
+
+    // After each draw: right-align money columns, and show an empty state
+    $(document).on('draw.dt', function(e, settings) {
+        if (!$('body').hasClass('kk-admin')) return;
+        var api = new $.fn.dataTable.Api(settings);
+        var $table = $(api.table().node());
+        api.columns().every(function(i) {
+            var nodes = this.nodes().to$();
+            if (!nodes.length) return;
+            var money = nodes.filter(function() { return $(this).find('.display_currency, [data-orig-value]').length > 0; }).length;
+            if (money >= Math.ceil(nodes.length / 2)) {
+                nodes.addClass('kk-num');
+                $(this.header()).addClass('kk-num');
+                $(this.footer()).addClass('kk-num');
+            }
+        });
+        var $empty = $table.find('td.dataTables_empty');
+        if ($empty.length && !$empty.find('.kk-dt-empty').length) {
+            $empty.html('<span class="kk-dt-empty"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5 6 5h12l2.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z"/><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"/></svg><span>' + $('<div>').text($empty.text()).html() + '</span></span>');
+        }
+        $table.closest('.dataTables_wrapper').toggleClass('kk-dt-is-empty', settings.fnRecordsTotal() === 0);
+        if (settings.oInit.kkLead !== undefined && settings.responsive) {
+            api.column(settings.oInit.kkLead).nodes().to$().addClass('dtr-control');
+            if (!settings.kkToggleBound) {
+                settings.kkToggleBound = true;
+                // On a folded table the lead cell opens the row's details, not the row's own click action
+                $(api.table().body()).on('click', 'td.dtr-control', function(ev) {
+                    if ($table.hasClass('collapsed')) ev.stopPropagation();
+                });
+            }
+            // Measure again now that the page has formatted the money (it widens columns)
+            api.responsive.recalc();
+        }
+    });
+    // Tables in tabs and collapsed panels measure 0 wide while hidden: refit them when shown
+    $(document).on('shown.bs.tab shown.bs.modal shown.bs.collapse', function() {
+        $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+        if ($.fn.dataTable.tables({ visible: true, api: true }).responsive) {
+            $.fn.dataTable.tables({ visible: true, api: true }).responsive.recalc();
+        }
+    });
+
 
    
 

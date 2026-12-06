@@ -390,3 +390,251 @@ body.kk-admin .dataTables_processing.panel {
   body.kk-admin .kk-dt-toolbar,
   body.kk-admin .kk-dt-foot { display: none !important; }
 }
+
+/* ==========================================================================
+   Component kit (resources/views/components/kk/*). Colours come from the
+   business theme via the tokens above, so the kit works for any organisation.
+   ========================================================================== */
+body.kk-admin .kk-icon { flex: none; vertical-align: middle; }
+body.kk-admin .kk-link { color: var(--brand-bright); font-size: 13.5px; font-weight: 650; text-decoration: none; }
+body.kk-admin .kk-link:hover { color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Card */
+body.kk-admin .kk-c-card {
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+body.kk-admin .kk-c-card-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 0; }
+body.kk-admin .kk-c-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: var(--brand-bright);
+}
+body.kk-admin .kk-c-card-titles { flex: 1 1 auto; min-width: 0; }
+body.kk-admin .kk-c-card-title { margin: 0; color: var(--ink); font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+body.kk-admin .kk-c-card-sub { margin: 2px 0 0; color: var(--ink-3); font-size: 12.5px; }
+body.kk-admin .kk-c-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+body.kk-admin .kk-c-card-body { padding: 16px 20px 20px; }
+body.kk-admin .kk-c-card--flush .kk-c-card-body { padding: 12px 0 0; }
+body.kk-admin .kk-c-card-foot { padding: 12px 20px; border-top: 1px solid var(--line-soft); }
+
+/* Page header */
+body.kk-admin .kk-c-page-header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 22px 24px 6px; }
+body.kk-admin .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
+body.kk-admin .kk-c-page-title { margin: 0; color: var(--ink); font-size: 26px; font-weight: 760; letter-spacing: -0.02em; line-height: 1.2; }
+body.kk-admin .kk-c-page-sub { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
+body.kk-admin .kk-c-page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* KPI tile */
+body.kk-admin .kk-c-stat {
+  --tone: var(--brand-bright);
+  --tone-soft: var(--brand-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+}
+body.kk-admin a.kk-c-stat:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+body.kk-admin .kk-c-stat.kk-tone-amber { --tone: #a86d12; --tone-soft: #fbf0db; }
+body.kk-admin .kk-c-stat.kk-tone-red { --tone: #b23a37; --tone-soft: #f8e3e2; }
+body.kk-admin .kk-c-stat.kk-tone-blue { --tone: #2b67a8; --tone-soft: #e2edf8; }
+body.kk-admin .kk-c-stat.kk-tone-violet { --tone: #6b4b8a; --tone-soft: #eee7f5; }
+body.kk-admin .kk-c-stat.kk-tone-neutral { --tone: var(--ink-2); --tone-soft: var(--surface-3); }
+body.kk-admin .kk-c-stat-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.kk-admin .kk-c-stat-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--tone-soft); color: var(--tone); }
+body.kk-admin .kk-c-stat-label { overflow: hidden; color: var(--ink-3); font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+body.kk-admin .kk-c-stat-value {
+  color: var(--ink);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.kk-admin .kk-c-stat-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+body.kk-admin .kk-c-stat-delta { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-weight: 700; }
+body.kk-admin .kk-c-stat-delta.is-good { color: #1d7a4c; }
+body.kk-admin .kk-c-stat-delta.is-bad { color: var(--danger); }
+body.kk-admin .kk-c-stat-hint { color: var(--ink-3); }
+
+/* Badge */
+body.kk-admin .kk-c-badge {
+  --b-ink: var(--ink-2);
+  --b-bg: var(--surface-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--b-bg);
+  color: var(--b-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+body.kk-admin .kk-c-badge--dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+body.kk-admin .kk-c-badge--success { --b-ink: #17663f; --b-bg: #dff1e6; }
+body.kk-admin .kk-c-badge--warning { --b-ink: #7a4a00; --b-bg: #fbecd0; }
+body.kk-admin .kk-c-badge--danger { --b-ink: #8c2926; --b-bg: #f8dedd; }
+body.kk-admin .kk-c-badge--info { --b-ink: #1f5488; --b-bg: #dfeaf6; }
+body.kk-admin .kk-c-badge--brand { --b-ink: var(--brand-strong); --b-bg: var(--brand-soft); }
+
+/* Empty state */
+body.kk-admin .kk-c-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 16px; text-align: center; }
+body.kk-admin .kk-c-empty--compact { padding: 20px 12px; }
+body.kk-admin .kk-c-empty-art { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-bright); }
+body.kk-admin .kk-c-empty-title { margin: 0; color: var(--ink); font-size: 14.5px; font-weight: 700; }
+body.kk-admin .kk-c-empty-text { margin: 0; color: var(--ink-3); font-size: 13px; }
+body.kk-admin .kk-c-empty-actions { margin-top: 8px; }
+
+/* ==========================================================================
+   Tables (Sprint 2): one skin for every DataTables list
+   ========================================================================== */
+body.kk-admin #scrollable-container table.dataTable,
+body.kk-admin #scrollable-container .dataTables_scrollHead table {
+  margin: 0 !important;
+  border: 0 !important;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: var(--surface);
+  font-size: 13.5px;
+}
+body.kk-admin #scrollable-container table.dataTable > thead > tr > :is(th, td) {
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--surface-2) !important;
+  color: var(--ink-3) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle !important;
+}
+/* Dashboard cards wrap tables in a content-sized inline box inside a side-scroller,
+   which hides the real width from Responsive: make that box fill the card instead. */
+body.kk-admin #scrollable-container .tw-inline-block.tw-min-w-full:has(> .dataTables_wrapper) { display: block; width: 100%; }
+/* Room for the sort arrows so they never sit on the header text */
+body.kk-admin #scrollable-container table.dataTable > thead > tr > :is(.sorting, .sorting_asc, .sorting_desc, .sorting_asc_disabled, .sorting_desc_disabled) { padding-right: 28px !important; }
+body.kk-admin #scrollable-container table.dataTable > thead > tr > :is(th, td):first-child { border-start-start-radius: 12px; }
+body.kk-admin #scrollable-container table.dataTable > thead > tr > :is(th, td):last-child { border-start-end-radius: 12px; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr > td {
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line-soft) !important;
+  background: transparent !important;
+  color: var(--ink);
+  vertical-align: middle !important;
+  white-space: nowrap;
+}
+body.kk-admin #scrollable-container table.dataTable > tbody > tr:nth-of-type(odd) > td { background: transparent !important; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr:hover > td { background: var(--brand-softer) !important; }
+body.kk-admin #scrollable-container table.dataTable > tfoot > tr > :is(th, td) {
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  background: var(--surface-2) !important;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+body.kk-admin #scrollable-container table.dataTable .kk-num { text-align: end !important; font-variant-numeric: tabular-nums; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr > td.dataTables_empty {
+  padding: 36px 16px !important;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: normal;
+}
+/* Sort arrows: quieter */
+body.kk-admin #scrollable-container table.dataTable thead :is(.sorting, .sorting_asc, .sorting_desc)::after,
+body.kk-admin #scrollable-container table.dataTable thead :is(.sorting, .sorting_asc, .sorting_desc)::before { opacity: 0.35; }
+body.kk-admin #scrollable-container table.dataTable thead :is(.sorting_asc, .sorting_desc) { color: var(--ink) !important; }
+
+/* Status labels inside tables become tinted pills with readable text */
+body.kk-admin #scrollable-container :is(table, .modal) .label {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  background: var(--surface-3) !important;
+  color: var(--ink-2) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1;
+  white-space: nowrap;
+}
+body.kk-admin #scrollable-container :is(table, .modal) .label:is(.bg-light-green, .bg-green, .label-success) { background: #dff1e6 !important; color: #17663f !important; }
+body.kk-admin #scrollable-container :is(table, .modal) .label:is(.bg-yellow, .bg-orange, .label-warning) { background: #fbecd0 !important; color: #7a4a00 !important; }
+body.kk-admin #scrollable-container :is(table, .modal) .label:is(.bg-red, .label-danger) { background: #f8dedd !important; color: #8c2926 !important; }
+body.kk-admin #scrollable-container :is(table, .modal) .label:is(.bg-aqua, .bg-info, .bg-blue, .bg-light-blue, .label-info, .bg-primary, .label-primary) { background: #dfeaf6 !important; color: #1f5488 !important; }
+body.kk-admin #scrollable-container :is(table, .modal) .label.label-round { width: 22px; padding: 0 !important; justify-content: center; }
+
+/* Responsive tables: the row toggle and the folded-away details.
+   The toggle sits on the table's lead column (.dtr-control, set in common.js),
+   so the vendor's circle on the first cell is switched off. */
+body.kk-admin #scrollable-container table.dataTable.dtr-inline.collapsed > tbody > tr > :is(td, th):first-child:not(.dtr-control) { padding-left: 12px; cursor: auto; }
+body.kk-admin #scrollable-container table.dataTable.dtr-inline.collapsed > tbody > tr > :is(td, th):first-child:not(.dtr-control)::before { display: none !important; }
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control { position: relative; padding-inline-start: 36px !important; cursor: pointer; }
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before {
+  position: absolute !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  content: "+" !important;
+  top: 50% !important;
+  left: 10px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -9px !important;
+  border: 1.5px solid var(--line-strong) !important;
+  border-radius: 6px !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  color: var(--ink-2) !important;
+  font: 700 13px/15px system-ui, sans-serif !important;
+  text-align: center;
+  text-indent: 0 !important;
+}
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::before {
+  content: "\2212" !important;
+  border-color: var(--brand) !important;
+  background: var(--brand) !important;
+  color: #fff !important;
+}
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child > td.child { padding: 4px 12px 12px 36px !important; background: var(--brand-softer) !important; white-space: normal; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 20px; width: 100%; margin: 0; padding: 0; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details > li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0 !important; border-bottom: 1px solid var(--line-soft) !important; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-title { color: var(--ink-3); font-size: 12px; font-weight: 650; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-data { color: var(--ink); text-align: end; }
+
+@media (pointer: coarse) {
+  body.kk-admin #scrollable-container table.dataTable > tbody > tr > td { padding-top: 12px !important; padding-bottom: 12px !important; }
+}
+
+/* Empty tables: a quiet message; no export buttons or pager for zero rows */
+body.kk-admin .kk-dt-empty { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ink-3); font-size: 13.5px; font-weight: 600; }
+body.kk-admin .kk-dt-empty svg { box-sizing: content-box; padding: 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-bright); }
+body.kk-admin .kk-dt-is-empty .dt-buttons,
+body.kk-admin .kk-dt-is-empty .kk-dt-foot,
+body.kk-admin .kk-dt-is-empty .dataTables_info,
+body.kk-admin .kk-dt-is-empty .dataTables_paginate { display: none !important; }
