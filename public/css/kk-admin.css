@@ -705,6 +705,29 @@ body.kk-admin .kk-product-photo:has(> img) > .kk-product-photo-empty { display: 
 body.kk-admin .kk-product-photo-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 112px; height: 112px; border: 1px dashed var(--line-strong); border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink-3); font-size: 12.5px; font-weight: 500; }
 body.kk-admin .kk-product-photo-empty > svg { color: var(--ink-4); }
 
+/* Add sale (sell/create): location picker in the page header, search above the products, quiet figure rows, one loud total */
+body.kk-admin .kk-sell-location { width: 280px; max-width: 100%; }
+body.kk-admin .kk-sell-location > .form-control { height: var(--h-field); }
+@media (max-width: 639px) { body.kk-admin .kk-c-page-actions:has(> .kk-sell-location) { width: 100%; } body.kk-admin .kk-sell-location { width: 100%; } }
+body.kk-admin .kk-sell-form .input-group:not(:has(> .input-group-addon, > .input-group-btn)) > .form-control { border-radius: var(--radius-control); }
+body.kk-admin .kk-sell-search { margin-bottom: 4px; }
+body.kk-admin .kk-sell-search .form-group { margin-bottom: 12px; }
+body.kk-admin .kk-sell-products .direct-sell-product-table { margin-bottom: 0; }
+body.kk-admin .kk-sell-items-total { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 24px; margin: 0 0 8px; padding: 10px 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+body.kk-admin .kk-sell-items-total > p { margin: 0; }
+body.kk-admin .kk-sell-items-total span { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+body.kk-admin .kk-sell-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; color: var(--ink-3); font-size: 13.5px; }
+body.kk-admin .kk-sell-sum > b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (min-width: 992px) { body.kk-admin .col-md-4.kk-sell-sum { margin-top: 26px; padding: 9px 12px; border-radius: var(--radius-control); background: var(--surface-2); } }
+body.kk-admin .kk-sell-sum-total { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
+body.kk-admin .kk-sell-sum-total > span { color: var(--ink-2); font-size: 15px; font-weight: 600; }
+body.kk-admin .kk-sell-sum-total > b { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+body.kk-admin .kk-sell-sum-change { margin-top: 8px; border-top: 1px solid var(--line); }
+body.kk-admin .kk-sell-sum-change > b { font-size: 18px; }
+body.kk-admin .kk-sell-form #toggle_additional_expense { margin: 4px 0 12px; }
+body.kk-admin .kk-sell-form #additional_expenses_div .table { margin-bottom: 8px; }
+body.kk-admin .kk-sell-form .kk-form-actions { margin-top: 8px; }
+
 /* Code columns (invoice, reference, SKU; common.js adds kk-code) stay on one line:
    "KK-24254" must not break after its hyphen */
 body.kk-admin :is(#scrollable-container, .modal) table.dataTable > tbody > tr > td.kk-code { white-space: nowrap; }

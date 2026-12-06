@@ -23,35 +23,32 @@
 @section('content')
 <!-- Content Header (Page header) -->
 <section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">{{$title}}</h1>
+    <x-kk.page-header :title="$title">
+        @if(count($business_locations) > 0)
+        <x-slot:actions>
+            <div class="input-group kk-sell-location">
+                <span class="input-group-addon">
+                    <i class="fa fa-map-marker"></i>
+                </span>
+            {!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
+            'id' => 'select_location_id',
+            'required', 'autofocus', 'aria-label' => __('purchase.business_location')], $bl_attributes); !!}
+            <span class="input-group-addon">
+                    @show_tooltip(__('tooltip.sale_location'))
+                </span>
+            </div>
+        </x-slot:actions>
+        @endif
+    </x-kk.page-header>
 </section>
 <!-- Main content -->
-<section class="content no-print">
+<section class="content no-print kk-sell-form">
 <input type="hidden" id="amount_rounding_method" value="{{$pos_settings['amount_rounding_method'] ?? ''}}">
 @if(!empty($pos_settings['allow_overselling']))
 	<input type="hidden" id="is_overselling_allowed">
 @endif
 @if(session('business.enable_rp') == 1)
     <input type="hidden" id="reward_point_enabled">
-@endif
-@if(count($business_locations) > 0)
-<div class="row">
-	<div class="col-sm-3">
-		<div class="form-group">
-			<div class="input-group">
-				<span class="input-group-addon">
-					<i class="fa fa-map-marker"></i>
-				</span>
-			{!! Form::select('select_location_id', $business_locations, $default_location->id ?? null, ['class' => 'form-control input-sm',
-			'id' => 'select_location_id', 
-			'required', 'autofocus'], $bl_attributes); !!}
-			<span class="input-group-addon">
-					@show_tooltip(__('tooltip.sale_location'))
-				</span> 
-			</div>
-		</div>
-	</div>
-</div>
 @endif
 
 @php
@@ -65,7 +62,7 @@
 	 @endif
 	<div class="row">
 		<div class="col-md-12 col-sm-12">
-			@component('components.widget', ['class' => 'box-solid'])
+			@component('components.widget', ['class' => 'box-solid', 'title' => __('lang_v1.kk_sell_details')])
 				{!! Form::hidden('location_id', !empty($default_location) ? $default_location->id : null , ['id' => 'location_id', 'data-receipt_printer_type' => !empty($default_location->receipt_printer_type) ? $default_location->receipt_printer_type : 'browser', 'data-default_payment_accounts' => !empty($default_location) ? $default_location->default_payment_accounts : '']); !!}
 
 				@if(!empty($price_groups))
@@ -352,10 +349,25 @@
 		        @endif
 			@endcomponent
 
-			@component('components.widget', ['class' => 'box-solid'])
-				
+			@component('components.widget', ['class' => 'box-solid kk-sell-products', 'title' => __('lang_v1.kk_sell_products')])
+				<div class="kk-sell-search">
+					<div class="form-group">
+						<div class="input-group">
+							<div class="input-group-btn">
+								<button type="button" class="btn btn-default bg-white btn-flat" data-toggle="modal" data-target="#configure_search_modal" title="{{__('lang_v1.configure_product_search')}}" aria-label="{{__('lang_v1.configure_product_search')}}"><i class="fas fa-search-plus"></i></button>
+							</div>
+							{!! Form::text('search_product', null, ['class' => 'form-control mousetrap', 'id' => 'search_product', 'placeholder' => __('lang_v1.search_product_placeholder'),
+							'disabled' => is_null($default_location)? true : false,
+							'autofocus' => is_null($default_location)? false : true,
+							]); !!}
+							<span class="input-group-btn">
+								<button type="button" class="btn btn-default bg-white btn-flat pos_add_quick_product" data-href="{{action([\App\Http\Controllers\ProductController::class, 'quickAdd'])}}" data-container=".quick_add_product_modal" title="{{__('product.add_new_product')}}" aria-label="{{__('product.add_new_product')}}"><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
+							</span>
+						</div>
+					</div>
+				</div>
 
-				<div class="row col-sm-12"
+				<div class="row col-sm-12">
 
 					<input type="hidden" name="sell_price_tax" id="sell_price_tax" value="{{$business_details->sell_price_tax}}">
 
@@ -402,53 +414,23 @@
 								<th class="text-center dst-col-subtotal">
 									@lang('sale.subtotal')
 								</th>
-								<th class="text-center dst-col-remove"><i class="fas fa-times" aria-hidden="true"></i></th>
+								<th class="text-center dst-col-remove"><span class="sr-only">@lang('lang_v1.remove')</span></th>
 							</tr>
 						</thead>
 						<tbody></tbody>
 					</table>
 					</div>
-					<div class="table-responsive">
-					<table class="table table-condensed table-bordered table-striped">
-						<tr>
-							<td>
-								<div class="pull-right">
-								<b>@lang('sale.item'):</b> 
-								<span class="total_quantity">0</span>
-								&nbsp;&nbsp;&nbsp;&nbsp;
-								<b>@lang('sale.total'): </b>
-									<span class="price_total">0</span>
-								</div>
-							</td>
-						</tr>
-					</table>
-					</div>
-				</div>
-				<div class="col-sm-10 col-sm-offset-1">
-					<div class="form-group">
-						<div class="input-group">
-							<div class="input-group-btn">
-								<button type="button" class="btn btn-default bg-white btn-flat" data-toggle="modal" data-target="#configure_search_modal" title="{{__('lang_v1.configure_product_search')}}"><i class="fas fa-search-plus"></i></button>
-							</div>
-							{!! Form::text('search_product', null, ['class' => 'form-control mousetrap', 'id' => 'search_product', 'placeholder' => __('lang_v1.search_product_placeholder'),
-							'disabled' => is_null($default_location)? true : false,
-							'autofocus' => is_null($default_location)? false : true,
-							]); !!}
-							<span class="input-group-btn">
-								<button type="button" class="btn btn-default bg-white btn-flat pos_add_quick_product" data-href="{{action([\App\Http\Controllers\ProductController::class, 'quickAdd'])}}" data-container=".quick_add_product_modal"><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
-							</span>
-						</div>
+					<div class="kk-sell-items-total">
+						<p>@lang('sale.item'): <span class="total_quantity">0</span></p>
+						<p>@lang('sale.total'): <span class="price_total">0</span></p>
 					</div>
 				</div>
 			@endcomponent
-			@component('components.widget', ['class' => 'box-solid'])
+			@component('components.widget', ['class' => 'box-solid', 'title' => __('lang_v1.kk_sell_discount_tax')])
 				<div class="col-md-4  @if($sale_type == 'sales_order') hide @endif">
 			        <div class="form-group">
 			            {!! Form::label('discount_type', __('sale.discount_type') . ':*' ) !!}
 			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
 			                {!! Form::select('discount_type', ['fixed' => __('lang_v1.fixed'), 'percentage' => __('lang_v1.percentage')], 'percentage' , ['class' => 'form-control','placeholder' => __('messages.please_select'), 'required', 'data-default' => 'percentage']); !!}
 			            </div>
 			        </div>
@@ -471,16 +453,13 @@
 			        <div class="form-group">
 			            {!! Form::label('discount_amount', __('sale.discount_amount') . ':*' ) !!}
 			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
 			                {!! Form::text('discount_amount', @num_format($sales_discount), ['class' => 'form-control input_number', 'data-default' => $sales_discount, 'data-max-discount' => $max_discount, 'data-max-discount-error_msg' => __('lang_v1.max_discount_error_msg', ['discount' => $max_discount != '' ? @num_format($max_discount) : '']) ]); !!}
 			            </div>
 			        </div>
 			    </div>
-			    <div class="col-md-4 @if($sale_type == 'sales_order') hide @endif"><br>
-			    	<b>@lang( 'sale.discount_amount' ):</b>(-) 
-					<span class="display_currency" id="total_discount">0</span>
+			    <div class="col-md-4 @if($sale_type == 'sales_order') hide @endif kk-sell-sum">
+			    	<span>@lang( 'sale.discount_amount' )</span>
+					<b>(-) <span class="display_currency" id="total_discount">0</span></b>
 			    </div>
 			    <div class="clearfix"></div>
 			    <div class="col-md-12 well well-sm bg-light-gray @if(session('business.enable_rp') != 1 || $sale_type == 'sales_order') hide @endif">
@@ -511,9 +490,6 @@
 			    	<div class="form-group">
 			            {!! Form::label('tax_rate_id', __('sale.order_tax') . ':*' ) !!}
 			            <div class="input-group">
-			                <span class="input-group-addon">
-			                    <i class="fa fa-info"></i>
-			                </span>
 			                {!! Form::select('tax_rate_id', $taxes['tax_rates'], $default_sales_tax, ['placeholder' => __('messages.please_select'), 'class' => 'form-control', 'data-default'=> $default_sales_tax], $taxes['attributes']); !!}
 
 							<input type="hidden" name="tax_calculation_amount" id="tax_calculation_amount" 
@@ -521,9 +497,9 @@
 			            </div>
 			        </div>
 			    </div>
-			    <div class="col-md-4 col-md-offset-4  @if($sale_type == 'sales_order') hide @endif">
-			    	<b>@lang( 'sale.order_tax' ):</b>(+) 
-					<span class="display_currency" id="order_tax">0</span>
+			    <div class="col-md-4 col-md-offset-4  @if($sale_type == 'sales_order') hide @endif kk-sell-sum">
+			    	<span>@lang( 'sale.order_tax' )</span>
+					<b>(+) <span class="display_currency" id="order_tax">0</span></b>
 			    </div>				
 				
 			    <div class="col-md-12">
@@ -535,7 +511,7 @@
 				<input type="hidden" name="is_direct_sale" value="1">
 				<input type="hidden" name="is_serial_no" value="1">
 			@endcomponent
-			@component('components.widget', ['class' => 'box-solid'])
+			@component('components.widget', ['class' => 'box-solid', 'title' => __('lang_v1.kk_sell_shipping')])
 			<div class="col-md-4">
 				<div class="form-group">
 		            {!! Form::label('shipping_details', __('sale.shipping_details')) !!}
@@ -552,9 +528,6 @@
 				<div class="form-group">
 					{!!Form::label('shipping_charges', __('sale.shipping_charges'))!!}
 					<div class="input-group">
-					<span class="input-group-addon">
-					<i class="fa fa-info"></i>
-					</span>
 					{!!Form::text('shipping_charges',@num_format(0.00),['class'=>'form-control input_number','placeholder'=> __('sale.shipping_charges')]);!!}
 					</div>
 				</div>
@@ -686,8 +659,8 @@
                 </div>
             </div>
 	        <div class="clearfix"></div>
-	        <div class="col-md-12 text-center">
-				<button type="button" class="tw-dw-btn tw-dw-btn-primary tw-dw-btn-sm tw-text-white" id="toggle_additional_expense"> <i class="fas fa-plus"></i> @lang('lang_v1.add_additional_expenses') <i class="fas fa-chevron-down"></i></button>
+	        <div class="col-md-12">
+				<button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-primary tw-dw-btn-sm" id="toggle_additional_expense"> <i class="fas fa-plus"></i> @lang('lang_v1.add_additional_expenses') <i class="fas fa-chevron-down"></i></button>
 			</div>
 			<div class="col-md-8 col-md-offset-4" id="additional_expenses_div" style="display: none;">
 				<table class="table table-condensed">
@@ -740,9 +713,9 @@
 				<input type="hidden" name="round_off_amount" 
 					id="round_off_amount" value=0>
 				@endif
-		    	<div><b>@lang('sale.total_payable'): </b>
+		    	<div class="kk-sell-sum kk-sell-sum-total"><span>@lang('sale.total_payable')</span>
 					<input type="hidden" name="final_total" id="final_total_input">
-					<span id="total_payable">0</span>
+					<b><span id="total_payable">0</span></b>
 				</div>
 		    </div>
 			@endcomponent
@@ -820,12 +793,8 @@
                 <div class="payment_row">
 					<div class="row">
 						<div class="col-md-12">
-			        		<hr>
-			        		<strong>
-			        			@lang('lang_v1.change_return'):
-			        		</strong>
-			        		<br/>
-			        		<span class="lead text-bold change_return_span">0</span>
+			        		<div class="kk-sell-sum kk-sell-sum-change"><span>@lang('lang_v1.change_return')</span>
+			        		<b><span class="change_return_span">0</span></b></div>
 			        		{!! Form::hidden("change_return", $change_return['amount'], ['class' => 'form-control change_return input_number', 'required', 'id' => "change_return"]); !!}
 			        		<!-- <span class="lead text-bold total_quantity">0</span> -->
 			        		@if(!empty($change_return['id']))
@@ -869,10 +838,9 @@
 						@endif
 						@include('sale_pos.partials.payment_type_details', ['payment_line' => $change_return, 'row_index' => 'change_return'])
 					</div>
-					<hr>
 					<div class="row">
 						<div class="col-sm-12">
-							<div class="pull-right"><strong>@lang('lang_v1.balance'):</strong> <span class="balance_due">0.00</span></div>
+							<div class="kk-sell-sum kk-sell-sum-total"><span>@lang('lang_v1.balance')</span> <b><span class="balance_due">0.00</span></b></div>
 						</div>
 					</div>
 				</div>
@@ -883,9 +851,9 @@
 	
 	<div class="row">
 		{!! Form::hidden('is_save_and_print', 0, ['id' => 'is_save_and_print']); !!}
-		<div class="col-sm-12 text-center tw-mt-4">
+		<div class="col-sm-12 kk-form-actions">
+			<button type="button" id="save-and-print" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-primary tw-dw-btn-lg">@lang('lang_v1.save_and_print')</button>
 			<button type="button" id="submit-sell" class="tw-dw-btn tw-dw-btn-primary tw-dw-btn-lg tw-text-white">@lang('messages.save')</button>
-			<button type="button" id="save-and-print" class="tw-dw-btn tw-dw-btn-success tw-dw-btn-lg tw-text-white">@lang('lang_v1.save_and_print')</button>
 		</div>
 	</div>
 	

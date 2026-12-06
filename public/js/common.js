@@ -1431,3 +1431,14 @@ $(function () {
         });
     });
 });
+
+// Blank field addons: @show_tooltip prints nothing when tooltips are off, leaving an empty box stuck to the field. Remove them.
+(function() {
+    var kkDropBlankAddons = function(root) {
+        $(root).find('.input-group-addon').each(function() {
+            if (!this.children.length && !$.trim(this.textContent)) $(this).remove();
+        });
+    };
+    $(function() { kkDropBlankAddons(document); });
+    $(document).on('shown.bs.modal', function(e) { kkDropBlankAddons(e.target); });
+})();
