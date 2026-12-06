@@ -428,17 +428,30 @@ $(document).ready(function () {
        and the Responsive extension folds the less important columns into an
        expandable row when the screen is narrow. A table keeps its own scrolling
        if it is set up with kkKeepScroll: true or uses fixedColumns. */
+    // How important a column is (1 = keep longest, 6 = fold first), from a column key
+    // such as "invoice_no", "final_total" or "transaction_date".
     var kkPriority = function(text) {
-        text = (text || '').toLowerCase();
+        text = (text || '').toLowerCase().replace(/[_.\-]+/g, ' ').trim();
         if (/image|photo|picture/.test(text)) return 6;
-        if (/invoice|ref(erence)?\b|sku|^name$|product|contact id/.test(text)) return 1;
+        if (/invoice|ref(erence)?( no)?\b|sku|^name$|product|contact id/.test(text)) return 1;
         if (/return/.test(text)) return 4;
         if (/(final |grand )?total|amount|payable|balance|due|price|stock|qty|quantity/.test(text)) return 2;
         if (/status/.test(text)) return 3;
-        if (/customer|supplier|contact|business name|^name/.test(text)) return 3;
+        // "conatct" is deliberate: UltimatePOS names the sales list's customer column conatct_name
+        if (/customer|supplier|contact|conatct|business name|^name/.test(text)) return 3;
         if (/date/.test(text)) return 4;
         if (/action/.test(text)) return 5;
         return null;
+    };
+    // The key for column i: its DataTables name or data field, which are the same in every
+    // language. Header text (English only) is the fallback for tables without either.
+    var kkColumnKey = function(options, i, th) {
+        var col = (options.columns || options.aoColumns || [])[i] || {};
+        var name = col.name || col.sName;
+        var data = col.data !== undefined ? col.data : col.mData;
+        if (typeof name === 'string' && /[a-z]/i.test(name)) return name;
+        if (typeof data === 'string' && /[a-z]/i.test(data)) return data;
+        return $(th).text().trim();
     };
     var kkWrap = function(original) {
         var wrapped = function(options) {
@@ -456,10 +469,10 @@ $(document).ready(function () {
                     var $ths = this.first().find('thead tr:first > th');
                     var lead = -1;
                     $ths.each(function(i) {
-                        if (lead < 0 && kkPriority($(this).text().trim()) === 1) lead = i;
+                        if (lead < 0 && kkPriority(kkColumnKey(options, i, this)) === 1) lead = i;
                     });
                     $ths.each(function(i) {
-                        if (lead < 0 && !/action/i.test($(this).text())) lead = i;
+                        if (lead < 0 && !/action/i.test(kkColumnKey(options, i, this))) lead = i;
                     });
                     if (lead < 0) lead = 0;
                     $ths.eq(lead).addClass('all');
@@ -467,9 +480,9 @@ $(document).ready(function () {
                     options.responsive = { details: { type: 'column', target: 'td.dtr-control' } };
                 }
                 this.each(function() {
-                    $(this).find('thead tr:first > th').each(function() {
+                    $(this).find('thead tr:first > th').each(function(i) {
                         if (this.hasAttribute('data-priority')) return;
-                        var p = kkPriority($(this).text().trim());
+                        var p = kkPriority(kkColumnKey(options, i, this));
                         if (p) this.setAttribute('data-priority', p);
                     });
                     $(this).css('width', '100%');

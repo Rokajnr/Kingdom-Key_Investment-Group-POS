@@ -7,6 +7,23 @@
     The numbers here are examples, not business data.
 --}}
 @section('content')
+    @php
+        // Example figures shown in the business's own currency and number format.
+        $kk_cur = session('currency', []);
+        $kk_symbol = $kk_cur['symbol'] ?? '';
+        $kk_money = function ($amount, $short = false) use ($kk_cur, $kk_symbol) {
+            $dec = $kk_cur['decimal_separator'] ?? '.';
+            $sep = $kk_cur['thousand_separator'] ?? ',';
+            if ($short && $amount >= 1000000) {
+                $num = __('lang_v1.kk_num_million', ['num' => number_format($amount / 1000000, 2, $dec, $sep)]);
+            } elseif ($short && $amount >= 1000) {
+                $num = __('lang_v1.kk_num_thousand', ['num' => number_format($amount / 1000, 1, $dec, $sep)]);
+            } else {
+                $num = number_format($amount, session('business.currency_precision', 2), $dec, $sep);
+            }
+            return session('business.currency_symbol_placement') == 'after' ? $num . ' ' . $kk_symbol : trim($kk_symbol . ' ' . $num);
+        };
+    @endphp
     <x-kk.page-header :title="__('lang_v1.kk_styleguide')" :subtitle="__('lang_v1.kk_styleguide_sub', ['name' => session('business.name')])">
         <x-slot:actions>
             <button type="button" class="tw-dw-btn tw-dw-btn-outline kk-btn-page"><x-kk.icon name="download" /> @lang('lang_v1.kk_sg_secondary')</button>
@@ -17,10 +34,10 @@
     <section class="content">
         <x-kk.card :title="__('lang_v1.kk_sg_stats')" :subtitle="__('lang_v1.kk_sg_example_values')" icon="chart">
             <div class="kk-sg-grid kk-sg-grid--stats">
-                <x-kk.stat label="Collected this week" value="K 4.29m" full="K 4,290,000.00" icon="cash" delta="+12.4%" trend="up" hint="vs last week" />
-                <x-kk.stat label="Orders" value="128" icon="receipt" tone="blue" delta="+8.2%" trend="up" hint="this week" />
-                <x-kk.stat label="Average basket" value="K 33.5k" full="K 33,516.00" icon="cart" tone="violet" delta="-2.1%" trend="down" hint="per order" />
-                <x-kk.stat label="Credit outstanding" value="K 1.01m" full="K 1,010,000.00" icon="wallet" tone="amber" delta="4 accounts" hint="follow up" />
+                <x-kk.stat :label="__('lang_v1.kk_sg_collected')" :value="$kk_money(4290000, true)" :full="$kk_money(4290000)" icon="cash" delta="+12.4%" trend="up" :hint="__('lang_v1.kk_sg_vs_last_week')" />
+                <x-kk.stat :label="__('lang_v1.kk_sg_orders')" value="128" icon="receipt" tone="blue" delta="+8.2%" trend="up" :hint="__('lang_v1.kk_sg_this_week')" />
+                <x-kk.stat :label="__('lang_v1.kk_sg_basket')" :value="$kk_money(33516, true)" :full="$kk_money(33516)" icon="cart" tone="violet" delta="-2.1%" trend="down" :hint="__('lang_v1.kk_sg_per_order')" />
+                <x-kk.stat :label="__('lang_v1.kk_sg_credit')" :value="$kk_money(1010000, true)" :full="$kk_money(1010000)" icon="wallet" tone="amber" :delta="__('lang_v1.kk_sg_accounts', ['count' => 4])" :hint="__('lang_v1.kk_sg_follow_up')" />
             </div>
         </x-kk.card>
 
@@ -78,7 +95,7 @@
                     @foreach ([['paid', 'bg-light-green', 47500], ['partial', 'bg-aqua', 201000], ['due', 'bg-yellow', 129000], ['overdue', 'bg-red', 30700]] as $i => [$status, $class, $total])
                         <tr>
                             <td><button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-dw-btn-info dropdown-toggle">@lang('messages.actions')</button></td>
-                            <td>0{{ 6 - $i }}-12-2026 10:{{ 10 + $i }}</td>
+                            <td>{{ @format_datetime(now()->subDays($i)->setTime(10, 10 + $i)->toDateTimeString()) }}</td>
                             <td>SAMPLE-{{ 1001 + $i }}</td>
                             <td>@lang('lang_v1.kk_sg_customer') {{ $i + 1 }}</td>
                             <td>{{ session('business.name') }}</td>
