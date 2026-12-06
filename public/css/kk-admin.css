@@ -639,8 +639,9 @@ body.kk-admin #scrollable-container :is(table, .modal) .label.label-round { widt
 body.kk-admin #scrollable-container table.dataTable.dtr-inline.collapsed > tbody > tr > :is(td, th):first-child:not(.dtr-control) { padding-left: 12px; cursor: auto; }
 body.kk-admin #scrollable-container table.dataTable.dtr-inline.collapsed > tbody > tr > :is(td, th):first-child:not(.dtr-control)::before { display: none !important; }
 body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control { position: relative; padding-inline-start: 42px !important; cursor: pointer; }
-/* The toggle: a soft 24px tile with a drawn chevron (mask, so it takes the text colour)
-   that turns down when the row opens. The whole lead cell is the click target. */
+/* The toggle: a soft 24px tile with an expand icon (arrows out); an open row shows the collapse
+   icon (arrows in) on a brand tint. Icons are masks, so they take the text colour.
+   The whole lead cell is the click target. */
 body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before {
   position: absolute !important;
   display: block !important;
@@ -656,6 +657,7 @@ body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is
   background: var(--surface-3) !important;
   box-shadow: none !important;
   text-indent: 0 !important;
+  transition: background-color 150ms var(--ease-out);
 }
 body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after {
   content: "";
@@ -666,22 +668,22 @@ body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is
   height: 16px;
   margin-top: -8px;
   background: var(--ink-2);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-  transition: transform 200ms var(--ease-out);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control:hover::before { background: var(--line) !important; }
+  body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control:hover::after { background: var(--ink); }
 }
 body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::before { background: var(--brand-soft) !important; }
-body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::after { background: var(--brand); transform: rotate(90deg); }
-[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before { left: auto !important; right: 10px !important; }
-[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after { left: auto; right: 14px; transform: scaleX(-1); }
-[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::after { transform: rotate(90deg); }
-@media (prefers-reduced-motion: reduce) {
-  body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after { transition: none; }
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::after {
+  background: var(--brand);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5v5h5M14 10l6-6M10 19v-5H5M10 14l-6 6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5v5h5M14 10l6-6M10 19v-5H5M10 14l-6 6'/%3E%3C/svg%3E");
 }
+[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before { left: auto !important; right: 10px !important; }
+[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after { left: auto; right: 14px; }
 /* Expanded row: the folded columns as a panel of fields, each name above its value.
    Fields with no value are hidden (common.js marks them kk-dtr-empty). */
 body.kk-admin #scrollable-container table.dataTable > tbody > tr.child > td.child { padding: 2px 12px 14px !important; background: var(--surface-2) !important; white-space: normal; }
