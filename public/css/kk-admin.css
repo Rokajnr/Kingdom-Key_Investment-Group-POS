@@ -638,37 +638,71 @@ body.kk-admin #scrollable-container :is(table, .modal) .label.label-round { widt
    so the vendor's circle on the first cell is switched off. */
 body.kk-admin #scrollable-container table.dataTable.dtr-inline.collapsed > tbody > tr > :is(td, th):first-child:not(.dtr-control) { padding-left: 12px; cursor: auto; }
 body.kk-admin #scrollable-container table.dataTable.dtr-inline.collapsed > tbody > tr > :is(td, th):first-child:not(.dtr-control)::before { display: none !important; }
-body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control { position: relative; padding-inline-start: 36px !important; cursor: pointer; }
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control { position: relative; padding-inline-start: 42px !important; cursor: pointer; }
+/* The toggle: a soft 24px tile with a drawn chevron (mask, so it takes the text colour)
+   that turns down when the row opens. The whole lead cell is the click target. */
 body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before {
   position: absolute !important;
   display: block !important;
   box-sizing: border-box !important;
-  content: "+" !important;
+  content: "" !important;
   top: 50% !important;
   left: 10px !important;
-  width: 18px !important;
-  height: 18px !important;
-  margin-top: -9px !important;
-  border: 1.5px solid var(--line-strong) !important;
-  border-radius: 6px !important;
-  background: var(--surface) !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin-top: -12px !important;
+  border: 0 !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--surface-3) !important;
   box-shadow: none !important;
-  color: var(--ink-2) !important;
-  font: 700 13px/15px system-ui, sans-serif !important;
-  text-align: center;
   text-indent: 0 !important;
 }
-body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::before {
-  content: "\2212" !important;
-  border-color: var(--brand) !important;
-  background: var(--brand) !important;
-  color: #fff !important;
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  background: var(--ink-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  transition: transform 200ms var(--ease-out);
+  pointer-events: none;
 }
-body.kk-admin #scrollable-container table.dataTable > tbody > tr.child > td.child { padding: 4px 12px 12px 36px !important; background: var(--brand-softer) !important; white-space: normal; }
-body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 20px; width: 100%; margin: 0; padding: 0; }
-body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details > li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0 !important; border-bottom: 1px solid var(--line-soft) !important; }
-body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-title { color: var(--ink-3); font-size: 12px; font-weight: 650; }
-body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-data { color: var(--ink); text-align: end; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control:hover::before { background: var(--line) !important; }
+}
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::before { background: var(--brand-soft) !important; }
+body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::after { background: var(--brand); transform: rotate(90deg); }
+[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before { left: auto !important; right: 10px !important; }
+[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after { left: auto; right: 14px; transform: scaleX(-1); }
+[dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.parent > :is(td, th).dtr-control::after { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after { transition: none; }
+}
+/* Expanded row: the folded columns as a panel of fields, each name above its value.
+   Fields with no value are hidden (common.js marks them kk-dtr-empty). */
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child > td.child { padding: 2px 12px 14px !important; background: var(--surface-2) !important; white-space: normal; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px 24px;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details > li { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 0 !important; border: 0 !important; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child ul.dtr-details > li.kk-dtr-empty { display: none; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-title { color: var(--ink-3); font-size: 12px; font-weight: 500; line-height: 1.3; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-data { text-align: start !important; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-data .label { align-self: flex-start; }
+/* The open row joins its panel: no line between them */
+body.kk-admin #scrollable-container table.dataTable > tbody > tr.parent > td { border-bottom-color: transparent !important; background: var(--surface-2) !important; }
 
 @media (pointer: coarse) {
   body.kk-admin #scrollable-container table.dataTable > tbody > tr > td { padding-top: 12px !important; padding-bottom: 12px !important; }
@@ -1052,6 +1086,44 @@ body.kk-admin .theme-header-bg summary.theme-btn-bg { margin-block: 0; }
 @media (pointer: coarse) {
   body.kk-admin .theme-header-bg > .tw-py-3 { padding-top: 8px; padding-bottom: 8px; }
   body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg { min-width: 44px; min-height: 44px; }
+}
+/* Top bar menus (shortcuts, user): 12px corners, one soft shadow, 40px rows with icons in one
+   size and one quiet colour. They open from the corner under their button. */
+body.kk-admin .theme-header-bg details.tw-dw-dropdown > ul[role="menu"] {
+  margin-top: 8px !important;
+  padding: 6px !important;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control) !important;
+  box-shadow: var(--shadow-lg) !important;
+  transform-origin: top left;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+body.kk-admin .theme-header-bg details.tw-dw-dropdown > ul.tw-right-0[role="menu"] { transform-origin: top right; }
+@starting-style {
+  body.kk-admin .theme-header-bg details.tw-dw-dropdown[open] > ul[role="menu"] { opacity: 0; transform: translateY(-4px) scale(0.97); }
+}
+body.kk-admin .theme-header-bg details.tw-dw-dropdown a[role="menuitem"] {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--ink-2) !important;
+  font-weight: 500 !important;
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out) !important;
+}
+body.kk-admin .theme-header-bg details.tw-dw-dropdown a[role="menuitem"] > svg { flex: none; width: 18px; height: 18px; color: var(--ink-3); }
+body.kk-admin .theme-header-bg details.tw-dw-dropdown a[role="menuitem"]:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-admin .theme-header-bg details.tw-dw-dropdown a[role="menuitem"]:hover { background: var(--surface-2) !important; color: var(--ink) !important; }
+  body.kk-admin .theme-header-bg details.tw-dw-dropdown a[role="menuitem"]:hover > svg { color: var(--brand); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.kk-admin .theme-header-bg details.tw-dw-dropdown > ul[role="menu"] { transition: opacity 150ms linear; }
+  @starting-style {
+    body.kk-admin .theme-header-bg details.tw-dw-dropdown[open] > ul[role="menu"] { transform: none; }
+  }
 }
 body.kk-admin :is(#scrollable-container, .modal) .input-group-btn > .btn { height: var(--h-field); min-height: var(--h-field); line-height: calc(var(--h-field) - 2px); }
 
@@ -1915,7 +1987,7 @@ body.kk-admin .kk-nav-subitem.is-active::before {
   body.kk-admin, body.kk-admin main, body.kk-admin #scrollable-container { background: #fff !important; }
   body.kk-admin :is(.main-sidebar, .main-header, .kk-c-report-head .kk-c-page-header, [id^="pf_"], .kk-c-chips,
     .kk-c-tabs > .nav-tabs, .dataTables_paginate, .dataTables_length, .dataTables_filter, .dataTables_info, .dt-buttons,
-    .kk-skel, #toast-container, .tooltip, .popover, #ai-analysis-container, .kk-c-ledger-toggle, td.dtr-control::before) { display: none !important; }
+    .kk-skel, #toast-container, .tooltip, .popover, #ai-analysis-container, .kk-c-ledger-toggle, td.dtr-control::before, td.dtr-control::after) { display: none !important; }
   body.kk-admin .kk-c-report-print { display: block; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 1pt solid #000; color: #000; }
   body.kk-admin .kk-c-report-print p { margin: 0; }
   body.kk-admin .kk-c-report-print-biz { color: #444; font-size: 10pt; }

@@ -56,16 +56,19 @@
                 @if (Module::has('Essentials'))
                     @includeIf('essentials::layouts.partials.header_part')
                 @endif
-                <details class="tw-dw-dropdown tw-relative tw-inline-block tw-text-left">
-                    <summary
+                @if (Module::has('Essentials'))
+                {{-- Shortcuts menu: only worth a menu when there is more than the calendar --}}
+                <details class="tw-dw-dropdown tw-relative tw-inline-block tw-text-left kk-shortcuts">
+                    <summary aria-label="@lang('lang_v1.kk_header_shortcuts')" title="@lang('lang_v1.kk_header_shortcuts')"
                         class="tw-inline-flex tw-transition-all tw-ring-1 tw-ring-white/10 hover:tw-text-white tw-cursor-pointer tw-duration-200 theme-btn-bg tw-py-1.5 tw-px-3 tw-rounded-lg tw-items-center tw-justify-center tw-text-sm tw-font-medium tw-text-white tw-gap-1">
                         <svg aria-hidden="true" class="tw-size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                             stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round"
                             stroke-linejoin="round">
                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-                            <path d="M9 12h6" />
-                            <path d="M12 9v6" />
+                            <path d="M4 4h6v6h-6z" />
+                            <path d="M14 4h6v6h-6z" />
+                            <path d="M4 14h6v6h-6z" />
+                            <path d="M14 17h6m-3 -3v6" />
                         </svg>
                     </summary>
                     <ul class="tw-dw-menu tw-dw-dropdown-content tw-dw-z-[1] tw-dw-bg-base-100 tw-dw-rounded-box tw-w-48 tw-absolute tw-left-0 tw-z-10 tw-mt-2 tw-origin-top-right tw-bg-white tw-rounded-lg tw-shadow-lg tw-ring-1 tw-ring-gray-200 focus:tw-outline-none"
@@ -74,8 +77,8 @@
                             <a href="{{ route('calendar') }}"
                                 class="tw-flex tw-items-center tw-gap-2 tw-px-3 tw-py-2 tw-text-sm tw-font-medium tw-text-gray-600 tw-transition-all tw-duration-200 tw-rounded-lg hover:tw-text-gray-900 hover:tw-bg-gray-100"
                                 role="menuitem" tabindex="-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar"
-                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="tw-w-5 tw-h-5"
+                                    viewBox="0 0 24 24" stroke-width="1.75"
                                     stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                     <rect x="4" y="5" width="16" height="16" rx="2" />
@@ -104,25 +107,21 @@
                                     @lang('essentials::lang.add_to_do')
                                 </a>
                             @endif
-                            @if (auth()->user()->hasRole('Admin#' . auth()->user()->business_id))
-                                <a href="#" id="start_tour"
-                                    class="tw-flex tw-items-center tw-gap-2 tw-px-3 tw-py-2 tw-text-sm tw-font-medium tw-text-gray-600 tw-transition-all tw-duration-200 tw-rounded-lg hover:tw-text-gray-900 hover:tw-bg-gray-100"
-                                    role="menuitem" tabindex="-1">
-                                    <svg aria-hidden="true" class="tw-w-5 tw-h-5" xmlns="http://www.w3.org/2000/svg"
-                                        viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" fill="none"
-                                        stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-                                        <path d="M12 17l0 .01" />
-                                        <path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" />
-                                    </svg>
-                                    @lang('lang_v1.application_tour')
-                                </a>
-                            @endif
                         </div>
                     </ul>
 
                 </details>
+                @else
+                <a href="{{ route('calendar') }}" aria-label="@lang('lang_v1.calendar')" title="@lang('lang_v1.calendar')"
+                    class="tw-inline-flex tw-transition-all tw-ring-1 tw-ring-white/10 hover:tw-text-white tw-cursor-pointer tw-duration-200 theme-btn-bg tw-py-1.5 tw-px-3 tw-rounded-lg tw-items-center tw-justify-center tw-text-sm tw-font-medium tw-text-white">
+                    <svg aria-hidden="true" class="tw-size-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                        <rect x="4" y="5" width="16" height="16" rx="2" />
+                        <path d="M16 3v4M8 3v4M4 11h16M11 15h1v3" />
+                    </svg>
+                </a>
+                @endif
 
 
                 {{-- data-toggle="popover" remove this for on hover show --}}

@@ -1965,6 +1965,7 @@ return [
     'kk_sidebar_clear' => 'Clear search',
     'kk_sidebar_no_results' => 'No menu items found.',
     'kk_sidebar_nav' => 'Main menu',
+    'kk_header_shortcuts' => 'Shortcuts',
     'kk_nav_group_sales' => 'Sales',
     'kk_nav_group_stock' => 'Stock',
     'kk_nav_group_money' => 'Money and reports',

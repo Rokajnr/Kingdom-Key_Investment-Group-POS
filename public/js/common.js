@@ -556,6 +556,25 @@ $(document).ready(function () {
             api.responsive.recalc();
         }
     });
+    // Expanded rows: hide fields that have nothing to show (kk-admin.css "Expanded row")
+    var kkMarkEmptyDetails = function(root) {
+        $(root).find('ul.dtr-details > li').each(function() {
+            var $data = $(this).find('.dtr-data');
+            var empty = !$.trim($data.text()) && !$data.find('img, input, select, button, a, svg').length;
+            $(this).toggleClass('kk-dtr-empty', empty);
+        });
+    };
+    // Responsive fires responsive-display with triggerHandler (it does not bubble), so listen on each table.
+    var kkWatchDetails = function(table) {
+        var $t = $(table);
+        if (!$('body').hasClass('kk-admin') || $t.data('kkDetails')) return;
+        $t.data('kkDetails', true).on('responsive-display.dt', function(e, api, row, shown) {
+            if (shown) kkMarkEmptyDetails(row.node().nextSibling || row.node());
+        });
+    };
+    $(document).on('init.dt', function(e, settings) { kkWatchDetails(settings.nTable); });
+    $(function() { $('table.dataTable').each(function() { kkWatchDetails(this); }); });
+
     // Tables in tabs and collapsed panels measure 0 wide while hidden: refit them when shown
     $(document).on('shown.bs.tab shown.bs.modal shown.bs.collapse', function() {
         $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
