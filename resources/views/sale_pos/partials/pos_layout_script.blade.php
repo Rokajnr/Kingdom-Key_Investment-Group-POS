@@ -318,17 +318,50 @@
     /* ---------- Totals ------------------------------------------------------
        As in the prototype, only amounts that apply are listed. Discount, order
        tax and shipping at zero shrink to small buttons that open their editors. */
+    // The total itself is not listed: Pay shows it. Subtotal shows only when a
+    // discount, tax, delivery or other charge changes it, as the breakdown.
+    // A discount in use is a chip ("Discount 10%  -7,120.00  x") that opens its
+    // editor, with x to remove it; tax and delivery rows open theirs too.
     function updateTotals() {
+        var subtotalCell = null;
+        var adjusted = false;
         $all('.kk-cart .pos_totals_cell').forEach(function(cell) {
             var value = cell.querySelector('.pos_totals_value');
             var edit = cell.querySelector('.pos_totals_edit');
             var isItems = value && value.classList.contains('total_quantity');
+            var isSubtotal = value && value.classList.contains('price_total');
             var zero = value && !(Math.abs(typeof __number_uf === 'function' ? __number_uf(value.textContent) : parseFloat(value.textContent)) > 0);
+            if (isSubtotal) subtotalCell = cell;
+            else if (!isItems && !zero && !cell.classList.contains('hide')) adjusted = true;
             cell.classList.toggle('kk-total-items', !!isItems);
             cell.classList.toggle('kk-total-zero', !isItems && !!zero && !!edit);
-            cell.classList.toggle('kk-total-quiet', !isItems && !!zero && !edit && !value.classList.contains('price_total'));
-            // The small button is reachable from the keyboard
-            if (cell.classList.contains('kk-total-zero')) {
+            cell.classList.toggle('kk-total-quiet', !isItems && !!zero && !edit && !isSubtotal);
+            cell.classList.toggle('kk-total-set', !isItems && !zero && !!edit);
+
+            // Discount chip: the rate when it is a percentage
+            if (value && value.id === 'total_discount') {
+                cell.classList.toggle('kk-total-discount', !zero);
+                var label = cell.querySelector('.pos_totals_label .desktop-only');
+                var rate = cell.querySelector('.kk-total-rate');
+                if (label && !rate) {
+                    rate = document.createElement('span');
+                    rate.className = 'kk-total-rate';
+                    label.insertBefore(rate, label.querySelector('.kk-total-sign'));
+                }
+                if (rate) {
+                    var type = $('#discount_type').val();
+                    var amount = typeof __read_number === 'function' ? __read_number($('#discount_amount')) : 0;
+                    var rateText = !zero && type === 'percentage' && amount
+                        ? ' ' + (typeof __number_f === 'function' ? __number_f(amount, false, false, Math.round(amount) === amount ? 0 : __currency_precision) : amount) + '%'
+                        : '';
+                    // Only write on change: the totals box is watched for changes
+                    if (rate.textContent !== rateText) rate.textContent = rateText;
+                }
+            }
+
+            // Discount, tax and delivery open their editor from the whole row or chip
+            var opens = cell.classList.contains('kk-total-zero') || cell.classList.contains('kk-total-set');
+            if (opens) {
                 cell.setAttribute('tabindex', '0');
                 cell.setAttribute('role', 'button');
             } else {
@@ -336,6 +369,7 @@
                 cell.removeAttribute('role');
             }
         });
+        if (subtotalCell) subtotalCell.classList.toggle('kk-total-quiet', !adjusted);
     }
 
     var _summaryTimer = null;
@@ -446,13 +480,26 @@
         if (totalsBox) new MutationObserver(updateSummarySoon).observe(totalsBox, { childList: true, characterData: true, subtree: true });
         $(document).on('change', '#pos_table .pos_unit_price_inc_tax, #pos_table .sub_unit', updateSummarySoon);
 
-        // A zero discount, tax or shipping shows as a small button: open its editor
-        $(document).on('click', '.kk-cart .pos_totals_cell.kk-total-zero', function(e) {
-            if ($(e.target).closest('.pos_totals_edit, [data-toggle="tooltip"], .fa-info-circle').length) return;
+        // Discount, tax and delivery (zero chip or set row) open their editor
+        var totalsOpeners = '.kk-cart .pos_totals_cell.kk-total-zero, .kk-cart .pos_totals_cell.kk-total-set';
+        $(document).on('click', totalsOpeners, function(e) {
+            if ($(e.target).closest('.pos_totals_edit, [data-toggle="tooltip"], .fa-info-circle, [data-kk-remove-discount]').length) return;
             $(this).find('.pos_totals_edit').first().trigger('click');
         });
-        $(document).on('keydown', '.kk-cart .pos_totals_cell.kk-total-zero', function(e) {
+        $(document).on('keydown', totalsOpeners, function(e) {
+            if (e.target !== this) return;
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).find('.pos_totals_edit').first().trigger('click'); }
+        });
+        // x on the discount chip: set the discount to 0 through its own dialog's Update,
+        // so pos.js validates, rechecks reward points and recalculates as usual
+        $(document).on('click', '[data-kk-remove-discount]', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var modalAmount = $('#discount_amount_modal');
+            var update = $('#posEditDiscountModalUpdate');
+            if (!modalAmount.length || !update.length || typeof __write_number !== 'function') return;
+            __write_number(modalAmount, 0);
+            update.trigger('click');
         });
 
         /* ---------- Search results ----------------------------------------

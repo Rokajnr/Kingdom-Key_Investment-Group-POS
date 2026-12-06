@@ -29,6 +29,10 @@
 				@endif
 			</span>
 			<span class="pos_totals_value pos_totals_value--danger" id="total_discount">0</span>
+			@if($is_discount_enabled && $edit_discount)
+				{{-- Shown on the discount chip when a discount applies (pos_layout_script) --}}
+				<button type="button" class="kk-total-remove" data-kk-remove-discount aria-label="@lang('lang_v1.pos_total_remove_discount')" title="@lang('lang_v1.pos_total_remove_discount')"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+			@endif
 			<input type="hidden" name="discount_type" id="discount_type" value="@if(empty($edit)){{'percentage'}}@else{{$transaction->discount_type}}@endif" data-default="percentage">
 			<input type="hidden" name="discount_amount" id="discount_amount" value="@if(empty($edit)) {{@num_format($business_details->default_sales_discount)}} @else {{@num_format($transaction->discount_amount)}} @endif" data-default="{{$business_details->default_sales_discount}}">
 		</div>
@@ -48,7 +52,7 @@
 		<div class="pos_totals_cell @if($pos_settings['disable_order_tax'] != 0) hide @endif">
 			<span class="pos_totals_label">
 				<span class="mobile-only">TAX(+)</span>
-				<span class="desktop-only">@lang('sale.order_tax')<span class="kk-total-sign">(+)</span> @show_tooltip(__('tooltip.sale_tax'))</span>
+				<span class="desktop-only">@lang('lang_v1.pos_total_tax')<span class="kk-total-sign">(+)</span> @show_tooltip(__('tooltip.sale_tax'))</span>
 				<i class="fas fa-edit pos_totals_edit" title="@lang('sale.edit_order_tax')" aria-hidden="true" data-toggle="modal" data-target="#posEditOrderTaxModal" id="pos-edit-tax"></i>
 			</span>
 			<span class="pos_totals_value" id="order_tax">@if(empty($edit)) 0 @else {{$transaction->tax_amount}} @endif</span>
@@ -60,7 +64,7 @@
 		<div class="pos_totals_cell">
 			<span class="pos_totals_label">
 				<span class="mobile-only">SHIP(+)</span>
-				<span class="desktop-only">@lang('sale.shipping')<span class="kk-total-sign">(+)</span> @show_tooltip(__('tooltip.shipping'))</span>
+				<span class="desktop-only">@lang('lang_v1.pos_total_delivery')<span class="kk-total-sign">(+)</span> @show_tooltip(__('tooltip.shipping'))</span>
 				<i class="fas fa-edit pos_totals_edit" title="@lang('sale.shipping')" aria-hidden="true" data-toggle="modal" data-target="#posShippingModal"></i>
 			</span>
 			<span class="pos_totals_value" id="shipping_charges_amount">0</span>

@@ -3281,3 +3281,72 @@ body.kk-pos .kk-sr-add:focus-visible { outline: 2px solid var(--brand); outline-
   body.kk-pos .kk-sr-stock { order: 3; }
   body.kk-pos .kk-sr-price { order: 2; min-width: 0; }
 }
+
+/* ==========================================================================
+   Round 10: totals - the total once (on Pay), a discount chip, plain labels.
+   #total_payable stays in the page for pos.js, it is only not shown.
+   ========================================================================== */
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_right { display: none !important; }
+body.kk-pos .kk-cart .pos_form_totals { margin-bottom: 10px !important; }
+/* No signs, info icons or pencils: the row itself opens its editor */
+body.kk-pos .kk-cart .pos_form_totals .kk-total-sign,
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_label .fa-info-circle,
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_label [data-toggle="tooltip"],
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_edit { display: none !important; }
+
+/* Tax, delivery and other set amounts: a row that opens its editor */
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-set {
+  margin: 0 -6px;
+  padding: 3px 6px !important;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.16s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-set:hover { background: var(--surface-3) !important; }
+}
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-set:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+
+/* Discount in use: a chip with the rate, the amount off and x to remove it */
+body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-discount {
+  flex: 0 0 auto;
+  justify-content: flex-start !important;
+  gap: 8px;
+  margin: 2px 0;
+  padding: 0 4px 0 11px !important;
+  min-height: 30px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, #ffffff);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 7%, #ffffff) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-discount:hover { background: color-mix(in srgb, var(--danger) 12%, #ffffff) !important; }
+}
+body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .pos_totals_label { color: var(--danger) !important; font-weight: 650 !important; }
+body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .pos_totals_value { color: var(--danger) !important; font-weight: 700 !important; }
+body.kk-pos .kk-cart .pos_form_totals .kk-total-discount #total_discount::before { content: "\2212\00a0"; }
+body.kk-pos .kk-cart .pos_form_totals .kk-total-rate { font-variant-numeric: tabular-nums; }
+body.kk-pos .kk-total-remove { display: none; }
+body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+  transition: background 0.16s var(--ease), transform 0.12s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove:hover { background: color-mix(in srgb, var(--danger) 16%, #ffffff); }
+}
+body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove:active { transform: scale(0.9); }
+body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
+@media (pointer: coarse) {
+  body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-discount { min-height: 36px; }
+  body.kk-pos .kk-cart .pos_form_totals .kk-total-discount .kk-total-remove { width: 30px; height: 30px; }
+}
