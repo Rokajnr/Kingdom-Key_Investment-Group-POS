@@ -31,6 +31,70 @@
     .theme-logo-bg {
         background-color: var(--theme-800);
     }
+    /* Sidebar brand: logo tile + business name on the theme colour */
+    .kk-side-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 3.75rem; /* lines up with the 60px top bar */
+        padding: 8px 14px;
+        flex-shrink: 0;
+        color: #fff;
+        text-decoration: none;
+        border-right: 1px solid color-mix(in srgb, var(--theme-700) 30%, transparent);
+    }
+    .kk-side-brand:hover,
+    .kk-side-brand:focus { color: #fff; text-decoration: none; }
+    .kk-side-brand:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+    .kk-side-brand-logo {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        min-width: 42px;
+        max-width: 104px;
+        height: 42px;
+        padding: 5px 7px;
+        border-radius: 11px;
+        background: #fff;
+        box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+    }
+    .kk-side-brand-logo img { display: block; max-width: 100%; max-height: 32px; object-fit: contain; }
+    .kk-side-brand-logo.is-initials {
+        width: 42px;
+        padding: 0;
+        color: var(--theme-800);
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+    .kk-side-brand-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+    .kk-side-brand-name {
+        margin: 0;
+        overflow: hidden;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow-wrap: anywhere;
+    }
+    .kk-side-brand-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.72);
+    }
+    .kk-side-brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+    }
     #side-bar a svg, #side-bar a i {
         color: #9ca3af;
     }

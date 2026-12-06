@@ -63,6 +63,14 @@
         <div class="col-sm-4">
             <div class="form-group">
                 {!! Form::label('business_logo', __('business.upload_logo') . ':') !!}
+                    @if ($business->logo_url)
+                        <div style="margin-bottom: 8px;">
+                            <img src="{{ $business->logo_url }}" alt="@lang('business.current_logo')"
+                                style="display: block; max-width: 160px; max-height: 64px; object-fit: contain; padding: 6px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;">
+                        </div>
+                    @else
+                        <p class="help-block" style="margin-top: 0;">@lang('business.no_logo_yet')</p>
+                    @endif
                     {!! Form::file('business_logo', ['accept' => 'image/*']); !!}
                     <p class="help-block"><i> @lang('business.logo_help')</i></p>
             </div>

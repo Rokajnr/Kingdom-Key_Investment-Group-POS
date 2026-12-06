@@ -55,6 +55,31 @@ class Business extends Model
     }
 
     /**
+     * Public URL of the logo uploaded in Business Settings, or null when none
+     * is set or the file is missing. Use as $business->logo_url.
+     */
+    public function getLogoUrlAttribute()
+    {
+        $logo = $this->attributes['logo'] ?? null;
+        if (empty($logo) || ! is_file(public_path('uploads/business_logos/'.$logo))) {
+            return null;
+        }
+
+        return asset('uploads/business_logos/'.rawurlencode($logo));
+    }
+
+    /**
+     * Up to two capital letters from a name, shown where there is no logo.
+     */
+    public static function initialsFor($name)
+    {
+        return collect(preg_split('/\s+/u', trim((string) $name)))
+            ->filter()->take(2)
+            ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+            ->implode('');
+    }
+
+    /**
      * Get the owner details
      */
     public function owner()

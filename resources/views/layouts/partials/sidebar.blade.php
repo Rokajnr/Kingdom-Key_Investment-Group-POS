@@ -7,11 +7,24 @@
 		<span class="logo-lg">{{ Session::get('business.name') }}</span>
 	</a> --}}
 
-    <a href="{{route('home')}}"
-        class="tw-flex tw-items-center tw-justify-center tw-w-full tw-border-r tw-h-15 theme-logo-bg tw-shrink-0 tw-border-primary-500/30">
-        <p class="tw-text-lg tw-font-medium tw-text-white side-bar-heading tw-text-center">
-            {{ Session::get('business.name') }} <span class="tw-inline-block tw-w-3 tw-h-3 tw-bg-green-400 tw-rounded-full" title="Online"></span>
-        </p>
+    {{-- Brand: the logo uploaded in Business Settings (initials when there is none) beside the business name --}}
+    @php
+        $kk_side_name = Session::get('business.name');
+        $kk_side_logo = Session::get('business.logo_url');
+    @endphp
+    <a href="{{route('home')}}" class="kk-side-brand theme-logo-bg"
+        aria-label="@lang('lang_v1.kk_sidebar_home', ['name' => $kk_side_name])">
+        <span class="kk-side-brand-logo @if (!$kk_side_logo) is-initials @endif" aria-hidden="true">
+            @if ($kk_side_logo)
+                <img src="{{ $kk_side_logo }}" alt="">
+            @else
+                {{ \App\Business::initialsFor($kk_side_name) }}
+            @endif
+        </span>
+        <span class="kk-side-brand-text">
+            <span class="kk-side-brand-name side-bar-heading" title="{{ $kk_side_name }}">{{ $kk_side_name }}</span>
+            <span class="kk-side-brand-status"><span class="kk-side-brand-dot"></span>@lang('lang_v1.kk_sidebar_online')</span>
+        </span>
     </a>
 
     <!-- Sidebar Search -->

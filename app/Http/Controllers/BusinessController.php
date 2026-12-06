@@ -427,6 +427,9 @@ class BusinessController extends Controller
             if (! empty($logo_name)) {
                 $business_details['logo'] = $logo_name;
             }
+            // A logo was chosen but not stored (too big for the server or the app limit):
+            // say so instead of reporting success with the old logo still in place
+            $logo_not_saved = ! empty($request->file('business_logo')) && empty($logo_name);
 
             $checkboxes = ['enable_editing_product_from_purchase',
                 'enable_inline_tax',
@@ -504,6 +507,12 @@ class BusinessController extends Controller
             $output = ['success' => 1,
                 'msg' => __('business.settings_updated_success'),
             ];
+            if ($logo_not_saved) {
+                $max_bytes = min(\Symfony\Component\HttpFoundation\File\UploadedFile::getMaxFilesize(), (int) config('constants.document_size_limit'));
+                $output = ['success' => 0,
+                    'msg' => __('business.logo_not_saved', ['size' => round($max_bytes / 1000000, 1)]),
+                ];
+            }
         } catch (\Exception $e) {
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 

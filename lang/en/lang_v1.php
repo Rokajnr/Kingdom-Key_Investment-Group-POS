@@ -1903,4 +1903,6 @@ return [
     'kk_chart_k' => 'k',
     'kk_chart_m' => 'm',
     'kk_chart_aria' => 'Sales chart. The same figures are in the table below the chart.',
+    'kk_sidebar_online' => 'Online',
+    'kk_sidebar_home' => ':name - go to the dashboard',
 ];

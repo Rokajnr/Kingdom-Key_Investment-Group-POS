@@ -8,12 +8,10 @@
     $kk_business = \App\Business::query()->select('name', 'logo', 'theme_color')->limit(2)->get();
     $kk_business = $kk_business->count() === 1 ? $kk_business->first() : null;
     $kk_name = $kk_business->name ?? config('app.name', 'POS');
-    $kk_logo = !empty($kk_business->logo) && file_exists(public_path('uploads/business_logos/' . $kk_business->logo))
-        ? asset('uploads/business_logos/' . $kk_business->logo)
-        : null;
+    $kk_logo = $kk_business ? $kk_business->logo_url : null;
     $kk_colors = config('theme_colors.colors');
     $kk_tc = $kk_colors[$kk_business->theme_color ?? ''] ?? $kk_colors[config('theme_colors.default', 'green')];
-    $kk_initials = collect(preg_split('/\s+/', trim($kk_name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+    $kk_initials = \App\Business::initialsFor($kk_name);
 @endphp
 @section('content')
     @php
