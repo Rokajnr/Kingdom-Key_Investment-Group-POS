@@ -1341,9 +1341,9 @@ body.kk-admin #scrollable-container .kk-c-loc .select2-container--default .selec
 body.kk-admin #scrollable-container .kk-c-loc .select2-container--default .select2-selection--single .select2-selection__arrow { height: calc(var(--h-control) - 2px); }
 
 /* Range pill: shows the range itself */
-body.kk-admin #scrollable-container .tw-dw-btn.kk-c-range { max-width: 100%; padding: 0 12px !important; font-weight: 600 !important; }
+body.kk-admin #scrollable-container .tw-dw-btn.kk-c-range { flex-wrap: nowrap; max-width: 100%; padding: 0 12px !important; font-weight: 600 !important; }
 body.kk-admin .kk-c-range-icon { order: -1; color: var(--brand-bright); }
-body.kk-admin .kk-c-range-label { overflow: hidden; max-width: 24ch; text-overflow: ellipsis; white-space: nowrap; }
+body.kk-admin .kk-c-range-label { overflow: hidden; min-width: 0; max-width: 24ch; text-overflow: ellipsis; white-space: nowrap; }
 body.kk-admin .kk-c-range-chev { color: var(--ink-3); }
 
 /* Filters + count; Print as an icon button on phones */
@@ -1417,7 +1417,7 @@ body.kk-admin .kk-c-chips-clear { height: 32px; padding: 0 8px; border: 0; backg
 }
 
 /* Summary strip and its tiles */
-body.kk-admin .kk-c-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; margin: 0 0 16px; }
+body.kk-admin .kk-c-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 13px; margin: 0 0 16px; }
 body.kk-admin .kk-c-stat--compact { gap: 8px; padding: 12px 14px; border-radius: 14px; }
 body.kk-admin .kk-c-stat--compact .kk-c-stat-icon { width: 30px; height: 30px; border-radius: 9px; }
 body.kk-admin .kk-c-stat--compact .kk-c-stat-value { font-size: clamp(17px, 1.6vw, 20px); }
@@ -1478,9 +1478,11 @@ body.kk-admin .kk-c-ledger-row:is(.kk-c-ledger-row--brand, .kk-c-ledger-row--gra
 body.kk-admin .kk-c-ledger--result .kk-c-ledger-row { margin-top: 12px; }
 body.kk-admin .kk-c-ledger--result .kk-c-ledger-row:first-child { margin-top: 0; }
 body.kk-admin .kk-c-ledger-heading { margin: 22px 0 4px; color: var(--ink); font-size: 14px; font-weight: 700; }
+/* P&L figures as one wrapping row: strip, then Costs and Income (side by side from 992px), then Result */
+body.kk-admin #pl_data_div { display: flex; flex-wrap: wrap; }
+body.kk-admin #pl_data_div > * { float: none; width: 100%; }
 @media (min-width: 992px) {
-  body.kk-admin #pl_data_div { display: flex; flex-wrap: wrap; }
-  body.kk-admin #pl_data_div > .kk-c-pl-col { display: flex; }
+  body.kk-admin #pl_data_div > .kk-c-pl-col { display: flex; width: 50%; }
   body.kk-admin #pl_data_div > .kk-c-pl-col > .kk-c-card { flex: 1 1 auto; min-width: 0; }
 }
 

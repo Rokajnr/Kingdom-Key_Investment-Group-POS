@@ -64,7 +64,7 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('limit', __('lang_v1.no_of_products') . ':') !!} @show_tooltip(__('tooltip.no_of_products_for_trending_products'))
-                        {!! Form::number('limit', 5, ['placeholder' => __('lang_v1.no_of_products'), 'class' => 'form-control', 'min' => 1]); !!}
+                        {!! Form::number('limit', 5, ['placeholder' => __('lang_v1.no_of_products'), 'class' => 'form-control', 'min' => 1, 'data-kk-default' => 5]); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -98,7 +98,7 @@
         'kind' => 'quantity',
         'rows' => $kk_rows,
         'title' => __('report.top_trending_products'),
-        'subtitle' => __('tooltip.top_trending_products'),
+        'subtitle' => trim(preg_replace('/\s+/', ' ', strip_tags(__('tooltip.top_trending_products')))),
         'aria' => __('lang_v1.kk_chart_aria_trending'),
         'empty' => __('lang_v1.kk_chart_empty_trending'),
         'emptyText' => __('lang_v1.kk_chart_empty_trending_text'),

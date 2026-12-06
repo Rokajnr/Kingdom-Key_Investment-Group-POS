@@ -483,6 +483,8 @@
             o.grid.padding = { left: 4, right: phone ? 64 : 110 };
             o.xaxis = {
                 categories: rows.map(function (r) { return r.label; }),
+                // Headroom past the longest bar so its value label sits outside the bar
+                max: (function () { var m = Math.max.apply(null, rows.map(function (r) { return Number(r.value) || 0; })); return m > 0 ? m * (phone ? 1.45 : 1.25) : undefined; })(),
                 labels: { show: false },
                 axisBorder: { show: false },
                 axisTicks: { show: false }

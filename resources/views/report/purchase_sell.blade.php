@@ -43,7 +43,7 @@
         </div>
     </div>
 
-    <x-kk.card :title="__('lang_v1.overall')" :subtitle="__('tooltip.over_all_sell_purchase')" icon="chart">
+    <x-kk.card :title="__('lang_v1.overall')" :subtitle="trim(strip_tags(preg_replace('/<br\s*\/?>/i', ' · ', __('tooltip.over_all_sell_purchase'))))" icon="chart">
         <x-kk.ledger class="kk-c-ledger--result">
             <x-kk.ledger-row variant="brand" :label="__('report.sell_minus_purchase')"
                 :help="'(' . __('business.sale') . ' - ' . __('lang_v1.sell_return') . ') - (' . __('lang_v1.purchase') . ' - ' . __('lang_v1.purchase_return') . ')'">

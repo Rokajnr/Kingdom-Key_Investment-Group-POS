@@ -679,7 +679,7 @@ $(document).ready(function () {
                 kkFields().each(function() {
                     var el = this;
                     var value = kkChipValue(el);
-                    if (!value) return;
+                    if (!value || el.getAttribute('data-kk-default') === value) return;
                     var key = kkLabelText(el);
                     var chip = document.createElement('span');
                     chip.className = 'kk-c-chip';
