@@ -157,6 +157,7 @@
                 data-kk-text-same-day="{{ __('lang_v1.kk_dash_vs_same_day') }}"
                 data-kk-text-so-far="{{ __('lang_v1.kk_dash_so_far_today') }}"
                 data-kk-text-previous="{{ __('lang_v1.kk_dash_vs_previous', ['days' => '__N__']) }}"
+                data-kk-text-same-span="{{ __('lang_v1.kk_dash_vs_same_span', ['days' => '__N__']) }}"
                 data-kk-text-compared="{{ __('lang_v1.kk_dash_compared_with', ['range' => '__R__']) }}"
                 data-kk-text-better="{{ __('lang_v1.kk_dash_better') }}"
                 data-kk-text-worse="{{ __('lang_v1.kk_dash_worse') }}"

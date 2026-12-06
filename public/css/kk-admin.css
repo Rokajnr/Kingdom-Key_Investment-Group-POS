@@ -770,7 +770,7 @@ body.kk-admin .kk-dash-col { display: flex; flex-direction: column; gap: 16px; m
 body.kk-admin .kk-dash-attention .kk-c-card-body { padding-top: 6px; padding-bottom: 8px; }
 /* Rows with nothing waiting drop to the bottom (CSS order, so focus never jumps) */
 body.kk-admin .kk-dash-att-list { display: flex; flex-direction: column; margin: 0 0 -1px; padding: 0; overflow: hidden; list-style: none; }
-body.kk-admin .kk-dash-att-row.is-zero { order: 1; }
+/* Rows keep their order as counts arrive: moving zero rows down made the card jump. */
 body.kk-admin .kk-dash-att-item {
   --tone: var(--brand-bright);
   --tone-soft: var(--brand-soft);

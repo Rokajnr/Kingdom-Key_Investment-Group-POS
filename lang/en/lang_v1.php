@@ -1841,6 +1841,7 @@ return [
     'kk_dash_details' => 'Details',
     'kk_dash_vs_same_day' => 'vs same day last week',
     'kk_dash_vs_previous' => 'vs previous :days days',
+    'kk_dash_vs_same_span' => 'vs same :days days of the previous period',
     'kk_dash_compared_with' => 'Compared with :range',
     'kk_dash_better' => 'better than the comparison period',
     'kk_dash_worse' => 'worse than the comparison period',

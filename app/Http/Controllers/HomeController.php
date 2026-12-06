@@ -115,6 +115,19 @@ class HomeController extends Controller
 
         $all_locations = BusinessLocation::forDropdown($business_id)->toArray();
 
+        // The chart also needs locations that are no longer active but had sales in the period,
+        // otherwise their sales count in the totals but vanish from the chart.
+        // getSellsCurrentFy already limits rows to the user's permitted locations.
+        $chart_locations = $all_locations;
+        $missing_ids = $sells_this_fy->pluck('location_id')->unique()->diff(array_keys($all_locations))->values();
+        if ($missing_ids->isNotEmpty()) {
+            $chart_locations += BusinessLocation::where('business_id', $business_id)
+                ->whereIn('id', $missing_ids)
+                ->select('id', DB::raw("IF(location_id IS NULL OR location_id='', name, CONCAT(name, ' (', location_id, ')')) AS name"))
+                ->pluck('name', 'id')
+                ->toArray();
+        }
+
         //Chart for sells last 30 days
         $labels = [];
         $all_sell_values = [];
@@ -136,7 +149,7 @@ class HomeController extends Controller
 
         //Group sells by location
         $location_sells = [];
-        foreach ($all_locations as $loc_id => $loc_name) {
+        foreach ($chart_locations as $loc_id => $loc_name) {
             $values = [];
             foreach ($dates as $date) {
                 $total_sell_on_date_location = $sells_this_fy->where('date', $date)->where('location_id', $loc_id)->sum('total_sells');
@@ -165,7 +178,7 @@ class HomeController extends Controller
             }
         }
 
-        if (count($all_locations) > 1) {
+        if (count($chart_locations) > 1) {
             $sells_chart_1->dataset(__('report.all_locations'), 'line', $all_sell_values);
         }
 
@@ -193,7 +206,7 @@ class HomeController extends Controller
 
         $fy_sells_by_location_data = [];
 
-        foreach ($all_locations as $loc_id => $loc_name) {
+        foreach ($chart_locations as $loc_id => $loc_name) {
             $values_data = [];
             foreach ($fy_months as $month) {
                 $total_sell_in_month_year_location = $sells_this_fy->where('yearmonth', $month)->where('location_id', $loc_id)->sum('total_sells');
@@ -219,7 +232,7 @@ class HomeController extends Controller
                 $sells_chart_2->dataset($location_sell['loc_label'], 'line', $location_sell['values']);
             }
         }
-        if (count($all_locations) > 1) {
+        if (count($chart_locations) > 1) {
             $sells_chart_2->dataset(__('report.all_locations'), 'line', $values);
         }
 

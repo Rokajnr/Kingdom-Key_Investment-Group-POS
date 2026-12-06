@@ -343,9 +343,23 @@ function kkPreviousRange(start, end) {
         range.label = kkText('same-day');
         range.dates = range.start.format(moment_date_format);
     } else {
-        range.end = s.clone().subtract(1, 'days');
-        range.start = range.end.clone().subtract(days - 1, 'days');
-        range.label = kkText('previous').replace('__N__', days);
+        var today = moment().startOf('day');
+        var elapsed = today.isBefore(e) ? today.diff(s, 'days') + 1 : days;
+        if (elapsed > 0 && elapsed < days) {
+            // The period has not ended (this month, this year): a few days against a whole period
+            // always looks like a fall, so compare the days so far with the same days of the
+            // previous period (1-6 Dec against 1-6 Nov).
+            var wholeMonths = s.date() === 1 && e.isSame(e.clone().endOf('month'), 'day');
+            range.start = wholeMonths
+                ? s.clone().subtract(e.diff(s, 'months') + 1, 'months')
+                : s.clone().subtract(days, 'days');
+            range.end = range.start.clone().add(elapsed - 1, 'days');
+            range.label = kkText('same-span').replace('__N__', elapsed);
+        } else {
+            range.end = s.clone().subtract(1, 'days');
+            range.start = range.end.clone().subtract(days - 1, 'days');
+            range.label = kkText('previous').replace('__N__', days);
+        }
         range.dates = range.start.format(moment_date_format) + ' ~ ' + range.end.format(moment_date_format);
     }
     range.start = range.start.format('YYYY-MM-DD');
