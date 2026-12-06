@@ -1,4 +1,4 @@
-<div class="modal-dialog modal-lg" role="document">
+<div class="modal-dialog modal-lg kk-register-details" role="document">
   <div class="modal-content">
     <div class="modal-header mini_print">
       <button type="button" class="close no-print" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
@@ -52,13 +52,13 @@
       @endif
       
       <div class="row">
-        <div class="col-xs-6">
+        <div class="col-xs-12 col-sm-6 kk-register-meta">
           <b>@lang('report.user'):</b> {{ $register_details->user_name}}<br>
           <b>@lang('business.email'):</b> {{ $register_details->email}}<br>
           <b>@lang('business.business_location'):</b> {{ $register_details->location_name}}<br>
         </div>
         @if(!empty($register_details->closing_note))
-          <div class="col-xs-6">
+          <div class="col-xs-12 col-sm-6 kk-register-meta">
             <strong>@lang('cash_register.closing_note'):</strong><br>
             {{$register_details->closing_note}}
           </div>
@@ -85,6 +85,26 @@
   </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
 <style type="text/css">
+  /* Phones: the money tables have 4-5 columns; let each one scroll sideways
+     inside the dialog instead of being cut off, and stack the user details */
+  @media (max-width: 767.98px) {
+    .kk-register-details .modal-body { overflow-x: hidden; }
+    .kk-register-details .modal-body table {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+    }
+    .kk-register-details .modal-body table td,
+    .kk-register-details .modal-body table th { padding: 6px 10px; }
+    .kk-register-details .modal-body h3,
+    .kk-register-details .modal-body h4 { font-size: 15px; }
+    .kk-register-details .kk-register-meta { margin-bottom: 10px; overflow-wrap: anywhere; }
+    .kk-register-details .modal-footer { flex-wrap: wrap; gap: 8px; }
+    .kk-register-details .modal-footer .tw-dw-btn { flex: 1 1 auto; margin: 0; }
+  }
   @media print {
     .modal {
         position: absolute;

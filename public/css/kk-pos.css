@@ -2648,10 +2648,10 @@ body.kk-pos .kk-skel-line--short { width: 45%; }
 }
 
 /* ==========================================================================
-   Round 5: text-only product cards, the theme-coloured totals panel, and the
+   Round 5: text-only product cards, the theme-coloured phone pay bar, and the
    "added to the sale" toast.
    Corners: 12px on cards (shorter now, so 14px read as pill-ish), 14px on
-   buttons and 18px on the totals panel - the prototype's soft, not-quite-boxy
+   buttons and 18px on the pay bar - the prototype's soft, not-quite-boxy
    scale, tightened a step for the denser grid.
    ========================================================================== */
 
@@ -2659,88 +2659,28 @@ body.kk-pos .kk-skel-line--short { width: 45%; }
 body.kk-pos #product_list_items,
 body.kk-pos #featured_products_box:not([style*="display: none"]),
 body.kk-pos #product_list_items:empty + .kk-grid-skeleton { gap: 10px; }
-body.kk-pos .kk-card {
-  border-radius: 12px;
-  /* Category colour as a thin strip on the leading edge, so groups still read at a glance */
-  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--cat-a) 70%, #ffffff);
-}
-[dir="rtl"] body.kk-pos .kk-card,
-body.kk-pos[dir="rtl"] .kk-card { box-shadow: inset -3px 0 0 color-mix(in srgb, var(--cat-a) 70%, #ffffff); }
-body.kk-pos .kk-card:hover { box-shadow: inset 3px 0 0 var(--cat-a), var(--shadow-sm); }
-body.kk-pos .kk-card.is-in-cart { box-shadow: inset 3px 0 0 var(--brand); }
+body.kk-pos .kk-card { border-radius: 12px; }
 body.kk-pos .kk-card-media { display: none; }
-body.kk-pos .kk-card-body { gap: 5px; padding: 11px 11px 10px 14px; }
+body.kk-pos .kk-card-body { gap: 5px; padding: 11px 11px 10px; }
 body.kk-pos .kk-card-name { font-size: 13px; }
 body.kk-pos .kk-card-foot { margin-top: 4px; }
 body.kk-pos .kk-stock.is-out { color: #8c2926; font-weight: 650; }
 body.kk-pos .kk-stock.is-out::before { background: #c0392b; }
-body.kk-pos .kk-card.is-out { opacity: 0.62; box-shadow: inset 3px 0 0 var(--line-strong); }
+body.kk-pos .kk-card.is-out { opacity: 0.62; }
 
 /* Placeholder cards match the new, shorter card */
 body.kk-pos .kk-skel-card { gap: 9px; min-height: 104px; padding: 13px 0 12px; border-radius: 12px; }
 body.kk-pos .kk-skel-thumb { display: none; }
-body.kk-pos .kk-skel-line { margin: 0 11px 0 14px; }
 
-/* ---------- Totals and Pay: one panel in the business theme colour -------
-   Sits inset in the cart foot like a floating card. Text is white; Pay turns
-   white with theme-colour text so it stays the strongest thing on screen. */
-body.kk-pos .kk-cart-foot {
-  margin: 0 10px 10px;
-  padding: 14px 14px 12px;
-  border: 0;
-  border-radius: 18px;
-  background: linear-gradient(160deg, var(--theme-800), var(--theme-900));
-  box-shadow: 0 14px 30px -18px var(--theme-900);
-  color: #fff;
-}
-body.kk-pos.kk-sheet .kk-cart-foot { margin: 0 10px max(10px, env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_label,
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell .fa-info-circle { color: rgba(255, 255, 255, 0.74) !important; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_value { color: #fff !important; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_value--danger { color: #ffd2cc !important; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_edit { color: #fff !important; opacity: 0.85; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-zero {
-  border-color: rgba(255, 255, 255, 0.24) !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-}
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-zero:hover,
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_cell.kk-total-zero:focus-visible {
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  background: rgba(255, 255, 255, 0.16) !important;
-}
-body.kk-pos .kk-cart .pos_form_totals .kk-total-zero .pos_totals_label { color: #fff !important; }
-body.kk-pos .kk-cart .pos_form_totals .kk-total-zero .pos_totals_label .desktop-only::before { color: #fff; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_right { border-top-color: rgba(255, 255, 255, 0.28) !important; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_right_label { color: rgba(255, 255, 255, 0.86) !important; }
-body.kk-pos .kk-cart .pos_form_totals .pos_totals_right_value { color: #fff !important; font-size: 20px !important; }
-
-body.kk-pos .kk-cart-foot .kk-btn-pay,
+/* ---------- Phone and tablet pay bar: theme-coloured, white Pay ---------- */
 body.kk-pos .kk-paybar .kk-paybar-pay {
   border-color: #fff;
   background: #fff;
   color: var(--theme-900);
   box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
 }
-body.kk-pos .kk-cart-foot .kk-btn-pay:hover,
 body.kk-pos .kk-paybar .kk-paybar-pay:hover { background: color-mix(in srgb, var(--theme-700) 8%, #ffffff); color: var(--theme-900); }
-body.kk-pos .kk-cart-foot .kk-btn-pay:focus-visible,
 body.kk-pos .kk-paybar .kk-paybar-pay:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }
-body.kk-pos .kk-cart-foot .kk-btn-pay.is-empty {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.8);
-  box-shadow: none;
-}
-body.kk-pos .kk-cart-foot .kk-more-toggle {
-  border-color: rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-body.kk-pos .kk-cart-foot .kk-more-toggle:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
-/* The "more" menu keeps its own light card and dark text */
-body.kk-pos .kk-cart-foot .kk-more-menu { color: var(--ink); }
-
-/* Phone and tablet pay bar, same treatment */
 body.kk-pos.kk-sheet .kk-paybar {
   border: 0;
   border-radius: 18px;
