@@ -1194,6 +1194,12 @@ $(function () {
         var anyVisible = false;
 
         $('#side-bar').children().each(function () {
+            // Section labels show only when the whole menu does. A class, not .toggle(): CSS also
+            // hides labels that have no items under them, and .show() would override that.
+            if ($(this).hasClass('kk-nav-label')) {
+                $(this).toggleClass('is-search-hidden', !!q);
+                return;
+            }
             if (!q) {
                 $(this).show();
                 anyVisible = true;
@@ -1222,6 +1228,8 @@ $(function () {
         event.preventDefault();
         var $chiled = $(this).next('.chiled');
         $('.chiled').not($chiled).slideUp();
+        $('.drop_down').not(this).attr('aria-expanded', 'false');
+        $(this).attr('aria-expanded', $chiled.is(':visible') ? 'false' : 'true');
         $chiled.slideToggle(function () {
             $('.svg').each(function () {
                 var $currentSvgElement = $(this);

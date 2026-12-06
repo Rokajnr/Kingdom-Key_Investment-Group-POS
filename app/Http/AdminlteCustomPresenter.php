@@ -4,6 +4,10 @@ namespace App\Http;
 
 use Nwidart\Menus\Presenters\Presenter;
 
+/**
+ * Back-office sidebar menu (the "rail"). Styles live in public/css/kk-admin.css, section "Sidebar".
+ * public/js/common.js relies on #side-bar, .drop_down, .chiled and .svg: keep those hooks.
+ */
 class AdminlteCustomPresenter extends Presenter
 {
     /**
@@ -11,7 +15,7 @@ class AdminlteCustomPresenter extends Presenter
      */
     public function getOpenTagWrapper()
     {
-        return '<div class="tw-flex-1 tw-px-2 tw-pt-1.5 tw-pb-3 tw-space-y-1 tw-overflow-y-auto tw-border-r tw-border-gray-200" id="side-bar">' . PHP_EOL;
+        return '<nav class="kk-nav tw-flex-1 tw-overflow-y-auto" id="side-bar" aria-label="' . e(__('lang_v1.kk_sidebar_nav')) . '">' . PHP_EOL;
     }
 
     /**
@@ -19,7 +23,7 @@ class AdminlteCustomPresenter extends Presenter
      */
     public function getCloseTagWrapper()
     {
-        return '</div>' . PHP_EOL;
+        return '</nav>' . PHP_EOL;
     }
 
     /**
@@ -27,15 +31,17 @@ class AdminlteCustomPresenter extends Presenter
      */
     public function getMenuWithoutDropdownWrapper($item)
     {
-        return '<a href="' . $item->getUrl() . '" title="" class="tw-flex tw-items-center tw-gap-2.5 tw-px-3 tw-py-1.5 tw-text-sm tw-font-normal tw-text-gray-600 tw-transition-all tw-duration-200 tw-rounded-lg tw-whitespace-nowrap theme-sidebar-hover' . $this->getActiveState($item) . '" ' . $item->getAttributes() . '>' .
-        $this->formatIcon($item->icon) . ' <span class="tw-truncate">' . $item->title . '</span>' .
+        $current = $item->isActive() ? ' aria-current="page"' : '';
+
+        return '<a href="' . $item->getUrl() . '" class="kk-nav-item' . $this->getActiveState($item) . '"' . $current . ' ' . $item->getAttributes() . '>' .
+            $this->formatIcon($item->icon) . '<span class="kk-nav-text">' . $item->title . '</span>' .
             '</a>' . PHP_EOL;
     }
 
     /**
      * {@inheritdoc}.
      */
-    public function getActiveState($item, $state = ' theme-sidebar-active')
+    public function getActiveState($item, $state = ' is-active')
     {
         return $item->isActive() ? $state : null;
     }
@@ -47,7 +53,7 @@ class AdminlteCustomPresenter extends Presenter
      * @param  string  $state
      * @return null|string
      */
-    public function getActiveStateOnChild($item, $state = ' theme-sidebar-active')
+    public function getActiveStateOnChild($item, $state = ' is-active')
     {
         return $item->hasActiveOnChild() ? $state : null;
     }
@@ -57,16 +63,15 @@ class AdminlteCustomPresenter extends Presenter
      */
     public function getDividerWrapper()
     {
-        // Assuming a divider is just a visual space in this design
-        return '<div class="tw-my-2"></div>';
+        return '<div class="kk-nav-divider" role="separator"></div>';
     }
 
     /**
-     * {@inheritdoc}.
+     * Section label. kk-admin.css hides a label that has no items under it.
      */
     public function getHeaderWrapper($item)
     {
-        return '<div class="tw-px-3 tw-pt-4 tw-pb-1 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-wider tw-text-gray-400">' . $item->title . '</div>';
+        return '<p class="kk-nav-label">' . $item->title . '</p>' . PHP_EOL;
     }
 
     /**
@@ -74,37 +79,25 @@ class AdminlteCustomPresenter extends Presenter
      */
     public function getMenuWithDropDownWrapper($item)
     {
-        $dropdownToggle = '<a href="#" title="" class="drop_down tw-flex tw-items-center tw-gap-2.5 tw-px-3 tw-py-1.5 tw-text-sm tw-font-normal tw-text-gray-600 tw-transition-all tw-duration-200 tw-rounded-lg tw-whitespace-nowrap theme-sidebar-hover' . $this->getActiveStateOnChild($item) . '" ' . $item->getAttributes() . '>' .
-        $this->formatIcon($item->icon) . ' <span class="tw-truncate">' . $item->title . '</span>' .
-        '<svg aria-hidden="true" class="svg tw-text-gray-500 tw-size-4 tw-shrink-0" style="margin-inline-start:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">' . $this->getArray($item) .
+        $open = $item->hasActiveOnChild();
+
+        $dropdownToggle = '<a href="#" role="button" aria-expanded="' . ($open ? 'true' : 'false') . '" class="drop_down kk-nav-item' . $this->getActiveStateOnChild($item) . '" ' . $item->getAttributes() . '>' .
+            $this->formatIcon($item->icon) . '<span class="kk-nav-text">' . $item->title . '</span>' .
+            '<svg aria-hidden="true" class="svg kk-nav-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">' . $this->getArray($item) .
             '</svg>' .
             '</a>';
 
-        $childItemsContainerStart = '';
-
-        $childItemsContainerEnd = '';
-
-        // Compile child menu items
-        $childItems = $this->getChildMenuItems($item);
-
-        // echo "here";
-        // print_r($dropdownToggle);exit;
-
-        return '<div>' . $dropdownToggle . $childItemsContainerStart . $childItems . $childItemsContainerEnd . '</div>' . PHP_EOL;
+        return '<div class="kk-nav-group">' . $dropdownToggle . $this->getChildMenuItems($item) . '</div>' . PHP_EOL;
     }
 
     /**
-     * Get multi-level dropdown wrapper.
-     *
-     * Note: This example doesn't directly implement a multi-level dropdown, as it wasn't specified, but you could extend
-     * the functionality similarly to `getMenuWithDropDownWrapper`, adjusting for deeper nesting.
+     * Multi-level dropdowns are not used by the back-office menu.
      *
      * @param  \Nwidart\Menus\MenuItem  $item
      * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
-        // Placeholder for multi-level dropdown functionality if needed
         return '';
     }
 
@@ -116,62 +109,48 @@ class AdminlteCustomPresenter extends Presenter
      */
     public function getChildMenuItems($item)
     {
-
-        $children = '';
-        $displayStyle = $item->hasActiveOnChild() ? 'block' : 'none';
-
-        
-
-
-        if (count($item->getChilds()) > 0) {
-            
-            // Use logical properties (padding-inline-start / inset-inline-start) so the
-            // child indent and the vertical guide line flip automatically under RTL (dir=rtl).
-            $children .= '<div class="chiled tw-relative tw-mt-1 tw-mb-2" style="padding-inline-start:2.75rem;display:' . $displayStyle . '">
-            <div class="tw-absolute tw-inset-y-0 tw-w-px tw-h-full tw-bg-gray-100" style="inset-inline-start:1.25rem"></div>
-            <div class="tw-space-y-1">';
-
-            foreach ($item->getChilds() as $child) {
-
-                $isActive = $child->isActive() ? 'theme-sidebar-child-active' : '';
-
-                $children .= '<a href="' . $child->getUrl() . '" title="" class="tw-flex tw-text-sm tw-font-normal tw-text-gray-600 tw-truncate tw-transition-all tw-duration-200 tw-py-1 theme-sidebar-child-hover tw-whitespace-nowrap ' . $isActive . '" ' . $child->getAttributes() . '>' .
-                '<span>' . $child->title . '</span>' .
-                    '</a>' . PHP_EOL;
-            }
-
-            $children .= '</div></div>';
+        if (count($item->getChilds()) === 0) {
+            return '';
         }
 
-        return $children;
+        // display stays inline: common.js opens and closes .chiled with slideToggle.
+        $displayStyle = $item->hasActiveOnChild() ? 'block' : 'none';
+        $children = '<div class="chiled kk-nav-sub" style="display:' . $displayStyle . '">';
+
+        foreach ($item->getChilds() as $child) {
+            $active = $child->isActive();
+            $children .= '<a href="' . $child->getUrl() . '" class="kk-nav-subitem' . ($active ? ' is-active' : '') . '"' . ($active ? ' aria-current="page"' : '') . ' ' . $child->getAttributes() . '>' .
+                '<span class="kk-nav-text">' . $child->title . '</span>' .
+                '</a>' . PHP_EOL;
+        }
+
+        return $children . '</div>';
     }
 
     /**
-     * Returns the icon HTML. If the icon is SVG, it returns directly; otherwise, it assumes it's a FontAwesome class and wraps it in an <i> tag.
+     * Returns the icon HTML, wrapped so every icon gets the same box. SVG icons are used as they are;
+     * anything else is taken to be a Font Awesome class.
      *
      * @param string $icon
      * @return string
      */
     protected function formatIcon($icon)
     {
-        // Check if the icon string contains "<svg", indicating it's an SVG icon
-        if (strpos($icon, '<svg') !== false) {
-            return $icon; // Return the SVG icon directly
-        } else {
-            // Assume it's a FontAwesome icon and return it wrapped in an <i> tag
-            return '<i class="' . $icon . ' tw-size-5 tw-shrink-0"></i>';
+        if (empty($icon)) {
+            return '<span class="kk-nav-icon" aria-hidden="true"></span>';
         }
+
+        $html = strpos($icon, '<svg') !== false ? $icon : '<i class="' . e($icon) . '"></i>';
+
+        return '<span class="kk-nav-icon" aria-hidden="true">' . $html . '</span>';
     }
 
     public function getArray($item)
     {
         if ($item->hasActiveOnChild()) {
             return '<path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 9l6 6l6 -6" />';
-        } else {
-            return '<path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-            <path d="M15 6l-6 6l6 6" />';
         }
+
+        return '<path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 6l-6 6l6 6" />';
     }
 }
-
-

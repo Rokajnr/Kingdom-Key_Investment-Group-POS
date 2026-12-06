@@ -47,6 +47,14 @@ class AdminSidebarMenu
             <path d="M10 12h4v4h-4z" />
           </svg>', 'active' => request()->segment(1) == 'home'])->order(5);
 
+            // Section labels. Each sits just before its group's order range; a label with nothing
+            // under it (no permission, module off) is hidden by CSS in kk-admin.css.
+            $menu->addHeader(__('lang_v1.kk_nav_group_sales'), 11);
+            $menu->addHeader(__('lang_v1.kk_nav_group_stock'), 18);
+            $menu->addHeader(__('lang_v1.kk_nav_group_money'), 42);
+            $menu->addHeader(__('lang_v1.kk_nav_group_restaurant'), 62);
+            $menu->addHeader(__('lang_v1.kk_nav_group_admin'), 77);
+
             //User management dropdown
             if (auth()->user()->can('user.view') || auth()->user()->can('user.create') || auth()->user()->can('roles.view')) {
                 $menu->dropdown(
@@ -82,7 +90,7 @@ class AdminSidebarMenu
                     <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path>
                   </svg>', ]
-                )->order(10);
+                )->order(79);
             }
 
             //Contacts dropdown
@@ -421,7 +429,7 @@ class AdminSidebarMenu
                     <path d="M16 7l-4 -4l-4 4"></path>
                     <path d="M3 12a9 9 0 0 0 18 0"></path>
                   </svg>', 'id' => 'tour_step7']
-                )->order(30);
+                )->order(12);
             }
 
             //Stock transfer dropdown
@@ -786,7 +794,7 @@ class AdminSidebarMenu
                 <path d="M12 18.004h-5.343c-2.572 -.004 -4.657 -2.011 -4.657 -4.487c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.38 0 2.57 .811 3.128 1.986"></path>
                 <path d="M19 22v-6"></path>
                 <path d="M22 19l-3 -3l-3 3"></path>
-              </svg>', 'active' => request()->segment(1) == 'backup'])->order(60);
+              </svg>', 'active' => request()->segment(1) == 'backup'])->order(82);
             }
 
             //Modules menu
@@ -797,7 +805,7 @@ class AdminSidebarMenu
               <path d="M12 4l-8 4l8 4l8 -4l-8 -4"></path>
               <path d="M4 12l8 4l8 -4"></path>
               <path d="M4 16l8 4l8 -4"></path>
-            </svg>', 'active' => request()->segment(1) == 'manage-modules'])->order(60);
+            </svg>', 'active' => request()->segment(1) == 'manage-modules'])->order(83);
             }
 
             //Booking menu
