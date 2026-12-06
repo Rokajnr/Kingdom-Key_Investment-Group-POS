@@ -1437,7 +1437,7 @@ body.kk-admin .modal-footer :is(.btn-primary, .btn-success, .tw-dw-btn-primary, 
   color: var(--ink) !important;
   box-shadow: none !important;
 }
-/* Static tables inside dialogs and cards: small caps headers, hairlines, no zebra */
+/* Static tables inside dialogs and cards: headers as in the list tables (12px, sentence case), hairlines, no zebra */
 body.kk-admin :is(.modal-body, .kk-c-card-body) .table:not(.dataTable) > thead > tr > th,
 body.kk-admin :is(.modal-body, .kk-c-card-body) .table:not(.dataTable) > tbody > tr > th {
   padding: 9px 12px;
@@ -1445,10 +1445,33 @@ body.kk-admin :is(.modal-body, .kk-c-card-body) .table:not(.dataTable) > tbody >
   border-bottom: 1px solid var(--line);
   background: none;
   color: var(--ink-3);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* Old UltimatePOS detail tables (sale, purchase, return, stock, product views): the green header
+   row (tr.bg-green) and the grey fills (table.bg-gray, .well.bg-gray) take the kit's neutral look */
+body.kk-admin :is(#scrollable-container, .modal) tr.bg-green { background: var(--surface-2) !important; color: var(--ink-3) !important; }
+body.kk-admin :is(#scrollable-container, .modal) tr.bg-green > th {
+  border-bottom: 1px solid var(--line) !important;
+  background: none !important;
+  color: var(--ink-3) !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+body.kk-admin :is(#scrollable-container, .modal) table.bg-gray { background: var(--surface) !important; color: var(--ink) !important; }
+/* Section headings inside dialogs ("Products:", "Payment info:") */
+body.kk-admin .modal-body h4 { margin: 20px 0 10px; color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.35; }
+body.kk-admin :is(#scrollable-container, .modal) .well.bg-gray {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2) !important;
+  color: var(--ink) !important;
+  box-shadow: none;
 }
 body.kk-admin :is(.modal-body, .kk-c-card-body) .table:not(.dataTable) > tbody > tr > td {
   padding: 10px 12px;
