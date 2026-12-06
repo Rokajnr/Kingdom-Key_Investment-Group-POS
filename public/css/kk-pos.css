@@ -2742,3 +2742,93 @@ body.kk-pos.kk-sheet.kk-cart-open .kk-toast { bottom: calc(24px + env(safe-area-
   body.kk-pos.kk-sheet .kk-toast { transform: translateX(-50%) !important; }
 }
 @media print { body.kk-pos .kk-toast { display: none !important; } }
+
+/* ==========================================================================
+   Round 6: Recent transactions - each sale opens its breakdown, as in the
+   prototype's order detail (sale_pos/partials/kk_sale_detail).
+   ========================================================================== */
+body.kk-pos button.kk-tx-main {
+  margin: -6px 0;
+  padding: 6px 8px;
+  margin-inline-start: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+body.kk-pos button.kk-tx-main:hover strong { color: var(--brand); }
+body.kk-pos button.kk-tx-main:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+body.kk-pos button.kk-tx-main[aria-busy="true"] { cursor: progress; opacity: 0.6; }
+
+/* Stacked over the Recent transactions modal */
+body.kk-pos #kk_sale_detail_modal { z-index: 1065; }
+body.kk-pos .modal-backdrop.kk-sale-detail-backdrop { z-index: 1060; }
+body.kk-pos .kk-sale-detail { width: auto; max-width: 560px; }
+
+body.kk-pos .kk-sd { display: flex; flex-direction: column; gap: 12px; }
+body.kk-pos .kk-sd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+body.kk-pos .kk-sd-who { min-width: 0; }
+body.kk-pos .kk-sd-who strong { display: block; font-size: 16px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+body.kk-pos .kk-sd-who span { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-3); }
+body.kk-pos .kk-sd-total { flex: none; font-size: 19px; font-weight: 760; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+body.kk-pos .kk-sd-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+body.kk-pos .kk-sd-meta > div { min-width: 0; padding: 9px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface-2); }
+body.kk-pos .kk-sd-meta span { display: block; font-size: 10.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+body.kk-pos .kk-sd-meta strong { display: block; margin-top: 3px; font-size: 13px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+body.kk-pos .kk-sd-meta .is-due { border-color: #f3d19c; background: #fff7e8; }
+body.kk-pos .kk-sd-meta .is-due strong { color: #8a5a00; }
+
+body.kk-pos .kk-sd-items { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+body.kk-pos .kk-sd-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line-soft); }
+body.kk-pos .kk-sd-item:last-child { border-bottom: 0; }
+body.kk-pos .kk-sd-item-copy { flex: 1; min-width: 0; }
+body.kk-pos .kk-sd-item-copy strong { display: block; font-size: 13px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+body.kk-pos .kk-sd-item-copy > span { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+body.kk-pos .kk-sd-money { flex: none; font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+body.kk-pos .kk-sd-sums { display: flex; flex-direction: column; gap: 5px; padding: 0 2px; }
+body.kk-pos .kk-sd-sums > div,
+body.kk-pos .kk-sd-pay { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+body.kk-pos .kk-sd-grand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--brand-line);
+  border-radius: 11px;
+  background: var(--brand-softer);
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+body.kk-pos .kk-sd-payments h5 { margin: 4px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+body.kk-pos .kk-sd-pay { padding: 6px 0; border-top: 1px dashed var(--line); }
+body.kk-pos .kk-sd-pay small { display: block; font-size: 11px; color: var(--ink-4); }
+body.kk-pos .kk-sd-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f3d19c;
+  border-radius: 10px;
+  background: #fff7e8;
+  font-size: 12.5px;
+  color: #7a4a00;
+}
+body.kk-pos .kk-sale-detail .modal-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+body.kk-pos .kk-sale-detail .modal-footer > * { margin: 0; }
+@media (max-width: 575.98px) {
+  body.kk-pos .kk-sale-detail { margin: 10px; }
+  body.kk-pos .kk-sale-detail .modal-footer > * { flex: 1 1 auto; }
+}

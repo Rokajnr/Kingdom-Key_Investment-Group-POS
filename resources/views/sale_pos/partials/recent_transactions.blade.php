@@ -16,15 +16,18 @@
 	<div class="kk-tx-list" role="list">
 		@foreach ($transactions as $transaction)
 			<div class="kk-tx" role="listitem">
-				<span class="kk-tx-main">
+				{{-- Opens the sale's breakdown (recent_transactions_modal loads it) --}}
+				<button type="button" class="kk-tx-main"
+					data-kk-sale-url="{{ action([\App\Http\Controllers\SellPosController::class, 'getRecentTransactionDetail'], [$transaction->id]) }}"
+					aria-label="@lang('lang_v1.kk_sale_open', ['invoice' => $transaction->invoice_no])">
 					<strong>{{ $transaction->invoice_no }}</strong>
 					<span class="kk-tx-sub">
 						{{ $transaction->contact?->name }}
 						@if(!empty($transaction->table)) · {{ $transaction->table->name }}@endif
 						@if(!empty($transaction->contact->mobile) && $transaction->contact->is_default == 0) · {{ $transaction->contact->mobile }}@endif
-						· @format_datetime($transaction->transaction_date)
+						· {{ @format_datetime($transaction->transaction_date) }}
 					</span>
-				</span>
+				</button>
 				<span class="kk-tx-amount display_currency" data-currency_symbol="true">{{ $transaction->final_total }}</span>
 				<span class="kk-tx-actions">
 					@if(auth()->user()->can('sell.update') || auth()->user()->can('direct_sell.update'))

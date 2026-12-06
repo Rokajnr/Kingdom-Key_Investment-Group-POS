@@ -1907,4 +1907,10 @@ return [
     'pos_toast_added' => ':name added to the sale.',
     'pos_toast_added_more' => ':name added - :qty in the sale.',
     'kk_sidebar_home' => ':name - go to the dashboard',
+    'kk_sale_title' => 'Sale :invoice',
+    'kk_sale_open' => 'Show the details of sale :invoice',
+    'kk_sale_items' => ':count item|:count items',
+    'kk_sale_served_by' => 'Served by',
+    'kk_sale_payments' => 'Payments',
+    'kk_sale_due_notice' => 'Part of this sale is still owed. Follow up with :name for payment.',
 ];

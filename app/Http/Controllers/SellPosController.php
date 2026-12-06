@@ -1744,6 +1744,53 @@ class SellPosController extends Controller
     }
 
     /**
+     * One sale's breakdown for the POS Recent transactions list (read only):
+     * customer, payment, every line, totals. Staff without sell.view /
+     * direct_sell.access only see their own sales, as in the list itself.
+     */
+    public function getRecentTransactionDetail(Request $request, $id)
+    {
+        $business_id = $request->session()->get('user.business_id');
+        $user_id = $request->session()->get('user.id');
+
+        $query = Transaction::where('business_id', $business_id)
+            ->where('id', $id)
+            ->where('type', 'sell')
+            ->with(['contact', 'sales_person', 'payment_lines', 'tax',
+                'sell_lines' => function ($q) {
+                    $q->whereNull('parent_sell_line_id');
+                },
+                'sell_lines.product', 'sell_lines.product.unit', 'sell_lines.sub_unit',
+                'sell_lines.variations', 'sell_lines.variations.product_variation', ]);
+
+        if (! auth()->user()->can('sell.view') && ! auth()->user()->can('direct_sell.access')) {
+            $query->where('created_by', $user_id);
+        }
+
+        $sale = $query->firstOrFail();
+
+        // Quantities and prices in the unit the line was sold in
+        foreach ($sale->sell_lines as $key => $line) {
+            if (! empty($line->sub_unit_id)) {
+                $sale->sell_lines[$key] = $this->transactionUtil->recalculateSellLineTotals($business_id, $line);
+            }
+        }
+
+        $payment_types = $this->transactionUtil->payment_types($sale->location_id, true);
+        $total_paid = $sale->payment_lines->sum(function ($p) {
+            return $p->is_return ? -1 * $p->amount : $p->amount;
+        });
+        $discount = $sale->discount_type == 'percentage'
+            ? $sale->total_before_tax * ((float) $sale->discount_amount / 100)
+            : (float) $sale->discount_amount;
+
+        $can_edit = auth()->user()->can('sell.update') || auth()->user()->can('direct_sell.update');
+
+        return view('sale_pos.partials.kk_sale_detail')
+            ->with(compact('sale', 'payment_types', 'total_paid', 'discount', 'can_edit'));
+    }
+
+    /**
      * Prints invoice for sell
      *
      * @param  \Illuminate\Http\Request  $request
