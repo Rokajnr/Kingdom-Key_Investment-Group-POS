@@ -271,6 +271,18 @@ body.kk-admin .kk-dt-tools .dt-buttons > .kk-dt-btn:focus-visible { outline: 3px
 body.kk-admin .kk-dt-tools .dt-buttons > .kk-dt-btn .fa { color: var(--ink-3); font-size: 13px; }
 body.kk-admin .kk-dt-tools .dt-buttons > .kk-dt-btn .fa-caret-down { margin-inline-start: -2px; }
 
+/* Lists: a table never squeezes in beside floated page buttons (Add, Download) above it */
+body.kk-admin #scrollable-container .dataTables_wrapper { clear: both; }
+
+/* Filter panels: two fields per row on tablets instead of one long column */
+@media (min-width: 600px) and (max-width: 991.98px) {
+  body.kk-admin [id^="pf_"] .pf-inner > div,
+  body.kk-admin [id^="pf_"] .pf-inner > div > form { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  body.kk-admin [id^="pf_"] .pf-inner > div > form { flex: 1 1 100%; }
+  body.kk-admin [id^="pf_"] .pf-inner :is(div, form) > [class*="col-md-"] { flex: 0 0 50%; width: 50%; }
+  body.kk-admin [id^="pf_"] .pf-inner :is(div, form) > :is(.col-md-12, .col-sm-12, .col-xs-12) { flex-basis: 100%; width: 100%; }
+}
+
 /* Export and Columns menus */
 body.kk-admin .dt-button-collection.kk-dt-menu {
   display: flex !important;
@@ -1022,18 +1034,19 @@ body.kk-admin :is(#scrollable-container, .modal) .btn-group > .btn:not(:disabled
 
 /* ==========================================================================
    Forms (Sprint 4): 42px fields, quiet labels, red required star, plain help
-   and errors. §3.3
+   and errors. §3.3 Scoped with :where() so page-specific skins (the table
+   toolbar search and page size) still win over these defaults.
    ========================================================================== */
-body.kk-admin :is(#scrollable-container, .modal) .form-group { margin-bottom: 16px; }
-body.kk-admin :is(#scrollable-container, .modal) :is(.form-group, .modal-body) > label,
-body.kk-admin :is(#scrollable-container, .modal) .form-group label:not(.error, .kk-chip) {
+body.kk-admin :where(#scrollable-container, .modal) .form-group { margin-bottom: 16px; }
+body.kk-admin :where(#scrollable-container, .modal) :is(.form-group, .modal-body) > label,
+body.kk-admin :where(#scrollable-container, .modal) .form-group label:not(.error, .kk-chip) {
   margin-bottom: 6px;
   color: var(--ink-2);
   font-size: 12.5px;
   font-weight: 650;
 }
-body.kk-admin :is(#scrollable-container, .modal) .kk-req { margin-inline-start: 2px; color: var(--danger); font-weight: 700; }
-body.kk-admin :is(#scrollable-container, .modal) .form-control {
+body.kk-admin :where(#scrollable-container, .modal) .kk-req { margin-inline-start: 2px; color: var(--danger); font-weight: 700; }
+body.kk-admin :where(#scrollable-container, .modal) .form-control {
   height: var(--h-field);
   padding: 0 12px;
   border: 1px solid var(--line-strong);
@@ -1044,23 +1057,23 @@ body.kk-admin :is(#scrollable-container, .modal) .form-control {
   font-size: 14px;
   transition: border-color 0.12s var(--ease);
 }
-body.kk-admin :is(#scrollable-container, .modal) .form-control::placeholder { color: var(--ink-4); }
+body.kk-admin :where(#scrollable-container, .modal) .form-control::placeholder { color: var(--ink-4); }
 @media (hover: hover) and (pointer: fine) {
-  body.kk-admin :is(#scrollable-container, .modal) .form-control:hover:not(:focus, :disabled, [readonly]) { border-color: color-mix(in srgb, var(--ink-3) 50%, var(--line-strong)); }
+  body.kk-admin :where(#scrollable-container, .modal) .form-control:hover:not(:focus, :disabled, [readonly]) { border-color: color-mix(in srgb, var(--ink-3) 50%, var(--line-strong)); }
 }
-body.kk-admin :is(#scrollable-container, .modal) .form-control:focus {
+body.kk-admin :where(#scrollable-container, .modal) .form-control:focus {
   border-color: var(--brand);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
   outline: none;
   transition: none;
 }
 /* Read-only fields stay white: UltimatePOS uses readonly for date-range pickers */
-body.kk-admin :is(#scrollable-container, .modal) .form-control:disabled { background-color: var(--surface-2); color: var(--ink-3); }
-body.kk-admin :is(#scrollable-container, .modal) .form-control[readonly]:not(:disabled) { background-color: var(--surface); cursor: pointer; }
-body.kk-admin :is(#scrollable-container, .modal) .form-group :is(.checkbox, .radio) label { color: var(--ink); font-size: 13.5px; font-weight: 500; }
-body.kk-admin :is(#scrollable-container, .modal) .form-control:disabled { cursor: not-allowed; }
-body.kk-admin :is(#scrollable-container, .modal) textarea.form-control { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.5; }
-body.kk-admin :is(#scrollable-container, .modal) select.form-control:not([multiple], [size]) {
+body.kk-admin :where(#scrollable-container, .modal) .form-control:disabled { background-color: var(--surface-2); color: var(--ink-3); }
+body.kk-admin :where(#scrollable-container, .modal) .form-control[readonly]:not(:disabled) { background-color: var(--surface); cursor: pointer; }
+body.kk-admin :where(#scrollable-container, .modal) .form-group :is(.checkbox, .radio) label { color: var(--ink); font-size: 13.5px; font-weight: 500; }
+body.kk-admin :where(#scrollable-container, .modal) .form-control:disabled { cursor: not-allowed; }
+body.kk-admin :where(#scrollable-container, .modal) textarea.form-control { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.5; }
+body.kk-admin :where(#scrollable-container, .modal) select.form-control:not([multiple], [size]) {
   appearance: none;
   -webkit-appearance: none;
   padding-inline-end: 36px;
@@ -1069,27 +1082,27 @@ body.kk-admin :is(#scrollable-container, .modal) select.form-control:not([multip
   background-position: right 12px center;
   background-size: 16px;
 }
-body.kk-admin :is(#scrollable-container, .modal) select.form-control[multiple] { height: auto; padding: 6px 8px; }
-body.kk-admin :is(#scrollable-container, .modal) .form-control.input-sm,
-body.kk-admin :is(#scrollable-container, .modal) .input-group-sm > .form-control { height: 34px; border-radius: 10px; font-size: 13px; }
-body.kk-admin :is(#scrollable-container, .modal) .form-control.input-lg { height: 52px; font-size: 16px; }
-body.kk-admin :is(#scrollable-container, .modal) .input-group-addon {
+body.kk-admin :where(#scrollable-container, .modal) select.form-control[multiple] { height: auto; padding: 6px 8px; }
+body.kk-admin :where(#scrollable-container, .modal) .form-control.input-sm,
+body.kk-admin :where(#scrollable-container, .modal) .input-group-sm > .form-control { height: 34px; border-radius: 10px; font-size: 13px; }
+body.kk-admin :where(#scrollable-container, .modal) .form-control.input-lg { height: 52px; font-size: 16px; }
+body.kk-admin :where(#scrollable-container, .modal) .input-group-addon {
   min-width: var(--h-field);
   border-color: var(--line-strong) !important;
   background: var(--surface-2) !important;
   color: var(--ink-3) !important;
   font-size: 14px;
 }
-body.kk-admin :is(#scrollable-container, .modal) .input-group-addon:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
-body.kk-admin :is(#scrollable-container, .modal) .input-group-addon:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
-body.kk-admin :is(#scrollable-container, .modal) .input-group > .form-control:not(:first-child, :last-child) { border-radius: 0; }
-body.kk-admin :is(#scrollable-container, .modal) .input-group > .form-control:first-child:not(:last-child) { border-radius: var(--radius-control) 0 0 var(--radius-control); }
-body.kk-admin :is(#scrollable-container, .modal) .input-group > .form-control:last-child:not(:first-child) { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
-body.kk-admin :is(#scrollable-container, .modal) .input-group-addon .fa,
-body.kk-admin :is(#scrollable-container, .modal) .input-group-addon i { color: inherit !important; }
-body.kk-admin :is(#scrollable-container, .modal) input:is([type="checkbox"], [type="radio"]):not(.input-icheck) { width: 16px; height: 16px; accent-color: var(--brand); }
-body.kk-admin :is(#scrollable-container, .modal) :is(.help-block, .kk-help) { margin: 6px 0 0; color: var(--ink-3); font-size: 12px; }
-body.kk-admin :is(#scrollable-container, .modal) :is(label.error, .has-error .help-block) {
+body.kk-admin :where(#scrollable-container, .modal) .input-group-addon:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+body.kk-admin :where(#scrollable-container, .modal) .input-group-addon:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+body.kk-admin :where(#scrollable-container, .modal) .input-group > .form-control:not(:first-child, :last-child) { border-radius: 0; }
+body.kk-admin :where(#scrollable-container, .modal) .input-group > .form-control:first-child:not(:last-child) { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+body.kk-admin :where(#scrollable-container, .modal) .input-group > .form-control:last-child:not(:first-child) { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+body.kk-admin :where(#scrollable-container, .modal) .input-group-addon .fa,
+body.kk-admin :where(#scrollable-container, .modal) .input-group-addon i { color: inherit !important; }
+body.kk-admin :where(#scrollable-container, .modal) input:is([type="checkbox"], [type="radio"]):not(.input-icheck) { width: 16px; height: 16px; accent-color: var(--brand); }
+body.kk-admin :where(#scrollable-container, .modal) :is(.help-block, .kk-help) { margin: 6px 0 0; color: var(--ink-3); font-size: 12px; }
+body.kk-admin :where(#scrollable-container, .modal) :is(label.error, .has-error .help-block) {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1098,7 +1111,7 @@ body.kk-admin :is(#scrollable-container, .modal) :is(label.error, .has-error .he
   font-size: 12px;
   font-weight: 600;
 }
-body.kk-admin :is(#scrollable-container, .modal) :is(label.error, .has-error .help-block)::before {
+body.kk-admin :where(#scrollable-container, .modal) :is(label.error, .has-error .help-block)::before {
   content: "";
   flex: none;
   width: 14px;
@@ -1107,32 +1120,32 @@ body.kk-admin :is(#scrollable-container, .modal) :is(label.error, .has-error .he
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-body.kk-admin :is(#scrollable-container, .modal) label.error:empty { display: none; }
-body.kk-admin :is(#scrollable-container, .modal) :is(.form-control.error, .has-error .form-control) { border-color: var(--danger); }
-body.kk-admin :is(#scrollable-container, .modal) :is(.form-control.error, .has-error .form-control):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
+body.kk-admin :where(#scrollable-container, .modal) label.error:empty { display: none; }
+body.kk-admin :where(#scrollable-container, .modal) :is(.form-control.error, .has-error .form-control) { border-color: var(--danger); }
+body.kk-admin :where(#scrollable-container, .modal) :is(.form-control.error, .has-error .form-control):focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
 
 /* select2: the same field box; dropdown on <body> */
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection--single {
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection--single {
   height: var(--h-field);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection--single .select2-selection__rendered {
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection--single .select2-selection__rendered {
   padding-inline: 12px 32px;
   color: var(--ink);
   font-size: 14px;
   line-height: calc(var(--h-field) - 2px);
 }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection__placeholder { color: var(--ink-4); }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection--single .select2-selection__arrow { height: calc(var(--h-field) - 2px); right: 8px; }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection--multiple {
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection__placeholder { color: var(--ink-4); }
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection--single .select2-selection__arrow { height: calc(var(--h-field) - 2px); right: 8px; }
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection--multiple {
   min-height: var(--h-field);
   padding: 4px 6px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
 }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection--multiple .select2-selection__choice {
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection--multiple .select2-selection__choice {
   height: 26px;
   margin: 3px 4px 0 0;
   padding: 0 8px;
@@ -1144,8 +1157,8 @@ body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .se
   font-weight: 600;
   line-height: 24px;
 }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default .select2-selection--multiple .select2-selection__choice__remove { margin-inline-end: 4px; color: var(--ink-3); }
-body.kk-admin :is(#scrollable-container, .modal) .select2-container--default:is(.select2-container--focus, .select2-container--open) :is(.select2-selection--single, .select2-selection--multiple) {
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default .select2-selection--multiple .select2-selection__choice__remove { margin-inline-end: 4px; color: var(--ink-3); }
+body.kk-admin :where(#scrollable-container, .modal) .select2-container--default:is(.select2-container--focus, .select2-container--open) :is(.select2-selection--single, .select2-selection--multiple) {
   border-color: var(--brand);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
 }
@@ -1487,7 +1500,7 @@ body.kk-admin #pl_data_div > * { float: none; width: 100%; }
 }
 
 /* Tabs (P&L and dialogs): a segmented control on one line that scrolls sideways */
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs {
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs {
   display: flex;
   flex-wrap: nowrap;
   gap: 4px;
@@ -1502,9 +1515,9 @@ body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs {
   scrollbar-width: none;
 }
 body.kk-admin .modal .nav-tabs-custom > .nav-tabs { display: inline-flex; }
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs::-webkit-scrollbar { display: none; }
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li { flex: none; float: none; margin: 0; border: 0 !important; scroll-snap-align: start; }
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li > a {
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs::-webkit-scrollbar { display: none; }
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs > li { flex: none; float: none; margin: 0; border: 0 !important; scroll-snap-align: start; }
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs > li > a {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1518,14 +1531,14 @@ body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li > a {
   font-weight: 650;
   white-space: nowrap;
 }
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li > a .fa { display: none; }
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li.active > a { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
-body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li > a:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs > li > a .fa { display: none; }
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs > li.active > a { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-xs); }
+body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs > li > a:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {
-  body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom) > .nav-tabs > li:not(.active) > a:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); color: var(--ink); }
+  body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .nav-tabs-custom) > .nav-tabs > li:not(.active) > a:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); color: var(--ink); }
 }
-body.kk-admin .kk-c-tabs { margin: 0; border-radius: 0; background: none; box-shadow: none; }
-body.kk-admin .kk-c-tabs > .tab-content {
+body.kk-admin :is(.kk-c-tabs, #scrollable-container .nav-tabs-custom) { margin: 0 0 16px; border-radius: 0; background: none; box-shadow: none; }
+body.kk-admin :is(.kk-c-tabs, #scrollable-container .nav-tabs-custom) > .tab-content {
   padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
@@ -1564,7 +1577,7 @@ body.kk-admin #scrollable-container :is(table tfoot tr, tr.footer-total, tr.bg-g
   body.kk-admin .kk-c-chips::-webkit-scrollbar { display: none; }
   body.kk-admin .kk-c-chip { flex: none; }
   body.kk-admin .kk-c-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  body.kk-admin .kk-c-tabs > .tab-content { padding: 14px; }
+  body.kk-admin :is(.kk-c-tabs, #scrollable-container .nav-tabs-custom) > .tab-content { padding: 14px; }
 }
 @media (pointer: coarse) {
   body.kk-admin #scrollable-container .kk-c-report-head .tw-dw-btn.kk-btn-page { height: 44px !important; min-height: 44px !important; }
