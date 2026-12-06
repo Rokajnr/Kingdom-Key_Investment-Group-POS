@@ -7,14 +7,14 @@ body.kk-admin .kk-ch-switch {
   display: inline-flex;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--surface-2);
 }
 body.kk-admin .kk-ch-switch-btn {
   min-height: 32px;
   padding: 4px 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink-2);
   font-size: 13px;
@@ -47,7 +47,7 @@ body.kk-admin .kk-ch-tip {
   max-width: 280px;
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   box-shadow: 0 6px 20px rgba(20, 33, 27, 0.14);
   color: var(--ink);
@@ -74,7 +74,7 @@ body.kk-admin .kk-ch-details > summary {
 }
 body.kk-admin .kk-ch-details > summary:hover { color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
 body.kk-admin .kk-ch-details > summary:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; border-radius: 4px; }
-body.kk-admin .kk-ch-tablewrap { max-height: 340px; margin-top: 8px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+body.kk-admin .kk-ch-tablewrap { max-height: 340px; margin-top: 8px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-control); }
 body.kk-admin .kk-ch-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 13px; }
 body.kk-admin .kk-ch-table th,
 body.kk-admin .kk-ch-table td { padding: 7px 12px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }

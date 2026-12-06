@@ -31,8 +31,11 @@ body.kk-admin {
   --danger: #b23a37;
   --danger-strong: #962f2c;
   --danger-soft: color-mix(in srgb, #b23a37 10%, #ffffff);
+  /* Shape scale, by nesting: cards and dialogs 18; anything inside them (buttons, fields,
+     rows, inner tiles, menus) 12; compact controls, chips and icon tiles 8; pills round. */
   --radius-card: 18px;
   --radius-control: 12px;
+  --radius-sm: 8px;
   --shadow-xs: 0 1px 2px rgba(16, 28, 20, 0.05);
   --shadow-md: 0 2px 4px rgba(16, 28, 20, 0.05), 0 18px 38px -22px rgba(16, 28, 20, 0.3);
   --shadow-lg: 0 24px 60px -20px rgba(16, 32, 24, 0.35), 0 2px 6px rgba(16, 32, 24, 0.08);
@@ -44,7 +47,7 @@ body.kk-admin {
   --h-field: 42px;
 }
 @media (pointer: coarse) {
-  body.kk-admin { --h-field: 44px; }
+  body.kk-admin { --h-field: 44px; --h-control: 44px; }
 }
 
 /* ---------- Canvas ---------- */
@@ -193,7 +196,7 @@ body.kk-admin #scrollable-container table .tw-dw-btn-xs.dropdown-toggle {
   height: 30px;
   min-height: 30px;
   padding: 0 10px;
-  border-radius: 9px !important;
+  border-radius: var(--radius-sm) !important;
   font-size: 12.5px !important;
 }
 
@@ -292,7 +295,7 @@ body.kk-admin .dt-button-collection.kk-dt-menu {
   margin-top: 6px !important;
   padding: 6px !important;
   border: 1px solid #dfe4de !important;
-  border-radius: 14px !important;
+  border-radius: var(--radius-control) !important;
   background: #fff !important;
   box-shadow: 0 2px 4px rgba(16, 28, 20, 0.05), 0 18px 38px -22px rgba(16, 28, 20, 0.35) !important;
   list-style: none !important;
@@ -312,7 +315,7 @@ body.kk-admin .dt-button-collection.kk-dt-menu > li> button {
   width: 100% !important;
   min-height: 38px !important;
   padding: 0 12px !important;
-  border-radius: 9px !important;
+  border-radius: var(--radius-sm) !important;
   color: #14211b !important;
   font-size: 13.5px !important;
   font-weight: 550 !important;
@@ -376,7 +379,7 @@ body.kk-admin .kk-dt-foot .pagination > li > span {
   margin: 0 !important;
   padding: 0 10px;
   border: 1px solid transparent;
-  border-radius: 10px !important;
+  border-radius: var(--radius-sm) !important;
   background: transparent;
   color: var(--ink-2);
   font-size: 13.5px;
@@ -388,7 +391,7 @@ body.kk-admin .kk-dt-foot .pagination > .active > a:hover { border-color: var(--
 body.kk-admin .kk-dt-foot .pagination > .disabled > a { opacity: 0.4; background: transparent; }
 body.kk-admin .dataTables_processing.panel {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--ink-2);
   box-shadow: var(--shadow-md);
@@ -442,7 +445,7 @@ body.kk-admin .kk-c-card-icon {
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 11px;
+  border-radius: var(--radius-sm);
   background: var(--brand-soft);
   color: var(--brand-bright);
 }
@@ -472,7 +475,7 @@ body.kk-admin .kk-c-stat {
   min-width: 0;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
@@ -485,7 +488,7 @@ body.kk-admin .kk-c-stat.kk-tone-blue { --tone: #2b67a8; --tone-soft: #e2edf8; }
 body.kk-admin .kk-c-stat.kk-tone-violet { --tone: #6b4b8a; --tone-soft: #eee7f5; }
 body.kk-admin .kk-c-stat.kk-tone-neutral { --tone: var(--ink-2); --tone-soft: var(--surface-3); }
 body.kk-admin .kk-c-stat-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-body.kk-admin .kk-c-stat-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--tone-soft); color: var(--tone); }
+body.kk-admin .kk-c-stat-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--tone-soft); color: var(--tone); }
 body.kk-admin .kk-c-stat-label { overflow: hidden; color: var(--ink-3); font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 body.kk-admin .kk-c-stat-value {
   color: var(--ink);
@@ -529,7 +532,7 @@ body.kk-admin .kk-c-badge--brand { --b-ink: var(--brand-strong); --b-bg: var(--b
 /* Empty state */
 body.kk-admin .kk-c-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 36px 16px; text-align: center; }
 body.kk-admin .kk-c-empty--compact { padding: 20px 12px; }
-body.kk-admin .kk-c-empty-art { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-bright); }
+body.kk-admin .kk-c-empty-art { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border-radius: var(--radius-control); background: var(--brand-soft); color: var(--brand-bright); }
 body.kk-admin .kk-c-empty-title { margin: 0; color: var(--ink); font-size: 14.5px; font-weight: 700; }
 body.kk-admin .kk-c-empty-text { margin: 0; color: var(--ink-3); font-size: 13px; }
 body.kk-admin .kk-c-empty-actions { margin-top: 8px; }
@@ -661,7 +664,7 @@ body.kk-admin #scrollable-container table.dataTable > tbody > tr.child .dtr-data
 
 /* Empty tables: a quiet message; no export buttons or pager for zero rows */
 body.kk-admin .kk-dt-empty { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; color: var(--ink-3); font-size: 13.5px; font-weight: 600; }
-body.kk-admin .kk-dt-empty svg { box-sizing: content-box; padding: 12px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-bright); }
+body.kk-admin .kk-dt-empty svg { box-sizing: content-box; padding: 12px; border-radius: var(--radius-control); background: var(--brand-soft); color: var(--brand-bright); }
 body.kk-admin .kk-dt-is-empty .dt-buttons,
 body.kk-admin .kk-dt-is-empty .kk-dt-foot,
 body.kk-admin .kk-dt-is-empty .dataTables_info,
@@ -739,7 +742,7 @@ body.kk-admin .kk-dash-val.is-negative { color: var(--danger); }
 body.kk-admin .kk-dash-val-btn {
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -755,8 +758,8 @@ body.kk-admin .kk-dash-cmp { display: flex; flex-wrap: wrap; align-items: center
 body.kk-admin .kk-dash-cmp .kk-c-stat-hint { color: var(--ink-3); }
 body.kk-admin .kk-dash-tile .kk-c-stat-extra { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
 /* Compact tiles */
-body.kk-admin .kk-dash-tile--compact { gap: 8px; padding: 12px 14px; border-radius: 14px; }
-body.kk-admin .kk-dash-tile--compact .kk-c-stat-icon { width: 30px; height: 30px; border-radius: 9px; }
+body.kk-admin .kk-dash-tile--compact { gap: 8px; padding: 12px 14px; border-radius: var(--radius-card); }
+body.kk-admin .kk-dash-tile--compact .kk-c-stat-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); }
 body.kk-admin .kk-dash-tile--compact .kk-c-stat-value { font-size: clamp(17px, 1.6vw, 20px); }
 body.kk-admin .kk-dash-tile--compact .kk-c-stat-extra { margin-top: 0; }
 /* "More figures" only exists on phones */
@@ -813,11 +816,11 @@ body.kk-admin .kk-dash-att-item {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-body.kk-admin .kk-dash-att-item:focus-visible { border-radius: 10px; outline: 3px solid var(--brand-soft); outline-offset: -3px; }
+body.kk-admin .kk-dash-att-item:focus-visible { border-radius: var(--radius-control); outline: 3px solid var(--brand-soft); outline-offset: -3px; }
 body.kk-admin .kk-dash-att-item.kk-tone-amber { --tone: #a86d12; --tone-soft: #fbf0db; }
 body.kk-admin .kk-dash-att-item.kk-tone-red { --tone: #b23a37; --tone-soft: #f8e3e2; }
 body.kk-admin .kk-dash-att-item.kk-tone-blue { --tone: #2b67a8; --tone-soft: #e2edf8; }
-body.kk-admin .kk-dash-att-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--tone-soft); color: var(--tone); }
+body.kk-admin .kk-dash-att-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--tone-soft); color: var(--tone); }
 body.kk-admin .kk-dash-att-label { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 650; }
 body.kk-admin .kk-dash-att-go { color: var(--ink-3); opacity: 0.6; }
 body.kk-admin .kk-dash-att-row.is-zero .kk-dash-att-label { color: var(--ink-3); font-weight: 600; }
@@ -853,7 +856,7 @@ body.kk-admin .kk-dash-quick-item {
   min-height: 60px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--ink);
   font-size: 14px;
@@ -864,7 +867,7 @@ body.kk-admin .kk-dash-quick-item {
   touch-action: manipulation;
 }
 body.kk-admin .kk-dash-quick-item > span:nth-child(2) { flex: 1 1 auto; }
-body.kk-admin .kk-dash-quick-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: var(--brand-soft); color: var(--brand-bright); }
+body.kk-admin .kk-dash-quick-icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--brand-bright); }
 body.kk-admin .kk-dash-quick-go { color: var(--ink-3); }
 body.kk-admin .kk-dash-quick-item:active { transform: scale(0.98); }
 body.kk-admin .kk-dash-quick-item:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 1px; }
@@ -904,8 +907,8 @@ body.kk-admin .kk-dash-quick-item:focus-visible { outline: 3px solid var(--brand
   body.kk-admin .kk-dash-new-sale { display: none !important; }
   body.kk-admin .kk-dash-body { padding: 10px 12px 0; }
   body.kk-admin .kk-dash-stats { gap: 9px; }
-  body.kk-admin .kk-dash-tile { gap: 8px; padding: 12px; border-radius: 15px; }
-  body.kk-admin .kk-dash-tile .kk-c-stat-icon { width: 30px; height: 30px; border-radius: 9px; }
+  body.kk-admin .kk-dash-tile { gap: 8px; padding: 12px; border-radius: var(--radius-card); }
+  body.kk-admin .kk-dash-tile .kk-c-stat-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); }
   body.kk-admin .kk-dash-tile .kk-c-stat-value { font-size: 19px; }
   body.kk-admin .kk-dash-tile--compact .kk-c-stat-value { font-size: 17px; }
   body.kk-admin .kk-dash-more-btn {
@@ -987,7 +990,8 @@ body.kk-admin :is(#scrollable-container, .modal) .tw-dw-btn-outline.tw-dw-btn-er
   body.kk-admin :is(#scrollable-container, .modal) :is(.kk-btn-danger-ghost, .tw-dw-btn-outline.tw-dw-btn-error):hover { background: var(--danger-soft) !important; }
 }
 
-/* Sizes: default 40, sm 34, xs 30, lg 48 */
+/* Sizes: compact 32 (sm and xs, for table rows and toolbars), default 40, large 44.
+   Touch screens raise the default to 44 (--h-control). */
 body.kk-admin :is(#scrollable-container, .modal) .btn:not(.btn-sm, .btn-xs, .btn-lg, .btn-flat, .dropdown-toggle.btn-xs) {
   min-height: var(--h-control);
   padding-top: 0;
@@ -996,27 +1000,44 @@ body.kk-admin :is(#scrollable-container, .modal) .btn:not(.btn-sm, .btn-xs, .btn
   line-height: calc(var(--h-control) - 2px);
 }
 body.kk-admin :is(#scrollable-container, .modal) :is(.btn-sm, .tw-dw-btn-sm) {
-  height: 34px;
-  min-height: 34px;
+  height: 32px;
+  min-height: 32px;
   padding: 0 12px;
-  border-radius: 10px !important;
+  border-radius: var(--radius-sm) !important;
   font-size: 12.5px !important;
-  line-height: 32px;
+  line-height: 30px;
 }
 body.kk-admin :is(#scrollable-container, .modal) :is(.btn-xs, .tw-dw-btn-xs) {
-  height: 30px;
-  min-height: 30px;
+  height: 32px;
+  min-height: 32px;
   padding: 0 10px;
-  border-radius: 9px !important;
+  border-radius: var(--radius-sm) !important;
   font-size: 12px !important;
-  line-height: 28px;
+  line-height: 30px;
 }
 body.kk-admin :is(#scrollable-container, .modal) :is(.btn-lg, .tw-dw-btn-lg) {
-  height: 48px;
-  min-height: 48px;
-  padding: 0 20px;
-  font-size: 15px !important;
-  line-height: 46px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14.5px !important;
+  line-height: 42px;
+}
+/* Form save bar: the main action last, on the right; other save options are secondary */
+body.kk-admin .kk-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: 4px 0 8px; }
+@media (max-width: 599.98px) {
+  body.kk-admin .kk-form-actions { flex-direction: column-reverse; align-items: stretch; }
+}
+/* Top bar buttons: on the scale (40px, 12px corners; 44px on touch screens) */
+body.kk-admin .theme-header-bg > .tw-py-3 { padding-top: 10px; padding-bottom: 10px; }
+body.kk-admin .theme-header-bg :is(a, button).theme-btn-bg {
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  border-radius: var(--radius-control);
+}
+@media (pointer: coarse) {
+  body.kk-admin .theme-header-bg > .tw-py-3 { padding-top: 8px; padding-bottom: 8px; }
+  body.kk-admin .theme-header-bg :is(a, button).theme-btn-bg { min-width: 44px; min-height: 44px; }
 }
 body.kk-admin :is(#scrollable-container, .modal) .input-group-btn > .btn { height: var(--h-field); min-height: var(--h-field); line-height: calc(var(--h-field) - 2px); }
 
@@ -1084,7 +1105,7 @@ body.kk-admin :where(#scrollable-container, .modal) select.form-control:not([mul
 }
 body.kk-admin :where(#scrollable-container, .modal) select.form-control[multiple] { height: auto; padding: 6px 8px; }
 body.kk-admin :where(#scrollable-container, .modal) .form-control.input-sm,
-body.kk-admin :where(#scrollable-container, .modal) .input-group-sm > .form-control { height: 34px; border-radius: 10px; font-size: 13px; }
+body.kk-admin :where(#scrollable-container, .modal) .input-group-sm > .form-control { height: 34px; border-radius: var(--radius-sm); font-size: 13px; }
 body.kk-admin :where(#scrollable-container, .modal) .form-control.input-lg { height: 52px; font-size: 16px; }
 body.kk-admin :where(#scrollable-container, .modal) .input-group-addon {
   min-width: var(--h-field);
@@ -1176,7 +1197,7 @@ body.kk-admin .select2-container--default .select2-search--dropdown .select2-sea
   height: 38px;
   padding: 0 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   outline: none;
 }
 body.kk-admin .select2-container--default .select2-search--dropdown .select2-search__field:focus { border-color: var(--brand); }
@@ -1215,7 +1236,7 @@ body.kk-admin .modal-sm { width: min(400px, calc(100vw - 32px)); }
 body.kk-admin .modal-content {
   overflow: hidden;
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
@@ -1252,7 +1273,7 @@ body.kk-admin .modal-header .close {
 }
 body.kk-admin .modal-header .close:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 body.kk-admin .modal-body { padding: 20px 24px; color: var(--ink-2); font-size: 13.5px; }
-body.kk-admin .modal-body :is(.box, .well) { border-radius: 14px !important; box-shadow: none !important; }
+body.kk-admin .modal-body :is(.box, .well) { border-radius: var(--radius-control) !important; box-shadow: none !important; }
 body.kk-admin .modal-footer {
   display: flex;
   flex-wrap: wrap;
@@ -1312,7 +1333,7 @@ body.kk-admin .modal.fade.in .modal-dialog { opacity: 1; transform: scale(1); tr
   body.kk-admin .modal-dialog { margin: 10px; }
   body.kk-admin .modal.fade .modal-dialog { transform: translateY(16px); }
   body.kk-admin .modal.fade.in .modal-dialog { transform: translateY(0); }
-  body.kk-admin .modal-content { border-radius: 18px; }
+  body.kk-admin .modal-content { border-radius: var(--radius-card); }
   body.kk-admin .modal-header { padding: 16px 62px 14px 18px; }
   body.kk-admin .modal-header .close { top: 12px; inset-inline-end: 12px; width: 44px; height: 44px; }
   body.kk-admin .modal-body { padding: 16px 18px; }
@@ -1431,8 +1452,8 @@ body.kk-admin .kk-c-chips-clear { height: 32px; padding: 0 8px; border: 0; backg
 
 /* Summary strip and its tiles */
 body.kk-admin .kk-c-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 13px; margin: 0 0 16px; }
-body.kk-admin .kk-c-stat--compact { gap: 8px; padding: 12px 14px; border-radius: 14px; }
-body.kk-admin .kk-c-stat--compact .kk-c-stat-icon { width: 30px; height: 30px; border-radius: 9px; }
+body.kk-admin .kk-c-stat--compact { gap: 8px; padding: 12px 14px; border-radius: var(--radius-card); }
+body.kk-admin .kk-c-stat--compact .kk-c-stat-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); }
 body.kk-admin .kk-c-stat--compact .kk-c-stat-value { font-size: clamp(17px, 1.6vw, 20px); }
 body.kk-admin .kk-c-stat--lead { border-color: color-mix(in srgb, var(--brand) 22%, var(--line)); background: var(--brand-softer); }
 body.kk-admin .kk-c-stat-value.is-negative { color: var(--danger); }
@@ -1524,7 +1545,7 @@ body.kk-admin :is(.kk-c-tabs, .modal .nav-tabs-custom, #scrollable-container .na
   margin: 0;
   padding: 7px 14px;
   border: 0 !important;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--ink-2);
   font-size: 13px;
@@ -1643,7 +1664,7 @@ body.kk-admin .kk-side-brand-logo {
   max-width: 104px;
   height: 42px;
   padding: 5px 7px;
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: #ffffff;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 18px -10px rgba(0, 0, 0, 0.5);
   overflow: hidden;
@@ -1758,7 +1779,7 @@ body.kk-admin .kk-nav-item {
   gap: 12px;
   min-height: 44px;
   padding: 9px 12px;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   color: var(--rail-ink-2);
   font-size: 13.5px;
   font-weight: 500;
@@ -1836,7 +1857,7 @@ body.kk-admin .kk-nav-subitem {
   align-items: center;
   min-height: 36px;
   padding: 7px 10px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   color: var(--rail-ink-3);
   font-size: 13px;
   line-height: 1.3;
