@@ -28,7 +28,8 @@ follow it; its rules win over any skill.
    - `articulate` for wording. Write it as translation keys for `lang/en/*.php`.
    - `organize` when navigation or menus are the problem.
    - `evaluate` for the end-of-sprint review: findings ranked by severity, with the fix.
-3. Work from the real UltimatePOS page: read its Blade view and controller data so the
+3. Look at how the prototype in `design/prototype/` lays out the matching screen
+   (read its README; run it locally). Then work from the real UltimatePOS page: read its Blade view and controller data so the
    design uses what the system actually has. Mark anything that would need new data.
 4. Write the design down where the builder can use it: a wireframe or spec in
    `docs/design/<page>.md` (create the folder if needed). You do not edit views or CSS.

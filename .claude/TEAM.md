@@ -11,7 +11,10 @@ while keeping its engine.
 - Stack: Blade views, jQuery, Bootstrap 3 / AdminLTE, Tailwind with the `tw-` prefix
   and daisyUI as `tw-dw-*`, DataTables 1.12.1 with Buttons 2.2 and Responsive 2.2.0.
   Charts move from Highcharts to ApexCharts. No React, no build step for our own files.
-- Prototype (the visual reference): `public/pos-redesign/`.
+- Prototype (the visual reference): `design/prototype/`. Read its README first. Run it
+  with `php -S 127.0.0.1:8768 -t design/prototype` and open it in the built-in browser.
+  Copy its look, never its sample data. (`public/pos-redesign/` is the retired `/pos/app`
+  screen, not the reference.)
 - Back-office skin: `public/css/kk-admin.css`, every rule scoped to `body.kk-admin`.
   The POS screen: `public/css/kk-pos.css`. Sign-in: `public/css/kk-login.css`.
 - Component kit: `resources/views/components/kk/` (`<x-kk.card>`, `page-header`, `stat`,

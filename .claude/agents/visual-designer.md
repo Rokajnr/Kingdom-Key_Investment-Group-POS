@@ -18,8 +18,9 @@ follow it; its rules win over any skill.
 
 ## How you work
 
-1. Start from the prototype in `public/pos-redesign/` and the existing tokens. Extend
-   what is there; never start a parallel set of colours, sizes or easings.
+1. Start from the prototype in `design/prototype/` (read its README, run it and open
+   the screen you are matching, at phone, tablet and desktop widths) and the existing
+   tokens. Extend what is there; never start a parallel set of colours, sizes or easings.
 2. Load the skills that fit before designing:
    - `frontend-design` (if installed) for deliberate, non-generic design of a new screen
      or component. Its push for bold choices works inside the prototype's look and the

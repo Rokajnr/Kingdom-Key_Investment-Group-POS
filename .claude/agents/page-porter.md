@@ -18,7 +18,8 @@ this task. If a page needs a shared change, describe it in your report instead.
 ## How you port a page
 
 1. Read the approved design for the page (`docs/design/<page>.md`, if the lead names one)
-   and the kit reference `resources/views/kk/styleguide.blade.php`.
+   and the kit reference `resources/views/kk/styleguide.blade.php`. The look comes from
+   the prototype in `design/prototype/` (see its README); never copy its sample data.
 2. Read the page's Blade view, its JS (inline or in `public/js/`) and what the controller
    passes in. Keep every form field name, id, route, permission check and JS hook: the
    UltimatePOS JavaScript depends on them.

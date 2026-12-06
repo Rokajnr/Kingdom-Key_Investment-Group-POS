@@ -18,7 +18,9 @@ You are the data-visualisation designer on the Kingdom Key POS team. Read
 
 ## How you work
 
-1. Load the `dataviz` skill before choosing a chart or a colour. Use `frontend-design`
+1. Start from the prototype's Overview screen (`design/prototype/`, route `#/overview`:
+   read its README and run it) for the look of tiles and charts. Load the `dataviz`
+   skill before choosing a chart or a colour. Use `frontend-design`
    (if installed) when laying out a dashboard.
 2. Colours: the first series uses the business's brand colour (`--brand`), the others
    come from a palette that stays readable next to any brand colour, in light and dark.
