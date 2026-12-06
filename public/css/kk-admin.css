@@ -715,7 +715,7 @@ body.kk-admin .kk-sell-form .form-group > .select2-container { width: 100% !impo
 body.kk-admin .kk-sell-address { display: block; margin: 0 0 16px; color: var(--ink-3); font-size: 12.5px; line-height: 1.45; }
 body.kk-admin .kk-sell-address > strong { color: var(--ink-2); font-weight: 600; }
 body.kk-admin .kk-sell-address > br { display: none; }
-body.kk-admin .kk-sell-address > div + strong { display: block; margin-top: 8px; }
+body.kk-admin .kk-sell-address > strong:not(:first-child) { display: block; margin-top: 8px; }
 body.kk-admin .kk-sell-search { margin-bottom: 4px; }
 body.kk-admin .kk-sell-search .form-group { margin-bottom: 12px; }
 body.kk-admin .kk-sell-products .direct-sell-product-table { margin-bottom: 0; }
@@ -730,6 +730,13 @@ body.kk-admin .kk-sell-sum-total > span { color: var(--ink-2); font-size: 15px; 
 body.kk-admin .kk-sell-sum-total > b { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
 body.kk-admin .kk-sell-sum-change { margin-top: 8px; border-top: 1px solid var(--line); }
 body.kk-admin .kk-sell-sum-change > b { font-size: 18px; }
+body.kk-admin .kk-sell-form :is(.quantity-down, .quantity-up) { color: var(--ink-2) !important; background: var(--surface) !important; }
+body.kk-admin .kk-sell-form .pos_remove_row { background: transparent !important; color: var(--ink-3) !important; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+body.kk-admin .kk-sell-form .pos_remove_row:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-admin .kk-sell-form :is(.quantity-down, .quantity-up):hover { background: var(--surface-2) !important; color: var(--ink) !important; }
+  body.kk-admin .kk-sell-form .pos_remove_row:hover { background: var(--danger-soft) !important; color: var(--danger) !important; }
+}
 body.kk-admin .kk-sell-form #toggle_additional_expense { margin: 4px 0 12px; }
 body.kk-admin .kk-sell-form #additional_expenses_div .table { margin-bottom: 8px; }
 body.kk-admin .kk-sell-form .kk-form-actions { margin-top: 8px; }
