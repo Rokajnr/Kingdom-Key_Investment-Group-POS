@@ -216,16 +216,20 @@
                 <details class="tw-dw-dropdown tw-relative tw-inline-block tw-text-left">
                     <summary data-toggle="popover"
                         class="tw-dw-m-1 tw-inline-flex tw-transition-all tw-ring-1 tw-ring-white/10 tw-cursor-pointer tw-duration-200 theme-btn-bg tw-py-1.5 tw-px-3 tw-rounded-lg tw-items-center tw-justify-center tw-text-sm tw-font-medium tw-text-white hover:tw-text-white tw-gap-1">
-                        <span class="tw-hidden md:tw-block">{{ Auth::User()->first_name }} {{ Auth::User()->last_name }}</span>
+                        <span class="tw-hidden md:tw-block" aria-hidden="true">{{ Auth::User()->first_name }} {{ Auth::User()->last_name }}</span>
 
-                        @php $__profile_media = Auth::user()->media; @endphp
-                        @if (!empty($__profile_media))
-                            <img src="{{ $__profile_media->display_url }}"
-                                alt="{{ Auth::User()->first_name }} {{ Auth::User()->last_name }}"
-                                class="tw-size-5 tw-rounded-full tw-object-cover">
-                        @else
-                            <svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="tw-size-5"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
-                        @endif
+                        @php
+                            $__profile_media = Auth::user()->media;
+                            $__user_name = trim(Auth::User()->first_name . ' ' . Auth::User()->last_name);
+                            $__user_initials = \App\Business::initialsFor($__user_name);
+                        @endphp
+                        {{-- Initials underneath; the photo covers them and removes itself if it fails to load --}}
+                        <span class="kk-avatar" role="img" aria-label="{{ $__user_name }}">
+                            {{ $__user_initials }}
+                            @if (!empty($__profile_media))
+                                <img src="{{ $__profile_media->display_url }}" alt="" onerror="this.remove()">
+                            @endif
+                        </span>
 
                         
                         
@@ -238,17 +242,16 @@
                                 <p class="tw-text-sm" role="none">
                                     @lang('lang_v1.signed_in_as')
                                 </p>
-                                <p class="tw-text-sm tw-font-medium tw-text-gray-900 tw-truncate" role="none">
-                                    {{ Auth::User()->first_name }} {{ Auth::User()->last_name }}
+                                <p class="kk-user-name tw-text-sm tw-font-medium tw-text-gray-900" role="none">
+                                    {{ $__user_name }}
                                 </p>
                             </div>
-                            @if (!empty($__profile_media))
-                                <img src="{{ $__profile_media->display_url }}"
-                                    alt="{{ Auth::User()->first_name }} {{ Auth::User()->last_name }}"
-                                    class="tw-size-9 tw-rounded-full tw-object-cover tw-shrink-0">
-                            @else
-                                <svg  xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="tw-size-5 tw-shrink-0 tw-text-gray-600"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855" /></svg>
-                            @endif
+                            <span class="kk-avatar kk-avatar-lg" aria-hidden="true">
+                                {{ $__user_initials }}
+                                @if (!empty($__profile_media))
+                                    <img src="{{ $__profile_media->display_url }}" alt="" onerror="this.remove()">
+                                @endif
+                            </span>
                         </div>
 
                         <li>
