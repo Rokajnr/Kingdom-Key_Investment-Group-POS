@@ -684,6 +684,13 @@ body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr.paren
 }
 [dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::before { left: auto !important; right: 10px !important; }
 [dir="rtl"] body.kk-admin #scrollable-container table.dataTable.collapsed > tbody > tr > :is(td, th).dtr-control::after { left: auto; right: 14px; }
+/* Footer rows that hold bulk buttons (Products: Delete selected, Add to location...) wrap
+   instead of stretching the table past the screen */
+body.kk-admin #scrollable-container table.dataTable > tfoot > tr > td:has(> div > :is(form, button)) { white-space: normal; }
+body.kk-admin #scrollable-container table.dataTable > tfoot > tr > td > div:has(> :is(form, button)) { flex-wrap: wrap; gap: 8px; }
+/* Code columns (invoice, reference, SKU; common.js adds kk-code) stay on one line:
+   "KK-24254" must not break after its hyphen */
+body.kk-admin :is(#scrollable-container, .modal) table.dataTable > tbody > tr > td.kk-code { white-space: nowrap; }
 /* Expanded row: the folded columns as a panel of fields, each name above its value.
    Fields with no value are hidden (common.js marks them kk-dtr-empty). */
 body.kk-admin #scrollable-container table.dataTable > tbody > tr.child > td.child { padding: 2px 12px 14px !important; background: var(--surface-2) !important; white-space: normal; }

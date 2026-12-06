@@ -438,7 +438,7 @@ $(document).ready(function () {
         if (/image|photo|picture/.test(text)) return 6;
         if (/note|details|custom field|staff|waiter|table name|service|recur|so qty|mass delete/.test(text)) return 6;
         if (/\baction\b/.test(text)) return 3; // whole word: not "transaction_date"
-        if (/invoice|\bref( no)?\b|reference|sku|^product$|^name$|contact id/.test(text)) return 1;
+        if (/invoice|\bref( no)?\b|reference|sku|^products? name$|^product$|^name$|contact id/.test(text)) return 1;
         if (/return/.test(text)) return 5;
         if (/items|added by|user|payment method|location|category|brand|unit|^type$|mobile|phone|email|landline|tax number|address|pay term/.test(text)) return 5;
         if (/shipping/.test(text)) return 4;
@@ -449,6 +449,10 @@ $(document).ready(function () {
         if (/final total|grand total|total amount|^amount$|payable|^total$/.test(text)) return 2;
         if (/paid|due|remaining|balance|price|stock|qty|quantity|total|amount/.test(text)) return 4;
         return null;
+    };
+    // Code columns (invoice, reference, SKU, contact ID) never wrap: "KK-24254" would break after the hyphen
+    var kkIsCode = function(text) {
+        return /invoice|\bref( no)?\b|reference|sku|contact id/.test((text || '').toLowerCase().replace(/[_.\-]+/g, ' '));
     };
     // The key for column i: its DataTables name or data field, which are the same in every
     // language. Header text (English only) is the fallback for tables without either.
@@ -485,6 +489,14 @@ $(document).ready(function () {
                     $ths.eq(lead).addClass('all');
                     options.kkLead = lead;
                     options.responsive = { details: { type: 'column', target: 'td.dtr-control' } };
+                }
+                var kkCodes = [];
+                this.first().find('thead tr:first > th').each(function(i) {
+                    if (kkIsCode(kkColumnKey(options, i, this))) kkCodes.push(i);
+                });
+                if (kkCodes.length) {
+                    options.columnDefs = (options.columnDefs || options.aoColumnDefs || []).concat([{ targets: kkCodes, className: 'kk-code' }]);
+                    delete options.aoColumnDefs;
                 }
                 this.each(function() {
                     $(this).find('thead tr:first > th').each(function(i) {
