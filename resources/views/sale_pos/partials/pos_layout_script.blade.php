@@ -412,6 +412,19 @@
         SHEET_QUERY.addListener(applySheetMode);
     }
 
+    /* ---------- Search placeholder ------------------------------------------
+       The full wording is cut off on phones; use the short one below 480px. */
+    var searchInput = document.getElementById('search_product');
+    var NARROW_QUERY = window.matchMedia('(max-width: 479.98px)');
+    function applySearchPlaceholder() {
+        if (!searchInput) return;
+        var text = searchInput.getAttribute(NARROW_QUERY.matches ? 'data-placeholder-short' : 'data-placeholder-full');
+        if (text) searchInput.setAttribute('placeholder', text);
+    }
+    applySearchPlaceholder();
+    if (NARROW_QUERY.addEventListener) NARROW_QUERY.addEventListener('change', applySearchPlaceholder);
+    else if (NARROW_QUERY.addListener) NARROW_QUERY.addListener(applySearchPlaceholder);
+
     $(document).ready(function() {
         setTimeout(collapseHiddenFormRows, 300);
         setTimeout(collapseHiddenFormRows, 800);

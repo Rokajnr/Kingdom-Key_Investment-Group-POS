@@ -12,6 +12,9 @@
             'class' => 'form-control kk-input',
             'id' => 'search_product',
             'placeholder' => __('lang_v1.pos_search_placeholder'),
+            // Phones swap in the short wording (pos_layout_script); the full one is cut at 375px
+            'data-placeholder-full' => __('lang_v1.pos_search_placeholder'),
+            'data-placeholder-short' => __('lang_v1.pos_search_placeholder_short'),
             'autocomplete' => 'off',
             'disabled' => is_null($default_location ?? null) && empty($transaction) ? true : false,
         ]) !!}

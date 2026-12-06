@@ -1687,6 +1687,7 @@ return [
     'pos_build_sale_hint' => 'Choose products, check stock, then take payment.',
     'pos_review_sale' => 'Review sale',
     'pos_search_placeholder' => 'Search products, SKU or scan a barcode…',
+    'pos_search_placeholder_short' => 'Search or scan a barcode',
     'pos_all_products' => 'All products',
     'pos_all_brands' => 'All brands',
     'pos_prices_inc_tax' => 'Prices include tax',
