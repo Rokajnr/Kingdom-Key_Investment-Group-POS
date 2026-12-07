@@ -283,7 +283,7 @@
             }
 
             function poll() {
-                $.getJSON(URLS.mine).done(function(r) {
+                $.ajax({ url: URLS.mine, cache: false, dataType: 'json' }).done(function(r) {
                     items = (r && r.items) || [];
                     var s = seen();
                     items.forEach(function(it) {

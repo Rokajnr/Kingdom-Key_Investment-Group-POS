@@ -26,7 +26,7 @@
 
             function refresh(force) {
                 if (!force && (editing() || document.hidden)) return;
-                $.get($list.data('url'), function(html) {
+                $.ajax({ url: $list.data('url'), cache: false, dataType: 'html' }).done(function(html) {
                     if (!force && editing()) return;
                     $list.html(html);
                 });
