@@ -9,7 +9,7 @@
         @component('components.filters', ['title' => __('report.filters')])
             <form class="row" data-kk-appr-filters>
                 @if (count($locations) > 1)
-                    <div class="col-md-3 col-sm-6">
+                    <div class="col-md-3 col-xs-6">
                         <div class="form-group">
                             <label for="kk_appr_f_shop">@lang('lang_v1.kk_appr_f_shop')</label>
                             <select class="form-control" id="kk_appr_f_shop" name="location_id">
@@ -21,7 +21,7 @@
                         </div>
                     </div>
                 @endif
-                <div class="col-md-3 col-sm-6">
+                <div class="col-md-3 col-xs-6">
                     <div class="form-group">
                         <label for="kk_appr_f_cashier">@lang('lang_v1.kk_appr_f_cashier')</label>
                         <select class="form-control" id="kk_appr_f_cashier" name="cashier">
@@ -33,7 +33,7 @@
                     </div>
                 </div>
                 {{-- data-kk-default: no chip for the default; data-kk-reset: what removing the chip goes back to --}}
-                <div class="col-md-3 col-sm-6">
+                <div class="col-md-3 col-xs-6">
                     <div class="form-group">
                         <label for="kk_appr_f_sort">@lang('lang_v1.kk_appr_f_sort')</label>
                         <select class="form-control" id="kk_appr_f_sort" name="sort" data-kk-default="{{ __('lang_v1.kk_appr_f_oldest') }}" data-kk-reset="oldest">
@@ -42,7 +42,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-3 col-sm-6">
+                <div class="col-md-3 col-xs-6">
                     <div class="form-group">
                         <label for="kk_appr_f_history">@lang('lang_v1.kk_appr_f_history')</label>
                         <select class="form-control" id="kk_appr_f_history" name="history" data-kk-default="{{ __('lang_v1.kk_appr_f_today') }}" data-kk-reset="1">
@@ -51,7 +51,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-3 col-sm-6">
+                <div class="col-md-3 col-xs-6">
                     <div class="form-group">
                         <label for="kk_appr_f_outcome">@lang('lang_v1.kk_appr_f_outcome')</label>
                         <select class="form-control" id="kk_appr_f_outcome" name="outcome">

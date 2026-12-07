@@ -1802,7 +1802,7 @@ body.kk-admin .kk-c-count[hidden] { display: none; }
 
 /* Filter panel driven by the header's Filters button: no own header, no card when closed */
 body.kk-admin #scrollable-container [id^="pf_"].kk-c-filter-panel > .pf-btn { display: none !important; }
-body.kk-admin #scrollable-container [id^="pf_"].kk-c-filter-panel:not(.pf-open) { margin: 0 !important; border-color: transparent; box-shadow: none !important; }
+body.kk-admin #scrollable-container [id^="pf_"].kk-c-filter-panel:not(.pf-open) { margin: 0 !important; border-width: 0; background: transparent !important; box-shadow: none !important; }
 body.kk-admin #scrollable-container [id^="pf_"].kk-c-filter-panel { transition: border-color 0.15s var(--ease-out); }
 body.kk-admin #scrollable-container [id^="pf_"].kk-c-filter-panel.pf-open { margin-bottom: 16px !important; }
 
