@@ -37,7 +37,8 @@
 					              	<br>@lang('restaurant.service_staff'): {{$sale->service_staff->user_full_name}}
 					              @endif
 					            </div>
-								@if(auth()->user()->can('sell.update') || auth()->user()->can('direct_sell.update'))
+								{{-- Whoever suspended a sale can resume it (SellPosController::canEditOwnDraft) --}}
+								@if(auth()->user()->can('sell.update') || auth()->user()->can('direct_sell.update') || (auth()->user()->can('sell.create') && $sale->created_by == auth()->id()))
 									<a href="{{action([\App\Http\Controllers\SellPosController::class, 'edit'], ['po' => $sale->id]).$subtype}}" class="small-box-footer bg-blue p-10">
 									@lang('sale.edit_sale') <i class="fa fa-arrow-circle-right"></i>
 									</a>

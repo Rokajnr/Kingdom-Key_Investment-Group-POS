@@ -850,20 +850,24 @@ class SellPosController extends Controller
     /**
      * Without "Edit POS sell" (sell.update): reopen and finish a sale that is still a draft
      * or quotation with "Edit draft" / "Edit quotation" - only one's own, unless the role can
-     * view all drafts / quotations. Cashiers need this to take payment on an approved discount
-     * request without being able to change finished sales.
+     * view all drafts / quotations - and resume one's own suspended sale with "Add POS sell".
+     * Cashiers need this to take payment on an approved discount request without being able
+     * to change finished sales.
      */
     private function canEditOwnDraft($id)
     {
         $user = auth()->user();
-        if (! $user->can('draft.update') && ! $user->can('quotation.update')) {
-            return false;
-        }
         $transaction = Transaction::where('business_id', request()->session()->get('user.business_id'))
             ->where('type', 'sell')
-            ->where('status', 'draft')
             ->find($id);
         if (empty($transaction)) {
+            return false;
+        }
+        // A suspended sale (saved as final with is_suspend): whoever suspended it can resume it
+        if ($transaction->is_suspend == 1) {
+            return $user->can('sell.create') && $transaction->created_by == $user->id;
+        }
+        if ($transaction->status != 'draft' || (! $user->can('draft.update') && ! $user->can('quotation.update'))) {
             return false;
         }
         $is_quotation = ! empty($transaction->is_quotation) || $transaction->sub_status == 'quotation';
