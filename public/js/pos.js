@@ -3140,17 +3140,10 @@ $(document).on('change', '#discount_type_modal, #discount_type', function() {
 
 function update_shipping_address(data) {
     if ($('#shipping_address_div').length) {
-        var shipping_address = '';
-        if (data.supplier_business_name) {
-            shipping_address += data.supplier_business_name;
-        }
-        if (data.name) {
-            shipping_address += ',<br>' + data.name;
-        }
-        if (data.text) {
-            shipping_address += ',<br>' + data.text;
-        }
-        shipping_address += ',<br>' + data.shipping_address ;
+        // Only the parts that exist, so there is no leading comma or trailing "null"
+        var shipping_address = [data.supplier_business_name, data.name, data.text, data.shipping_address]
+            .filter(function(part) { return part; })
+            .join(',<br>');
         $('#shipping_address_div').html(shipping_address);
     }
     if ($('#billing_address_div').length) {
