@@ -129,7 +129,8 @@
                 if (!$('#pos_table tbody .product_row').length) { proceed(); return; }
                 checking = true;
                 var $pay = $('[data-kk-pay-open], [data-kk-bar-pay]').attr('aria-busy', 'true');
-                var data = $form().serialize();
+                // Without the edit form's _method=PUT, which would turn this into a PUT
+                var data = $form().find(':input').not('[name="_method"]').serialize();
                 var id = editingId();
                 if (id) data += '&kk_transaction_id=' + encodeURIComponent(id);
                 function finish() {
