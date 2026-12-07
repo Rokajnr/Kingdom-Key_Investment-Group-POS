@@ -1554,7 +1554,7 @@ body.kk-pos .kk-menu-item {
   text-align: left;
   cursor: pointer;
 }
-body.kk-pos .kk-menu-item i { width: 16px; flex: none; text-align: center; font-size: 12px; color: var(--ink-4); }
+body.kk-pos .kk-menu-item i { width: 20px; flex: none; text-align: center; font-size: 16px; line-height: 1; color: var(--ink-3); }
 body.kk-pos .kk-menu-item:focus-visible { background: var(--brand-softer); color: var(--brand-ink); }
 @media (hover: hover) and (pointer: fine) {
   body.kk-pos .kk-menu-item:hover { background: var(--brand-softer); color: var(--brand-ink); }
