@@ -1212,6 +1212,12 @@ body.kk-admin .theme-header-bg > .tw-py-3 { padding-top: 10px; padding-bottom: 1
 /* Content centred at every width: the POS link is only a flex box from 640px up (sm:tw-inline-flex),
    so on phones its word sat at the top. Buttons hidden on purpose (tw-hidden) keep their own rules. */
 body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg:not(.tw-hidden) { display: inline-flex; align-items: center; }
+/* ...but buttons hidden from a width up (lg:tw-hidden: the phone/tablet menu button) stay hidden there,
+   or laptops showed two sidebar buttons side by side */
+@media (min-width: 640px) { body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg.sm\:tw-hidden { display: none; } }
+@media (min-width: 768px) { body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg.md\:tw-hidden { display: none; } }
+@media (min-width: 1024px) { body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg.lg\:tw-hidden { display: none; } }
+@media (min-width: 1280px) { body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg.xl\:tw-hidden { display: none; } }
 body.kk-admin .theme-header-bg :is(a, button, summary).theme-btn-bg {
   min-width: 40px;
   min-height: 40px;
