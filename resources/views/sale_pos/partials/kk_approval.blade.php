@@ -102,6 +102,7 @@
                 takePayment: @json(__('lang_v1.kk_appr_take_payment')),
                 toastApproved: @json(__('lang_v1.kk_appr_toast_approved')),
                 toastDeclined: @json(__('lang_v1.kk_appr_toast_declined')),
+                toastLess: @json(__('lang_v1.kk_appr_toast_less')),
                 bannerApproved: @json(__('lang_v1.kk_appr_banner_approved')),
                 bannerLess: @json(__('lang_v1.kk_appr_banner_less')),
                 bannerPending: @json(__('lang_v1.kk_appr_banner_pending')),
@@ -312,7 +313,8 @@
                     var s = seen();
                     items.forEach(function(it) {
                         if (s[it.id] === 'pending' && it.state !== 'pending') {
-                            if (it.state === 'approved') toastr.success(fill(T.toastApproved, { customer: esc(it.customer) }));
+                            if (it.state === 'approved' && it.approved_less) toastr.warning(fill(T.toastLess, { customer: esc(it.customer), amount: esc(it.approved), asked: esc(it.asked) }));
+                            else if (it.state === 'approved') toastr.success(fill(T.toastApproved, { customer: esc(it.customer) }));
                             if (it.state === 'declined') toastr.warning(fill(T.toastDeclined, { customer: esc(it.customer) }));
                         }
                         remember(it.id, it.state);

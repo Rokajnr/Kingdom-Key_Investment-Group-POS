@@ -2166,4 +2166,5 @@ return [
     'kk_appr_none_filtered' => 'Nothing waiting for these filters',
     'kk_appr_none_answered_filtered' => 'No answered requests match these filters.',
     'kk_alerts_turn_on' => 'Turn on',
+    'kk_appr_toast_less' => 'Approved for less for :customer: :amount of :asked. Open the sale and lower the discount before taking payment.',
 ];
