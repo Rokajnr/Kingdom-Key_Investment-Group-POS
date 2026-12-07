@@ -847,12 +847,41 @@ class SellPosController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
+    /**
+     * Without "Edit POS sell" (sell.update): reopen and finish a sale that is still a draft
+     * or quotation with "Edit draft" / "Edit quotation" - only one's own, unless the role can
+     * view all drafts / quotations. Cashiers need this to take payment on an approved discount
+     * request without being able to change finished sales.
+     */
+    private function canEditOwnDraft($id)
+    {
+        $user = auth()->user();
+        if (! $user->can('draft.update') && ! $user->can('quotation.update')) {
+            return false;
+        }
+        $transaction = Transaction::where('business_id', request()->session()->get('user.business_id'))
+            ->where('type', 'sell')
+            ->where('status', 'draft')
+            ->find($id);
+        if (empty($transaction)) {
+            return false;
+        }
+        $is_quotation = ! empty($transaction->is_quotation) || $transaction->sub_status == 'quotation';
+        if (! $user->can($is_quotation ? 'quotation.update' : 'draft.update')) {
+            return false;
+        }
+
+        return $user->can($is_quotation ? 'quotation.view_all' : 'draft.view_all')
+            || $transaction->created_by == $user->id;
+    }
+
     public function edit($id)
     {
         $business_id = request()->session()->get('user.business_id');
 
         if (!(auth()->user()->can('superadmin') || auth()->user()->can('sell.update')
             || auth()->user()->can('edit_pos_payment')
+            || $this->canEditOwnDraft($id)
             || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') &&
                 auth()->user()->can('repair.update')))) {
             abort(403, 'Unauthorized action.');
@@ -1171,7 +1200,8 @@ class SellPosController extends Controller
     public function update(Request $request, $id)
     {
         if (!auth()->user()->can('sell.update') && !auth()->user()->can('direct_sell.access') &&
-            !auth()->user()->can('so.update') && !auth()->user()->can('edit_pos_payment')) {
+            !auth()->user()->can('so.update') && !auth()->user()->can('edit_pos_payment') &&
+            !$this->canEditOwnDraft($id)) {
             abort(403, 'Unauthorized action.');
         }
 
