@@ -29,7 +29,7 @@
 	{!! Form::open(['url' => action([\App\Http\Controllers\PurchaseController::class, 'store']), 'method' => 'post', 'id' => 'add_purchase_form', 'files' => true ]) !!}
 	@component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.kk_purchase_details')])
 		<div class="row">
-			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
+			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 col-md-4 @endif">
 				<div class="form-group">
 					{!! Form::label('supplier_id', __('purchase.supplier') . ':*') !!}
 					<div class="input-group">
@@ -42,12 +42,10 @@
 						</span>
 					</div>
 				</div>
-				<strong>
-					@lang('business.address'):
-				</strong>
-				<div id="supplier_address_div"></div>
+				<small class="kk-sell-address kk-supplier-address"><strong>@lang('business.address'):</strong>
+				<div id="supplier_address_div"></div></small>
 			</div>
-			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
+			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 col-md-2 @endif">
 				<div class="form-group">
 					{!! Form::label('ref_no', __('purchase.ref_no').':') !!}
 					@show_tooltip(__('lang_v1.leave_empty_to_autogenerate'))
@@ -81,7 +79,7 @@
 				$search_disable = true;
 				@endphp
 			@endif
-			<div class="col-sm-3">
+			<div class="col-sm-3 col-md-4">
 				<div class="form-group">
 					{!! Form::label('location_id', __('purchase.business_location').':*') !!}
 					@show_tooltip(__('tooltip.purchase_location'))

@@ -750,6 +750,18 @@ body.kk-admin .kk-purchase-search { display: flex; flex-wrap: wrap; align-items:
 body.kk-admin .kk-purchase-search > .form-group { flex: 1 1 320px; min-width: 0; }
 body.kk-admin .kk-purchase-search > .tw-dw-btn { flex: none; }
 body.kk-admin .kk-sell-form .missing-product-warning:empty { display: none; }
+body.kk-admin .kk-supplier-address:has(> #supplier_address_div:empty) { display: none; }
+/* Entry tables with the old green header (purchase, opening stock, selling price groups, returns):
+   neutral like the other kit tables; long headers may wrap */
+body.kk-admin :is(#scrollable-container, .modal) .table-th-green > thead > tr > th {
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--surface-2) !important;
+  color: var(--ink-3) !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  vertical-align: bottom;
+}
 /* Sale and purchase form cards: columns as flex rows, so a tall column (Customer or Supplier
    with its address) no longer catches the floats that follow; a .clearfix starts a new row */
 body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) { display: flex; flex-wrap: wrap; align-items: flex-start; }
