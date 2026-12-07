@@ -465,6 +465,10 @@ body.kk-admin .kk-c-card-foot { padding: 12px 20px; border-top: 1px solid var(--
 
 /* Page header */
 body.kk-admin .kk-c-page-header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 22px 24px 6px; }
+@media (max-width: 767.98px) {
+  /* After the rule above, so it wins (the phone block earlier in the file did not) */
+  body.kk-admin .kk-c-page-header { padding: 16px 14px 6px; }
+}
 body.kk-admin .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
 body.kk-admin .kk-c-page-title { margin: 0; color: var(--ink); font-size: 26px; font-weight: 760; letter-spacing: -0.02em; line-height: 1.2; }
 body.kk-admin .kk-c-page-sub { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
@@ -2420,20 +2424,25 @@ body.kk-admin .kk-disc-modal .modal-footer .tw-dw-btn { margin: 0 !important; }
 }
 
 /* ==========================================================================
-   Discount approvals page (discount_approval/index): one card per request
+   Discount approvals page (discount_approval/index): one card per request.
+   Phones/tablets one column (waiting first); from 1100px waiting | answered.
    ========================================================================== */
 body.kk-admin section.content.kk-appr-page { padding-left: 24px; padding-right: 24px; }
-body.kk-admin .kk-appr-list { max-width: 760px; }
+body.kk-admin .kk-appr-list { display: grid; gap: 28px; max-width: 1180px; }
+body.kk-admin .kk-appr-col { display: grid; align-content: start; gap: 12px; min-width: 0; }
+@media (min-width: 1100px) {
+  body.kk-admin .kk-appr-list { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+}
 body.kk-admin .kk-appr-section {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 4px 0 12px;
+  margin: 0;
   color: var(--ink);
   font-size: 15px;
   font-weight: 700;
+  letter-spacing: -0.005em;
 }
-body.kk-admin .kk-appr-section--answered { margin-top: 28px; }
 body.kk-admin .kk-appr-count {
   display: inline-grid;
   place-items: center;
@@ -2441,73 +2450,128 @@ body.kk-admin .kk-appr-count {
   height: 22px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand-ink);
+  background: var(--surface-3);
+  color: var(--ink-2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-body.kk-admin .kk-appr-quiet { margin: 6px 0 0; color: var(--ink-3); font-size: 13px; }
+body.kk-admin .kk-appr-count.is-live { background: #fbecd0; color: #7a4a00; }
+body.kk-admin .kk-appr-quiet { margin: 0; color: var(--ink-3); font-size: 13px; }
+body.kk-admin .kk-appr-empty .kk-c-empty {
+  margin: 0;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* Card */
 body.kk-admin .kk-appr-card {
-  margin: 0 0 12px;
-  padding: 16px 18px;
+  padding: 18px 20px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
 }
-body.kk-admin .kk-appr-card--pending { border-color: color-mix(in srgb, #c98a12 45%, var(--line)); }
-body.kk-admin .kk-appr-card--expired,
-body.kk-admin .kk-appr-card--declined { background: var(--surface-2); }
-body.kk-admin .kk-appr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-body.kk-admin .kk-appr-head-main { min-width: 0; }
-body.kk-admin .kk-appr-label { margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 600; }
-body.kk-admin .kk-appr-amount { margin: 2px 0 0; color: var(--ink); font-size: 24px; font-weight: 760; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-body.kk-admin .kk-appr-who { margin: 4px 0 0; color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }
+body.kk-admin .kk-appr-card--pending {
+  border-color: color-mix(in srgb, #c98a12 38%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, #c98a12 9%, transparent), var(--shadow-md);
+}
+body.kk-admin .kk-appr-head { display: flex; align-items: center; gap: 11px; }
+body.kk-admin .kk-appr-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+body.kk-admin .kk-appr-head-main { flex: 1 1 auto; min-width: 0; }
+body.kk-admin .kk-appr-who { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.kk-admin .kk-appr-who strong { font-weight: 700; }
+body.kk-admin .kk-appr-where { margin: 1px 0 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+body.kk-admin .kk-appr-head .kk-c-badge { flex: none; align-self: flex-start; margin-top: 2px; }
+
+body.kk-admin .kk-appr-hero { margin-top: 16px; }
+body.kk-admin .kk-appr-label { margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 650; }
+body.kk-admin .kk-appr-amount {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+body.kk-admin .kk-appr-amount.is-struck { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 2px; }
+body.kk-admin .kk-appr-share { margin: 4px 0 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+
 body.kk-admin .kk-appr-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 16px;
   margin: 14px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--line-soft);
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
 }
-body.kk-admin .kk-appr-facts dt { color: var(--ink-3); font-size: 12px; font-weight: 600; }
-body.kk-admin .kk-appr-facts dd { margin: 2px 0 0; color: var(--ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-body.kk-admin .kk-appr-facts-wide { grid-column: 1 / -1; }
-body.kk-admin .kk-appr-facts-wide dd { font-weight: 500; }
-body.kk-admin .kk-appr-items { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft); }
+body.kk-admin .kk-appr-facts dt { color: var(--ink-3); font-size: 11.5px; font-weight: 600; }
+body.kk-admin .kk-appr-facts dd { margin: 2px 0 0; color: var(--ink); font-size: 14px; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+body.kk-admin blockquote.kk-appr-reason {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border: 0;
+  border-left: 3px solid #d9a441;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: #fdf6e7;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Items and prices */
+body.kk-admin .kk-appr-details { margin-top: 12px; }
+body.kk-admin .kk-appr-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+body.kk-admin .kk-appr-details > summary::-webkit-details-marker { display: none; }
+body.kk-admin .kk-appr-details > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.16s var(--ease, ease);
+}
+body.kk-admin .kk-appr-details[open] > summary::before { transform: rotate(45deg); }
+body.kk-admin .kk-appr-details > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+body.kk-admin .kk-appr-items { margin: 4px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft); }
 body.kk-admin .kk-appr-items li {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 2px 12px;
+  gap: 12px;
   padding: 9px 0;
   border-bottom: 1px solid var(--line-soft);
   font-size: 13.5px;
 }
-body.kk-admin .kk-appr-item-name { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
-body.kk-admin .kk-appr-qty { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
-body.kk-admin .kk-appr-item-price { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-body.kk-admin .kk-appr-items li.is-cut .kk-appr-item-price { color: #7a4a00; font-weight: 600; }
-body.kk-admin .kk-appr-was { color: var(--ink-3); font-weight: 500; }
-body.kk-admin .kk-appr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-body.kk-admin .kk-appr-actions .tw-dw-btn { margin: 0 !important; }
-body.kk-admin .kk-appr-actions[hidden], body.kk-admin .kk-appr-form[hidden] { display: none; }
-body.kk-admin .kk-appr-form { margin-top: 14px; padding: 14px; border-radius: var(--radius-control); background: var(--surface-2); }
-body.kk-admin .kk-appr-form .form-group:last-of-type { margin-bottom: 12px; }
-body.kk-admin .kk-appr-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-body.kk-admin .kk-appr-form-actions .tw-dw-btn { margin: 0 !important; }
-body.kk-admin .kk-appr-own { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
-body.kk-admin .kk-appr-outcome { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; font-weight: 600; }
-body.kk-admin .kk-appr-note { margin: 4px 0 0; color: var(--ink-3); font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
-@media (max-width: 479.98px) {
-  body.kk-admin .kk-appr-card { padding: 14px; }
-  body.kk-admin .kk-appr-actions .tw-dw-btn { flex: 1 1 auto; min-height: 44px; }
-  body.kk-admin .kk-appr-actions [data-kk-appr-approve] { flex-basis: 100%; }
-}
-/* Items at normal price, and the breakdown under them */
-body.kk-admin .kk-appr-items li { flex-wrap: nowrap; align-items: flex-start; }
 body.kk-admin .kk-appr-item-main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+body.kk-admin .kk-appr-item-name { color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
 body.kk-admin .kk-appr-item-unit { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 body.kk-admin .kk-appr-offer {
   display: inline-block;
@@ -2519,12 +2583,59 @@ body.kk-admin .kk-appr-offer {
   font-size: 11.5px;
   font-weight: 600;
 }
-body.kk-admin .kk-appr-item-price { flex: none; flex-direction: column; align-items: flex-end; gap: 0; white-space: nowrap; color: var(--ink); font-weight: 600; }
-body.kk-admin .kk-appr-item-price s { font-size: 12.5px; font-weight: 500; }
+body.kk-admin .kk-appr-item-price {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.kk-admin .kk-appr-item-price s { color: var(--ink-3); font-size: 12.5px; font-weight: 500; }
+body.kk-admin .kk-appr-items li.is-cut .kk-appr-item-price > span { color: #7a4a00; }
 body.kk-admin .kk-appr-sum { margin: 10px 0 0; font-variant-numeric: tabular-nums; }
 body.kk-admin .kk-appr-sum > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13.5px; }
 body.kk-admin .kk-appr-sum dt { color: var(--ink-3); font-weight: 500; }
 body.kk-admin .kk-appr-sum dd { margin: 0; color: var(--ink); font-weight: 600; white-space: nowrap; }
 body.kk-admin .kk-appr-sum-asked dt, body.kk-admin .kk-appr-sum-asked dd { color: #7a4a00; font-weight: 700; }
-body.kk-admin .kk-appr-sum-total { margin-top: 4px; padding-top: 8px !important; border-top: 1px solid var(--line-soft); }
+body.kk-admin .kk-appr-sum > .kk-appr-sum-total { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 body.kk-admin .kk-appr-sum-total dt, body.kk-admin .kk-appr-sum-total dd { color: var(--ink); font-size: 15px; font-weight: 750; }
+
+/* Answering */
+body.kk-admin .kk-appr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+body.kk-admin .kk-appr-actions .tw-dw-btn { margin: 0 !important; min-height: 44px; }
+body.kk-admin .kk-appr-actions .kk-appr-approve { gap: 6px; }
+body.kk-admin .kk-appr-actions[hidden], body.kk-admin .kk-appr-form[hidden] { display: none; }
+body.kk-admin .kk-appr-form { margin-top: 16px; padding: 14px; border: 1px solid var(--line-soft); border-radius: var(--radius-control); background: var(--surface-2); }
+body.kk-admin .kk-appr-form .form-group:last-of-type { margin-bottom: 12px; }
+body.kk-admin .kk-appr-form .help-block { margin: 5px 0 0; font-size: 12px; }
+body.kk-admin .kk-appr-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.kk-admin .kk-appr-form-actions .tw-dw-btn { margin: 0 !important; min-height: 44px; }
+body.kk-admin .kk-appr-expires { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: var(--ink-3); font-size: 12.5px; }
+body.kk-admin .kk-appr-own { margin: 16px 0 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+body.kk-admin .kk-appr-outcome { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-2); }
+body.kk-admin .kk-appr-outcome p { margin: 0; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+body.kk-admin .kk-appr-card--approved .kk-appr-outcome { background: var(--positive-soft); }
+body.kk-admin .kk-appr-card--approved .kk-appr-outcome p { color: var(--positive); }
+body.kk-admin .kk-appr-card--declined .kk-appr-outcome { background: var(--danger-soft); }
+body.kk-admin .kk-appr-card--declined .kk-appr-outcome p { color: var(--danger-strong); }
+body.kk-admin .kk-appr-outcome p.kk-appr-note { margin-top: 3px; color: var(--ink-2); font-weight: 500; font-style: italic; overflow-wrap: anywhere; }
+
+/* Answered cards are history: quieter */
+body.kk-admin .kk-appr-col--answered .kk-appr-card { padding: 14px 16px; box-shadow: none; }
+body.kk-admin .kk-appr-col--answered .kk-appr-hero { margin-top: 12px; }
+body.kk-admin .kk-appr-col--answered .kk-appr-amount { font-size: 22px; }
+body.kk-admin .kk-appr-col--answered .kk-appr-avatar { width: 32px; height: 32px; font-size: 12px; }
+
+@media (max-width: 767.98px) {
+  body.kk-admin section.content.kk-appr-page { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 479.98px) {
+  body.kk-admin .kk-appr-card { padding: 16px; }
+  body.kk-admin .kk-appr-amount { font-size: 28px; }
+  body.kk-admin .kk-appr-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  body.kk-admin .kk-appr-actions .kk-appr-approve { grid-column: 1 / -1; min-height: 48px; font-size: 15px; }
+  body.kk-admin .kk-appr-form-actions .tw-dw-btn { flex: 1 1 auto; }
+}
