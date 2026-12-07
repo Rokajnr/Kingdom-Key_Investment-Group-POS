@@ -4,10 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang( 'account.trial_balance')
-    </h1>
-</section>
+<x-kk.report-header :title="__('account.trial_balance')" filters />
 
 <!-- Main content -->
 <section class="content">
@@ -101,10 +98,6 @@
                     </tr>
                 </tfoot>
             </table>
-        </div>
-        <div class="box-footer">
-            <button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white no-print pull-right"onclick="window.print()">
-          <i class="fa fa-print"></i> @lang('messages.print')</button>
         </div>
     </div>
 

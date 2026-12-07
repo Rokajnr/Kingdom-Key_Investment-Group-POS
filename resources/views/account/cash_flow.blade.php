@@ -4,10 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1>@lang('lang_v1.cash_flow')
-    </h1>
-</section>
+<x-kk.report-header :title="__('lang_v1.cash_flow')" filters />
 
 <!-- Main content -->
 <section class="content no-print">

@@ -401,6 +401,9 @@ body.kk-admin .dataTables_processing.panel {
 @media (max-width: 767.98px) {
   body.kk-admin .content-header { padding: 16px 14px 4px; }
   body.kk-admin .content-header > h1 { font-size: 22px !important; }
+  body.kk-admin .kk-c-page-header { padding: 16px 14px 6px; }
+  body.kk-admin .kk-c-page-title { font-size: 22px; }
+  body.kk-admin .kk-c-page-sub { font-size: 13px; }
   body.kk-admin .content { padding: 10px 12px 20px; }
   body.kk-admin .kk-card > div:first-child { padding: 14px !important; }
   body.kk-admin .kk-dt-search { flex-basis: 100%; max-width: none; }
@@ -466,6 +469,8 @@ body.kk-admin .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
 body.kk-admin .kk-c-page-title { margin: 0; color: var(--ink); font-size: 26px; font-weight: 760; letter-spacing: -0.02em; line-height: 1.2; }
 body.kk-admin .kk-c-page-sub { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
 body.kk-admin .kk-c-page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.kk-admin .kk-c-page-info { display: inline-flex; align-items: center; margin-inline-start: 8px; color: var(--ink-3); font-size: 16px; font-weight: 400; letter-spacing: 0; vertical-align: middle; }
+body.kk-admin .kk-c-page-info :is(i, .fa) { color: inherit; }
 
 /* KPI tile */
 body.kk-admin .kk-c-stat {
@@ -1900,7 +1905,7 @@ body.kk-admin #scrollable-container :is(table tfoot tr, tr.footer-total, tr.bg-g
 
 /* Report header: tablets wrap the controls; phones stack them */
 @media (max-width: 1199.98px) {
-  body.kk-admin .kk-c-report-head .kk-c-page-actions { flex-basis: 100%; }
+  body.kk-admin .kk-c-report-head .kk-c-page-actions:has(> .kk-c-report-controls) { flex-basis: 100%; }
 }
 @media (max-width: 767.98px) {
   body.kk-admin .kk-c-report-head .kk-c-page-header { padding: 16px 14px 6px; }

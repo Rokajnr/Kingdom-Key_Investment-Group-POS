@@ -4,9 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header no-print">
-	<h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('lang_v1.sell_return')</h1>
-</section>
+<x-kk.page-header :title="__('lang_v1.sell_return')" />
 
 <!-- Main content -->
 <section class="content no-print">

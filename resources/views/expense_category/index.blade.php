@@ -4,11 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang( 'expense.expense_categories' )
-        <small  class="tw-text-sm md:tw-text-base tw-text-gray-700 tw-font-semibold">@lang( 'expense.manage_your_expense_categories' )</small>
-    </h1>
-</section>
+<x-kk.page-header :title="__('expense.expense_categories')" :subtitle="__('expense.manage_your_expense_categories')" />
 
 <!-- Main content -->
 <section class="content">

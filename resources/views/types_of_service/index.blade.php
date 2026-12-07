@@ -4,10 +4,9 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang( 'lang_v1.types_of_service' ) @show_tooltip(__('lang_v1.types_of_service_help_long'))
-    </h1>
-</section>
+<x-kk.page-header :title="__('lang_v1.types_of_service')">
+    <x-slot:info>@show_tooltip(__('lang_v1.types_of_service_help_long'))</x-slot:info>
+</x-kk.page-header>
 
 <!-- Main content -->
 <section class="content">

@@ -4,10 +4,7 @@
 @section('content')
 
     <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('lang_v1.warranties')
-        </h1>
-    </section>
+<x-kk.page-header :title="__('lang_v1.warranties')" />
 
     <!-- Main content -->
     <section class="content">

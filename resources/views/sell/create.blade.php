@@ -22,7 +22,6 @@
 
 @section('content')
 <!-- Content Header (Page header) -->
-<section class="content-header">
     <x-kk.page-header :title="$title">
         @if(count($business_locations) > 0)
         <x-slot:actions>
@@ -40,7 +39,6 @@
         </x-slot:actions>
         @endif
     </x-kk.page-header>
-</section>
 <!-- Main content -->
 <section class="content no-print kk-sell-form">
 <input type="hidden" id="amount_rounding_method" value="{{$pos_settings['amount_rounding_method'] ?? ''}}">

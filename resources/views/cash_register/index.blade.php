@@ -4,15 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang( 'cash_register.cash_register' )
-        <small class="tw-text-sm md:tw-text-base tw-text-gray-700 tw-font-semibold">@lang( 'cash_register.manage_your_cash_register' )</small>
-    </h1>
-    <!-- <ol class="breadcrumb">
-        <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-        <li class="active">Here</li>
-    </ol> -->
-</section>
+<x-kk.page-header :title="__('cash_register.cash_register')" :subtitle="__('cash_register.manage_your_cash_register')" />
 
 <!-- Main content -->
 <section class="content">

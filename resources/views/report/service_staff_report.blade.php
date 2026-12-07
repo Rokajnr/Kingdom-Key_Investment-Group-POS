@@ -4,9 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">{{ __('restaurant.service_staff_report')}}</h1>
-</section>
+<x-kk.report-header :title="__('restaurant.service_staff_report')" filters />
 
 <!-- Main content -->
 <section class="content">

@@ -4,9 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-  <h1>@lang( 'role.add_role' )</h1>
-</section>
+<x-kk.page-header :title="__('role.add_role')" />
 
 <!-- Main content -->
 <section class="content">

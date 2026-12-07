@@ -4,11 +4,8 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('business.business_settings')</h1>
-    <br>
-    @include('layouts.partials.search_settings')
-</section>
+<x-kk.page-header :title="__('business.business_settings')" />
+@include('layouts.partials.search_settings')
 
 <!-- Main content -->
 <section class="content">

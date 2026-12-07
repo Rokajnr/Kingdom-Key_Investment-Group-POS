@@ -725,7 +725,8 @@ $(document).ready(function () {
         var $panel = $('#scrollable-container [id^="pf_"]').first();
         var $toggle = $kkReport.find('[data-kk-filters-toggle]');
         var $chips = $kkReport.find('[data-kk-chips]');
-        if (!$panel.length) {
+        // No Filters button (header without `filters`): leave the panel with its own toggle bar
+        if (!$panel.length || !$toggle.length) {
             $toggle.remove();
         } else {
             $panel.addClass('kk-c-filter-panel');

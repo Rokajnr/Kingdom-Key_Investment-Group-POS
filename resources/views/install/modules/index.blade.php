@@ -4,25 +4,18 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">
-        @lang('lang_v1.manage_modules')
-        <small class="tw-text-sm md:tw-text-base tw-text-gray-700 tw-font-semibold">Only superadmin can access manage modules</small>
-    </h1>
-    <!-- <ol class="breadcrumb">
-        <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-        <li class="active">Here</li>
-    </ol> -->
-    <button class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm upload_module_btn tw-mt-4">
-        <i class="fas fa-upload"></i>
-        @lang('lang_v1.upload_module')
-    </button>
-
-    <a class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm pull-right tw-mt-4" href="{{action([\App\Http\Controllers\Install\ModulesController::class, 'regenerate'])}}">
-        <i class="fas fa-tools"></i>
-        Regenerate @show_tooltip("<br/>1. Regenerate/publish modules css/js to fix not found issue. <br/> 2. Publish api module oauth files")
-    </a>
-</section>
+<x-kk.page-header :title="__('lang_v1.manage_modules')" subtitle="Only superadmin can access manage modules">
+    <x-slot:actions>
+        <a class="tw-dw-btn tw-dw-btn-outline kk-btn-page" href="{{action([\App\Http\Controllers\Install\ModulesController::class, 'regenerate'])}}">
+            <i class="fas fa-tools"></i>
+            Regenerate @show_tooltip("<br/>1. Regenerate/publish modules css/js to fix not found issue. <br/> 2. Publish api module oauth files")
+        </a>
+        <button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white kk-btn-page upload_module_btn">
+            <i class="fas fa-upload"></i>
+            @lang('lang_v1.upload_module')
+        </button>
+    </x-slot:actions>
+</x-kk.page-header>
 
 <!-- Main content -->
 <section class="content">

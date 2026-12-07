@@ -5,9 +5,7 @@
 @php $custom_labels = json_decode(session('business.custom_labels'), true); @endphp
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">{{ __('lang_v1.sell_payment_report')}}</h1>
-</section>
+<x-kk.report-header :title="__('lang_v1.sell_payment_report')" filters />
 
 <!-- Main content -->
 <section class="content no-print">

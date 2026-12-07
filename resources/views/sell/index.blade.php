@@ -4,10 +4,7 @@
 @section('content')
 
     <!-- Content Header (Page header) -->
-    <section class="content-header no-print">
-        <h1  class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('sale.sells') <span id="sell_list_selected_range" class="tw-text-gray-600 tw-font-normal tw-text-base">{{ @format_date(\Carbon\Carbon::now()->subDays(29)) }} ~ {{ @format_date(\Carbon\Carbon::now()) }}</span>
-        </h1>
-    </section>
+<x-kk.report-header :title="__('sale.sells')" :subtitle="\Carbon\Carbon::now()->subDays(29)->format(session('business.date_format')) . ' ~ ' . \Carbon\Carbon::now()->format(session('business.date_format'))" subtitle-id="sell_list_selected_range" filters :print="false" />
 
     <!-- Main content -->
     <section class="content no-print">

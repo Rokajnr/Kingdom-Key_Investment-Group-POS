@@ -8,11 +8,12 @@
             <x-kk.range-button id="profit_loss_date_filter" />
         </x-slot:controls>
     </x-kk.report-header>
+    info slot and subtitleId: as on page-header.
     filters: show a Filters button that opens the page's filter panel (components/filters).
     print: show a Print button. Extra buttons go in the actions slot.
     Behaviour (subline, chips, count, print line): public/js/common.js "Report pages".
 --}}
-@props(['title', 'subtitle' => null, 'filters' => false, 'print' => true])
+@props(['title', 'subtitle' => null, 'subtitleId' => null, 'filters' => false, 'print' => true])
 <div {{ $attributes->class(['kk-c-report-head']) }} data-kk-report
     data-kk-remove-label="{{ __('lang_v1.kk_rep_remove_filter', ['name' => '__NAME__']) }}"
     data-kk-clear-label="{{ __('lang_v1.kk_rep_clear_all') }}"
@@ -23,7 +24,10 @@
         <p class="kk-c-report-print-meta" data-kk-print-meta>{{ $subtitle }}</p>
         <p class="kk-c-report-print-filters" data-kk-print-filters></p>
     </div>
-    <x-kk.page-header :title="$title" :subtitle="$subtitle ?? ' '" class="kk-c-report-titles" data-kk-report-sub-wrap>
+    <x-kk.page-header :title="$title" :subtitle="$subtitle ?? ' '" :subtitle-id="$subtitleId" class="kk-c-report-titles" data-kk-report-sub-wrap>
+        @isset($info)
+            <x-slot:info>{{ $info }}</x-slot:info>
+        @endisset
         <x-slot:actions>
             @isset($controls)
                 <div class="kk-c-report-controls">{{ $controls }}</div>

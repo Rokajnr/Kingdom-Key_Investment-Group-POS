@@ -3,11 +3,7 @@
 
 @section('content')
     <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('lang_v1.payment_accounts')
-            <small class="tw-text-sm md:tw-text-base tw-text-gray-700 tw-font-semibold">@lang('account.manage_your_account')</small>
-        </h1>
-    </section>
+<x-kk.page-header :title="__('lang_v1.payment_accounts')" :subtitle="__('account.manage_your_account')" />
 
     <!-- Main content -->
     <section class="content">

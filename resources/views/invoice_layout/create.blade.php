@@ -11,9 +11,7 @@
   $custom_labels = json_decode(session('business.custom_labels'), true);
 @endphp
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('invoice.add_invoice_layout')</h1>
-</section>
+<x-kk.page-header :title="__('invoice.add_invoice_layout')" />
 
 <!-- Main content -->
 <section class="content">

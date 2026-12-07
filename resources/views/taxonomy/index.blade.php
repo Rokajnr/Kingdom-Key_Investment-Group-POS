@@ -10,20 +10,11 @@
         @include($navbar)
     @endif
     <!-- Content Header (Page header) -->
-    <section class="content-header">
-        <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black" >{{ $heading }}
-            <small class="tw-text-sm md:tw-text-base tw-text-gray-700 tw-font-semibold" >
-                {{ $module_category_data['sub_heading'] ?? __('category.manage_your_categories') }}
-            </small>
-            @if (isset($module_category_data['heading_tooltip']))
-                @show_tooltip($module_category_data['heading_tooltip'])
-            @endif
-        </h1>
-        <!-- <ol class="breadcrumb">
-            <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-            <li class="active">Here</li>
-        </ol> -->
-    </section>
+<x-kk.page-header :title="$heading" :subtitle="$module_category_data['sub_heading'] ?? __('category.manage_your_categories')">
+    @if (isset($module_category_data['heading_tooltip']))
+    <x-slot:info>@show_tooltip($module_category_data['heading_tooltip'])</x-slot:info>
+    @endif
+</x-kk.page-header>
 
     <!-- Main content -->
     <section class="content">

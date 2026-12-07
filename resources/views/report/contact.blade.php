@@ -4,13 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <h1>{{ __('report.customer')}} & {{ __('report.supplier')}} {{ __('report.reports')}}</h1>
-    <!-- <ol class="breadcrumb">
-        <li><a href="#"><i class="fa fa-dashboard"></i> Level</a></li>
-        <li class="active">Here</li>
-    </ol> -->
-</section>
+<x-kk.report-header :title="__('report.customer') . ' & ' . __('report.supplier') . ' ' . __('report.reports')" filters />
 
 <!-- Main content -->
 <section class="content">

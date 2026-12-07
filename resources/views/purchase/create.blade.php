@@ -7,11 +7,9 @@
 	$custom_labels = json_decode(session('business.custom_labels'), true);
 @endphp
 <!-- Content Header (Page header) -->
-<section class="content-header">
-    <div class="tw-flex tw-justify-between tw-items-center">
-        <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black use_ai_btn">@lang('purchase.add_purchase') <i class="fa fa-keyboard hover-q text-muted" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('purchase.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""></i></h1>
-    </div>
-</section>
+<x-kk.page-header :title="__('purchase.add_purchase')">
+    <x-slot:info><i class="fa fa-keyboard-o hover-q text-muted" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('purchase.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""></i></x-slot:info>
+</x-kk.page-header>
 
 <!-- Main content -->
 <section class="content">

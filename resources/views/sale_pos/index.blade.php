@@ -4,10 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header no-print">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">@lang('sale.pos_sale')
-    </h1>
-</section>
+<x-kk.report-header :title="__('sale.pos_sale')" filters :print="false" />
 
 <!-- Main content -->
 <section class="content no-print">

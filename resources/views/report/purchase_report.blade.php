@@ -4,10 +4,7 @@
 @section('content')
 
 <!-- Content Header (Page header) -->
-<section class="content-header no-print">
-    <h1 class="tw-text-xl md:tw-text-3xl tw-font-bold tw-text-black">Report 606 (@lang('lang_v1.purchase'))
-    </h1>
-</section>
+<x-kk.report-header :title="'Report 606 (' . __('lang_v1.purchase') . ')'" filters />
 
 <!-- Main content -->
 <section class="content no-print">
