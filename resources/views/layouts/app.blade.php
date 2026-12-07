@@ -183,6 +183,7 @@
         @endif
 
         @include('layouts.partials.javascripts')
+        @include('layouts.partials.kk_alerts')
         
         {{-- Module JS --}}
         @include('layouts.module-assets')

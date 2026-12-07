@@ -166,6 +166,33 @@ class DiscountApprovalController extends Controller
     }
 
     /**
+     * New discount alerts for this user (unread, last 30 minutes), for pop-up alerts on any
+     * page (layouts.partials.kk_alerts). Reading them here does not mark them read.
+     */
+    public function alerts()
+    {
+        $user = auth()->user();
+        $items = [];
+        foreach ($user->unreadNotifications()
+            ->where('type', \App\Notifications\DiscountApprovalNotification::class)
+            ->where('created_at', '>=', now()->subMinutes(30))
+            ->orderBy('created_at')
+            ->limit(10)
+            ->get() as $notification) {
+            [$title, $body, $link, $state] = $this->approvalUtil->alertText((array) $notification->data);
+            $items[] = [
+                'id' => $notification->id,
+                'title' => $title,
+                'body' => $body,
+                'link' => $link,
+                'state' => $state,
+            ];
+        }
+
+        return ['items' => $items, 'unread' => $user->unreadNotifications()->count()];
+    }
+
+    /**
      * For the POS before taking payment: does this cart's discount need approval?
      * Also, on an approved draft, how much was approved.
      */

@@ -3629,3 +3629,24 @@ body.kk-pos .kk-appr-banner--approved { border-color: var(--brand-line); backgro
 body.kk-pos .kk-appr-banner--declined { border-color: color-mix(in srgb, var(--danger) 25%, transparent); background: var(--danger-soft); color: var(--danger); }
 body.kk-pos .kk-appr-banner-note { display: block; margin-top: 2px; font-weight: 500; font-style: italic; }
 body.kk-pos .kk-appr-modal .kk-pay-foot:has([data-kk-appr-send][hidden]) .kk-pay-foot-side { flex: 1 1 auto; }
+/* Pop-up alerts switch in "My discount requests" (layouts/partials/kk_alerts) */
+body.kk-pos .kk-appr-alerts {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--brand-line);
+  border-radius: 12px;
+  background: var(--brand-softer);
+  color: var(--brand-ink);
+  text-align: left;
+}
+body.kk-pos .kk-appr-alerts[hidden], body.kk-pos .kk-appr-alerts-on[hidden] { display: none; }
+body.kk-pos .kk-appr-alerts svg { flex: none; margin-top: 1px; }
+body.kk-pos .kk-appr-alerts strong { display: block; font-size: 13.5px; font-weight: 700; }
+body.kk-pos .kk-appr-alerts small { display: block; margin-top: 2px; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+body.kk-pos .kk-appr-alerts:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+body.kk-pos .kk-appr-alerts-on { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; color: var(--brand-ink); font-size: 12px; font-weight: 600; }
+body.kk-pos .kk-appr-alerts-on::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }

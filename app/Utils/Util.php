@@ -1322,17 +1322,12 @@ class Util
             $data = $notification->data;
             if ($notification->type == \App\Notifications\DiscountApprovalNotification::class) {
                 // Counter discount approvals: requests to approvers, answers to the cashier
-                $amount = $this->num_f($data['amount'] ?? 0, true);
-                $by = e($data['by'] ?? '');
-                $state = $data['state'] ?? 'requested';
-                $msg = __('lang_v1.kk_appr_note_'.$state, ['amount' => $amount, 'name' => $by]);
-                $icon = ['requested' => 'fas fa-percent bg-yellow', 'approved' => 'fas fa-check bg-green', 'declined' => 'fas fa-times bg-red'];
+                [$title, $body, $link, $state] = app(\App\Utils\DiscountApprovalUtil::class)->alertText((array) $data);
+                $icon = ['requested' => 'fas fa-percent kk-notif-icon--warn', 'approved' => 'fas fa-check kk-notif-icon--ok', 'declined' => 'fas fa-times kk-notif-icon--danger'];
                 $notifications_data[] = [
-                    'msg' => $msg,
+                    'msg' => '<strong class="kk-notif-title">'.e($title).'</strong><span class="kk-notif-body">'.nl2br(e($body), false).'</span>',
                     'icon_class' => $icon[$state] ?? $icon['requested'],
-                    'link' => $state == 'requested'
-                        ? action([\App\Http\Controllers\DiscountApprovalController::class, 'index'])
-                        : action([\App\Http\Controllers\SellPosController::class, 'create']),
+                    'link' => $link,
                     'read_at' => $notification->read_at,
                     'created_at' => $notification->created_at->diffForHumans(),
                 ];

@@ -21,12 +21,16 @@ class DiscountApprovalNotification extends Notification
 
     protected $by;
 
-    public function __construct($transaction, $state, $amount, $by)
+    /** Details for the wording: customer, shop, normal_total, reason, requested, note */
+    protected $extra;
+
+    public function __construct($transaction, $state, $amount, $by, array $extra = [])
     {
         $this->transaction = $transaction;
         $this->state = $state;
         $this->amount = $amount;
         $this->by = $by;
+        $this->extra = $extra;
     }
 
     public function via($notifiable)
@@ -42,6 +46,6 @@ class DiscountApprovalNotification extends Notification
             'amount' => $this->amount,
             'by' => trim(($this->by->first_name ?? '').' '.($this->by->last_name ?? '')),
             'location_id' => $this->transaction->location_id,
-        ];
+        ] + $this->extra;
     }
 }

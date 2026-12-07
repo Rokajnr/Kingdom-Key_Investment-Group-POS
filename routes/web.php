@@ -452,6 +452,7 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::resource('discount', DiscountController::class);
     Route::get('discount-approvals', [DiscountApprovalController::class, 'index']);
     Route::get('discount-approvals/mine', [DiscountApprovalController::class, 'mine']);
+    Route::get('discount-approvals/alerts', [DiscountApprovalController::class, 'alerts']);
     Route::post('discount-approvals/check', [DiscountApprovalController::class, 'check']);
     Route::post('discount-approvals/{id}/decide', [DiscountApprovalController::class, 'decide']);
 

@@ -66,6 +66,12 @@
                     </div>
                 </div>
                 <div class="kk-pay-body">
+                    {{-- Pop-up alerts on this device (layouts.partials.kk_alerts) --}}
+                    <button type="button" class="kk-appr-alerts" data-kk-alerts-enable data-kk-alerts-state="default" hidden>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>
+                        <span><strong>@lang('lang_v1.kk_alerts_enable')</strong><small>@lang('lang_v1.kk_alerts_enable_hint')</small></span>
+                    </button>
+                    <p class="kk-appr-alerts-on" data-kk-alerts-state="granted" hidden>@lang('lang_v1.kk_alerts_on')</p>
                     <ul class="kk-appr-mine" data-kk-appr-mine aria-live="polite"></ul>
                     <p class="kk-appr-mine-none" data-kk-appr-mine-none hidden>@lang('lang_v1.kk_appr_mine_none')</p>
                 </div>

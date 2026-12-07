@@ -307,9 +307,76 @@ class DiscountApprovalUtil
             ]])
             ->log('kk_discount_requested');
 
-        foreach ($this->approvers($transaction->business_id, $transaction->location_id, $user->id) as $approver) {
-            $approver->notify(new DiscountApprovalNotification($transaction, 'requested', $extra['amount'], $user));
+        $normal_total = 0;
+        foreach ($extra['lines'] as $line) {
+            $normal_total += (float) $line['normal'] * (float) $line['quantity'];
         }
+        $details = $this->alertDetails($transaction) + ['normal_total' => round($normal_total, 2), 'reason' => $reason];
+        foreach ($this->approvers($transaction->business_id, $transaction->location_id, $user->id) as $approver) {
+            $approver->notify(new DiscountApprovalNotification($transaction, 'requested', $extra['amount'], $user, $details));
+        }
+    }
+
+    /**
+     * Wording of an alert (database notification data), the same in the bell list and in
+     * pop-up alerts: [title, body, link, state].
+     */
+    public function alertText(array $data)
+    {
+        $state = $data['state'] ?? 'requested';
+        $money = function ($value) {
+            return $this->productUtil->num_f((float) $value, true);
+        };
+        $amount = $money($data['amount'] ?? 0);
+        $by = trim((string) ($data['by'] ?? '')) ?: '—';
+        $customer = trim((string) ($data['customer'] ?? '')) ?: __('lang_v1.kk_appr_alert_a_customer');
+        $note = trim((string) ($data['note'] ?? ''));
+
+        if ($state == 'requested') {
+            $title = __('lang_v1.kk_appr_alert_req_title', ['amount' => $amount]);
+            $parts = [__('lang_v1.kk_appr_alert_req_who', ['name' => $by, 'shop' => $data['shop'] ?? '—']), $customer];
+            if (! empty($data['normal_total']) && (float) $data['normal_total'] > 0) {
+                $parts[] = __('lang_v1.kk_appr_alert_req_share', [
+                    'percent' => round((float) ($data['amount'] ?? 0) / (float) $data['normal_total'] * 100),
+                    'total' => $money($data['normal_total']),
+                ]);
+            }
+            $body = implode(' · ', $parts);
+            if (! empty($data['reason'])) {
+                $body .= "\n“".trim($data['reason']).'”';
+            }
+            $link = action([\App\Http\Controllers\DiscountApprovalController::class, 'index']);
+        } else {
+            if ($state == 'approved') {
+                $less = isset($data['requested']) && (float) $data['amount'] + 0.001 < (float) $data['requested'];
+                $title = $less
+                    ? __('lang_v1.kk_appr_alert_less_title', ['amount' => $amount, 'asked' => $money($data['requested'])])
+                    : __('lang_v1.kk_appr_alert_ok_title', ['amount' => $amount]);
+                $body = __('lang_v1.kk_appr_alert_ok_body', ['customer' => $customer, 'name' => $by]);
+            } else {
+                $title = __('lang_v1.kk_appr_alert_no_title');
+                $body = __('lang_v1.kk_appr_alert_no_body', ['customer' => $customer, 'name' => $by]);
+            }
+            if ($note !== '') {
+                $body .= "\n“".$note.'”';
+            }
+            $link = ! empty($data['transaction_id'])
+                ? action([\App\Http\Controllers\SellPosController::class, 'edit'], [$data['transaction_id']])
+                : action([\App\Http\Controllers\SellPosController::class, 'create']);
+        }
+
+        return [$title, $body, $link, $state];
+    }
+
+    /** Customer and shop names for the alerts (DiscountApprovalNotification) */
+    private function alertDetails(Transaction $transaction)
+    {
+        $transaction->loadMissing(['contact', 'location']);
+
+        return [
+            'customer' => optional($transaction->contact)->name,
+            'shop' => optional($transaction->location)->name,
+        ];
     }
 
     /** Latest request or decision entry for a sale */
@@ -395,7 +462,8 @@ class DiscountApprovalUtil
 
         $cashier = User::find($transaction->created_by);
         if (! empty($cashier)) {
-            $cashier->notify(new DiscountApprovalNotification($transaction, $approve ? 'approved' : 'declined', $approve ? $amount : $requested, $user));
+            $cashier->notify(new DiscountApprovalNotification($transaction, $approve ? 'approved' : 'declined', $approve ? $amount : $requested, $user,
+                $this->alertDetails($transaction) + ['requested' => $requested, 'note' => $note]));
         }
 
         return [true, $approve ? __('lang_v1.kk_appr_done_approved') : __('lang_v1.kk_appr_done_declined')];

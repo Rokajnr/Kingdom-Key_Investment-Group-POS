@@ -127,3 +127,22 @@ self.addEventListener("fetch", (event) => {
         })
     );
 });
+
+// Pop-up alerts (layouts/partials/kk_alerts): a click opens the alert's page. With the app
+// already open, that window is focused and asked to open it (kk_alerts keeps a sale in progress).
+self.addEventListener("notificationclick", (event) => {
+    event.notification.close();
+    const target = (event.notification.data && event.notification.data.url) || "/";
+
+    event.waitUntil(
+        self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+            const own = windows.find((w) => new URL(w.url).origin === self.location.origin);
+            if (own) {
+                // The page decides: it opens the link, unless a sale is in progress there
+                own.postMessage({ type: "kk-alert-open", url: target });
+                return own.focus();
+            }
+            return self.clients.openWindow(target);
+        })
+    );
+});
