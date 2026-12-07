@@ -158,7 +158,8 @@ class DiscountApprovalController extends Controller
                 'by' => $card['decided_by'],
                 'note' => $card['decision']['note'] ?? null,
                 'at' => optional($card['requested_at'])->diffForHumans(),
-                'open_url' => action([SellPosController::class, 'edit'], [$transaction->id]),
+                // An approved sale opens straight on the payment screen (kk_approval, ?kk_pay=1)
+                'open_url' => action([SellPosController::class, 'edit'], [$transaction->id]).($state == 'approved' ? '?kk_pay=1' : ''),
             ];
         }
 

@@ -2105,8 +2105,8 @@ return [
     'kk_appr_open' => 'Open sale',
     'kk_appr_toast_approved' => 'Discount approved for :customer. Open the sale to take payment.',
     'kk_appr_toast_declined' => 'Discount declined for :customer.',
-    'kk_appr_banner_approved' => 'Discount approved: up to :amount off. Take payment within the hour.',
-    'kk_appr_banner_less' => 'Approved for less: up to :amount off. Lower the discount to this before payment.',
+    'kk_appr_banner_approved' => 'Discount approved: up to :amount off. Take payment within the hour. Adding or removing items needs a new approval.',
+    'kk_appr_banner_less' => 'Approved for less: up to :amount off. Lower the discount to this, then take payment. Adding or removing items needs a new approval.',
     'kk_appr_banner_pending' => 'Waiting for an approver to answer this discount.',
     'kk_appr_banner_declined' => 'The discount was declined. Remove it before payment.',
     'kk_appr_by_note' => ':name says: :note',
@@ -2149,4 +2149,5 @@ return [
     'kk_alerts_unsupported' => 'This browser cannot show pop-up alerts.',
     'kk_alerts_after_sale' => 'Finish or save this sale first',
     'kk_alerts_open_now' => 'Open the alert now (this sale will be cleared)',
+    'kk_appr_take_payment' => 'Take payment',
 ];

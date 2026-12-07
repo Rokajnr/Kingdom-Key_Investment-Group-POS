@@ -98,6 +98,7 @@
                 approvedBy: @json(__('lang_v1.kk_appr_mine_approved')),
                 declinedBy: @json(__('lang_v1.kk_appr_mine_declined')),
                 open: @json(__('lang_v1.kk_appr_open')),
+                takePayment: @json(__('lang_v1.kk_appr_take_payment')),
                 toastApproved: @json(__('lang_v1.kk_appr_toast_approved')),
                 toastDeclined: @json(__('lang_v1.kk_appr_toast_declined')),
                 bannerApproved: @json(__('lang_v1.kk_appr_banner_approved')),
@@ -113,6 +114,9 @@
                 mine: @json(action([\App\Http\Controllers\DiscountApprovalController::class, 'mine']))
             };
             var SEEN_KEY = 'kkApprSeen';
+            // Opened from an approved request ("Take payment", the alert): go straight to payment
+            var wantPay = /[?&]kk_pay=1(&|$)/.test(window.location.search);
+            if (wantPay && window.history && history.replaceState) history.replaceState(null, '', window.location.pathname);
 
             function esc(s) { return $('<div>').text(s == null ? '' : String(s)).html(); }
             function fill(text, map) {
@@ -259,7 +263,7 @@
                             '<p class="kk-appr-mine-line">' + esc(it.total) + ' · ' + line + '</p>' +
                             (it.note ? '<p class="kk-appr-mine-note">' + fill(T.byNote, { name: esc(it.by), note: esc(it.note) }) + '</p>' : '') +
                         '</div>' +
-                        '<a class="kk-btn kk-btn--' + (it.state === 'approved' ? 'primary' : 'secondary') + ' kk-btn--sm" href="' + esc(it.open_url) + '">' + esc(T.open) + '</a>' +
+                        '<a class="kk-btn kk-btn--' + (it.state === 'approved' ? 'primary' : 'secondary') + ' kk-btn--sm" href="' + esc(it.open_url) + '">' + esc(it.state === 'approved' ? T.takePayment : T.open) + '</a>' +
                     '</li>';
                 }).join('');
                 $mine.find('[data-kk-appr-mine]').html(html);
@@ -288,6 +292,19 @@
                 $b.attr('class', 'kk-appr-banner no-print kk-appr-banner--' + it.state).html(text).prop('hidden', !text);
             }
 
+            function payIfApproved() {
+                if (!wantPay) return;
+                wantPay = false;
+                var id = editingId();
+                var it = null;
+                items.forEach(function(x) { if (String(x.id) === String(id)) it = x; });
+                // Approved for less: the cashier lowers the discount first (the status line says so)
+                if (!it || it.state !== 'approved' || it.approved_less) return;
+                setTimeout(function() {
+                    if (typeof window.kkOpenPayment === 'function' && !$('.modal.in').length) window.kkOpenPayment();
+                }, 300);
+            }
+
             function poll() {
                 $.ajax({ url: URLS.mine, cache: false, dataType: 'json' }).done(function(r) {
                     items = (r && r.items) || [];
@@ -301,6 +318,7 @@
                     });
                     renderMine();
                     renderBanner();
+                    payIfApproved();
                 });
             }
 

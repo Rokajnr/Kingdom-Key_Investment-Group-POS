@@ -368,7 +368,7 @@ class DiscountApprovalUtil
                 $body .= "\n“".$note.'”';
             }
             $link = ! empty($data['transaction_id'])
-                ? action([\App\Http\Controllers\SellPosController::class, 'edit'], [$data['transaction_id']])
+                ? action([\App\Http\Controllers\SellPosController::class, 'edit'], [$data['transaction_id']]).($state == 'approved' ? '?kk_pay=1' : '')
                 : action([\App\Http\Controllers\SellPosController::class, 'create']);
         }
 
