@@ -185,10 +185,17 @@ class DiscountApprovalController extends Controller
             $card = $this->card($transaction);
             $state = str_replace('discount_', '', $transaction->sub_status);
             $less = $state == 'approved' && (float) ($card['decision']['amount'] ?? 0) + 0.001 < (float) ($card['request']['amount'] ?? 0);
+            // An approval older than its hour shows as run out (the sale keeps its approved state)
+            $ran_out = $state == 'approved' && ! empty($card['decision']['expires_at']) && now()->gt($card['decision']['expires_at']);
+            if ($ran_out) {
+                $state = 'expired';
+                $less = false;
+            }
             $items[] = [
                 'id' => $transaction->id,
                 'state' => $state,
-                'state_label' => $less ? __('lang_v1.kk_appr_state_less') : __('lang_v1.kk_appr_state_'.$state),
+                'state_label' => $ran_out ? __('lang_v1.kk_appr_state_ran_out') : ($less ? __('lang_v1.kk_appr_state_less') : __('lang_v1.kk_appr_state_'.$state)),
+                'ran_out' => $ran_out,
                 'customer' => optional($transaction->contact)->name,
                 'total' => $util->num_f($transaction->final_total, true),
                 'asked' => $util->num_f($card['request']['amount'] ?? 0, true),

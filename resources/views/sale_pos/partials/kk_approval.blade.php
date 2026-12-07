@@ -109,6 +109,7 @@
                 bannerPending: @json(__('lang_v1.kk_appr_banner_pending')),
                 bannerDeclined: @json(__('lang_v1.kk_appr_banner_declined')),
                 bannerExpired: @json(__('lang_v1.kk_appr_banner_expired')),
+                bannerRanOut: @json(__('lang_v1.kk_appr_banner_ran_out')),
                 byNote: @json(__('lang_v1.kk_appr_by_note')),
                 reason: @json(__('lang_v1.kk_appr_err_reason'))
             };
@@ -290,7 +291,7 @@
                     pending: T.bannerPending,
                     approved: fill(it.approved_less ? T.bannerLess : T.bannerApproved, { amount: esc(it.approved) }),
                     declined: T.bannerDeclined,
-                    expired: T.bannerExpired
+                    expired: it.ran_out ? T.bannerRanOut : T.bannerExpired
                 }[it.state] || '';
                 if (it.note) text += '<span class="kk-appr-banner-note">' + fill(T.byNote, { name: esc(it.by), note: esc(it.note) }) + '</span>';
                 $b.attr('class', 'kk-appr-banner no-print kk-appr-banner--' + it.state).html(text).prop('hidden', !text);

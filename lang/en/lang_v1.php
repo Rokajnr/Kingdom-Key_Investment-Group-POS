@@ -2171,4 +2171,6 @@ return [
     'kk_appr_err_request_expired' => 'Nobody answered this discount request in time. Send it for approval again, or remove the discount.',
     'kk_appr_state_less' => 'Approved for less',
     'kk_appr_mine_less' => 'Only :amount of :asked approved by :name. Lower the discount, then take payment.',
+    'kk_appr_state_ran_out' => 'Approval ran out',
+    'kk_appr_banner_ran_out' => 'The approval ran out (approvals last an hour). Send the discount for approval again.',
 ];
