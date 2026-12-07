@@ -64,7 +64,7 @@ return [
     'add_payment_row' => 'Add Payment Row',
     'finalize_payment' => 'Finalize Payment',
     'sale_date' => 'Sale Date',
-    'list_pos' => 'List POS',
+    'list_pos' => 'POS Sells',
     'edit_sale' => 'Edit Sale',
     'shipping' => 'Shipping',
     'shipping_details' => 'Shipping Details',
