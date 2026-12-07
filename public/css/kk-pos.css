@@ -1503,6 +1503,9 @@ body.kk-pos.kk-sheet .kk-customer-col .input-group-addon { width: 40px; height: 
 
 /* ---------- Pay and the more menu ------------------------------------------ */
 body.kk-pos .kk-pay-row { display: flex; align-items: stretch; gap: 8px; }
+/* app.css pads every .pos-form-actions child on the lockscreen POS (4px 8px, gap 4px):
+   keep More and Pay flush with the totals chips above and 8px apart */
+body.kk-pos.lockscreen .pos-form-actions > .kk-pay-row { padding: 0 !important; gap: 8px !important; }
 body.kk-pos .kk-pay-row .kk-btn-pay { flex: 1 1 auto; min-width: 0; }
 body.kk-pos .kk-more { position: relative; flex: none; }
 body.kk-pos .kk-more-toggle {
