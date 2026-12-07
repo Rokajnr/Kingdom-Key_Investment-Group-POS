@@ -2755,7 +2755,7 @@ body.kk-admin .kk-notif-text { display: flex; flex-direction: column; gap: 3px; 
 body.kk-admin .kk-notif-msg { color: var(--ink-2); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 body.kk-admin .kk-notif-msg .kk-notif-title { display: block; color: var(--ink); font-size: 13.5px; font-weight: 700; }
 body.kk-admin .kk-notif-msg .kk-notif-body { display: block; margin-top: 1px; }
-body.kk-admin .kk-notif-time { color: var(--ink-4); font-size: 11.5px; font-weight: 500; }
+body.kk-admin .kk-notif-menu .kk-notif-time { float: none !important; display: block; margin: 0 !important; padding: 0 !important; color: var(--ink-4) !important; font-size: 11.5px !important; font-weight: 500; text-align: left; }
 body.kk-admin .kk-notif-empty { display: flex; flex-direction: column; align-items: center; padding: 28px 16px 30px; text-align: center; list-style: none; }
 body.kk-admin .kk-notif-empty-art { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 10px; border-radius: 50%; background: var(--surface-3); color: var(--ink-3); }
 body.kk-admin .kk-notif-empty-title { margin: 0; color: var(--ink); font-size: 14px; font-weight: 700; }

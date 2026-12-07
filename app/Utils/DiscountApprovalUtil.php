@@ -323,6 +323,13 @@ class DiscountApprovalUtil
      */
     public function alertText(array $data)
     {
+        // Alerts sent before shop and customer were stored: read them from the sale
+        if ((! array_key_exists('shop', $data) || ! array_key_exists('customer', $data)) && ! empty($data['transaction_id'])) {
+            $transaction = Transaction::with(['contact', 'location'])->find($data['transaction_id']);
+            if (! empty($transaction)) {
+                $data += $this->alertDetails($transaction);
+            }
+        }
         $state = $data['state'] ?? 'requested';
         $money = function ($value) {
             return $this->productUtil->num_f((float) $value, true);
