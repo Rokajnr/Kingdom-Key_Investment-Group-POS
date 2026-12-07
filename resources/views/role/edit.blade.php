@@ -774,6 +774,15 @@
                       </label>
                     </div>
                   </div>
+              <div class="col-md-12">
+                <div class="checkbox">
+                  <label>
+                    {!! Form::checkbox('permissions[]', 'discount.approve', in_array('discount.approve', $role_permissions), ['class' => 'input-icheck']); !!}
+                    {{ __('lang_v1.kk_appr_permission') }}
+                  </label>
+                  <p class="help-block">{{ __('lang_v1.kk_appr_permission_help') }}</p>
+                </div>
+              </div>
                   <div class="col-md-12">
                     <div class="checkbox">
                       <label>

@@ -427,6 +427,14 @@
                 return;
             }
         }
+        // Counter discount approvals (kk_approval): a discount beyond the offers needs an OK first
+        if (typeof window.kkDiscountGate === 'function' && !open.gatePassed) {
+            window.kkDiscountGate(function() {
+                open.gatePassed = true;
+                try { open(); } finally { open.gatePassed = false; }
+            });
+            return;
+        }
         if (!canUseDialog()) {
             openClassic();
             return;

@@ -1320,7 +1320,23 @@ class Util
         $notifications_data = [];
         foreach ($notifications as $notification) {
             $data = $notification->data;
-            if (in_array($notification->type, [\App\Notifications\RecurringInvoiceNotification::class, \App\Notifications\RecurringExpenseNotification::class])) {
+            if ($notification->type == \App\Notifications\DiscountApprovalNotification::class) {
+                // Counter discount approvals: requests to approvers, answers to the cashier
+                $amount = $this->num_f($data['amount'] ?? 0, true);
+                $by = e($data['by'] ?? '');
+                $state = $data['state'] ?? 'requested';
+                $msg = __('lang_v1.kk_appr_note_'.$state, ['amount' => $amount, 'name' => $by]);
+                $icon = ['requested' => 'fas fa-percent bg-yellow', 'approved' => 'fas fa-check bg-green', 'declined' => 'fas fa-times bg-red'];
+                $notifications_data[] = [
+                    'msg' => $msg,
+                    'icon_class' => $icon[$state] ?? $icon['requested'],
+                    'link' => $state == 'requested'
+                        ? action([\App\Http\Controllers\DiscountApprovalController::class, 'index'])
+                        : action([\App\Http\Controllers\SellPosController::class, 'create']),
+                    'read_at' => $notification->read_at,
+                    'created_at' => $notification->created_at->diffForHumans(),
+                ];
+            } elseif (in_array($notification->type, [\App\Notifications\RecurringInvoiceNotification::class, \App\Notifications\RecurringExpenseNotification::class])) {
                 $msg = '';
                 $icon_class = '';
                 $link = '';

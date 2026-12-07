@@ -782,6 +782,15 @@
               <div class="col-md-12">
                 <div class="checkbox">
                   <label>
+                    {!! Form::checkbox('permissions[]', 'discount.approve', false, ['class' => 'input-icheck']); !!}
+                    {{ __('lang_v1.kk_appr_permission') }}
+                  </label>
+                  <p class="help-block">{{ __('lang_v1.kk_appr_permission_help') }}</p>
+                </div>
+              </div>
+              <div class="col-md-12">
+                <div class="checkbox">
+                  <label>
                     {!! Form::checkbox('permissions[]', 'edit_pos_payment', false, ['class' => 'input-icheck']); !!}
                     {{ __('lang_v1.add_edit_payment') }}
                   </label>

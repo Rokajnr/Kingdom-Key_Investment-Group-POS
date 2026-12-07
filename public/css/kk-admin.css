@@ -2418,3 +2418,88 @@ body.kk-admin .kk-disc-modal .modal-footer .tw-dw-btn { margin: 0 !important; }
 @media (max-width: 767.98px) {
   body.kk-admin .kk-disc-modal .kk-disc-type span { min-height: 40px; font-size: 13px; }
 }
+
+/* ==========================================================================
+   Discount approvals page (discount_approval/index): one card per request
+   ========================================================================== */
+body.kk-admin .kk-appr-list { max-width: 760px; }
+body.kk-admin .kk-appr-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+body.kk-admin .kk-appr-section--answered { margin-top: 28px; }
+body.kk-admin .kk-appr-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+body.kk-admin .kk-appr-quiet { margin: 6px 0 0; color: var(--ink-3); font-size: 13px; }
+body.kk-admin .kk-appr-card {
+  margin: 0 0 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+body.kk-admin .kk-appr-card--pending { border-color: color-mix(in srgb, #c98a12 45%, var(--line)); }
+body.kk-admin .kk-appr-card--expired,
+body.kk-admin .kk-appr-card--declined { background: var(--surface-2); }
+body.kk-admin .kk-appr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+body.kk-admin .kk-appr-head-main { min-width: 0; }
+body.kk-admin .kk-appr-label { margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 600; }
+body.kk-admin .kk-appr-amount { margin: 2px 0 0; color: var(--ink); font-size: 24px; font-weight: 760; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+body.kk-admin .kk-appr-who { margin: 4px 0 0; color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }
+body.kk-admin .kk-appr-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line-soft);
+}
+body.kk-admin .kk-appr-facts dt { color: var(--ink-3); font-size: 12px; font-weight: 600; }
+body.kk-admin .kk-appr-facts dd { margin: 2px 0 0; color: var(--ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+body.kk-admin .kk-appr-facts-wide { grid-column: 1 / -1; }
+body.kk-admin .kk-appr-facts-wide dd { font-weight: 500; }
+body.kk-admin .kk-appr-items { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft); }
+body.kk-admin .kk-appr-items li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13.5px;
+}
+body.kk-admin .kk-appr-item-name { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+body.kk-admin .kk-appr-qty { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+body.kk-admin .kk-appr-item-price { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+body.kk-admin .kk-appr-items li.is-cut .kk-appr-item-price { color: #7a4a00; font-weight: 600; }
+body.kk-admin .kk-appr-was { color: var(--ink-3); font-weight: 500; }
+body.kk-admin .kk-appr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+body.kk-admin .kk-appr-actions .tw-dw-btn { margin: 0 !important; }
+body.kk-admin .kk-appr-form { margin-top: 14px; padding: 14px; border-radius: var(--radius-control); background: var(--surface-2); }
+body.kk-admin .kk-appr-form .form-group:last-of-type { margin-bottom: 12px; }
+body.kk-admin .kk-appr-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.kk-admin .kk-appr-form-actions .tw-dw-btn { margin: 0 !important; }
+body.kk-admin .kk-appr-own { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+body.kk-admin .kk-appr-outcome { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+body.kk-admin .kk-appr-note { margin: 4px 0 0; color: var(--ink-3); font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
+@media (max-width: 479.98px) {
+  body.kk-admin .kk-appr-card { padding: 14px; }
+  body.kk-admin .kk-appr-actions .tw-dw-btn { flex: 1 1 auto; min-height: 44px; }
+  body.kk-admin .kk-appr-actions [data-kk-appr-approve] { flex-basis: 100%; }
+}

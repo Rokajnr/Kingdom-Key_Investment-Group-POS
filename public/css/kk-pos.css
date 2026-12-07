@@ -3530,3 +3530,101 @@ body.kk-pos .kk-chip-strip-wrap.kk-fade-start.kk-fade-end .kk-chip-strip {
   body.kk-pos .kk-reg-list,
   body.kk-pos .kk-reg-menu.is-open .kk-reg-list { transform: none; }
 }
+
+/* ---------- Counter discount approvals (sale_pos/partials/kk_approval) -------- */
+body.kk-pos .kk-topbar-appr {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+}
+body.kk-pos .kk-topbar-appr + .kk-topbar-reload { margin-left: -6px; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-pos .kk-topbar-appr:hover { border-color: var(--line-strong); color: var(--ink); }
+}
+body.kk-pos .kk-topbar-appr:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+body.kk-pos .kk-topbar-appr-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fdf3dc;
+  color: #7a4f0b;
+  font-size: 11.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+body.kk-pos .kk-topbar-appr-count.is-ready { background: var(--brand); color: #fff; }
+body.kk-pos .kk-topbar-appr-count[hidden] { display: none; }
+@media (max-width: 767.98px) {
+  body.kk-pos .kk-topbar-appr { width: 40px; padding: 0; justify-content: center; }
+  body.kk-pos .kk-topbar-appr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body.kk-pos .kk-topbar-appr-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; box-shadow: 0 0 0 2px var(--surface); }
+}
+
+body.kk-pos .kk-appr-reason { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+body.kk-pos .kk-appr-modal .kk-notice:empty { display: none; }
+body.kk-pos .kk-appr-modal [data-kk-appr-send][hidden] { display: none; }
+
+body.kk-pos .kk-appr-mine { margin: 0; padding: 0; list-style: none; }
+body.kk-pos .kk-appr-mine-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+body.kk-pos .kk-appr-mine-item:first-child { padding-top: 0; }
+body.kk-pos .kk-appr-mine-main { flex: 1 1 auto; min-width: 0; }
+body.kk-pos .kk-appr-mine-top { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--ink); }
+body.kk-pos .kk-appr-mine-top strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.kk-pos .kk-appr-mine-line { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+body.kk-pos .kk-appr-mine-note { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); font-style: italic; overflow-wrap: anywhere; }
+body.kk-pos .kk-appr-mine-item .kk-btn { flex: none; }
+body.kk-pos .kk-appr-mine-none { margin: 0; color: var(--ink-3); font-size: 13px; }
+body.kk-pos .kk-appr-mine-none[hidden] { display: none; }
+body.kk-pos .kk-appr-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-3, #eef1ed);
+  color: var(--ink-2);
+}
+body.kk-pos .kk-appr-pill--warn { background: #fdf3dc; color: #7a4f0b; }
+body.kk-pos .kk-appr-pill--ok { background: var(--brand-soft); color: var(--brand-ink); }
+body.kk-pos .kk-appr-pill--danger { background: var(--danger-soft); color: var(--danger); }
+
+/* Where this draft's approval stands, just above the Pay button */
+body.kk-pos .kk-appr-banner {
+  margin: 0 0 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+body.kk-pos .kk-appr-banner[hidden] { display: none; }
+body.kk-pos .kk-appr-banner--pending { border-color: color-mix(in srgb, #b7791f 30%, transparent); background: #fdf3dc; color: #7a4f0b; }
+body.kk-pos .kk-appr-banner--approved { border-color: var(--brand-line); background: var(--brand-softer); color: var(--brand-ink); }
+body.kk-pos .kk-appr-banner--declined { border-color: color-mix(in srgb, var(--danger) 25%, transparent); background: var(--danger-soft); color: var(--danger); }
+body.kk-pos .kk-appr-banner-note { display: block; margin-top: 2px; font-weight: 500; font-style: italic; }

@@ -57,6 +57,7 @@
 	{!! Form::close() !!}
 	@include('sale_pos.partials.kk_pay_dialog')
 	@include('sale_pos.partials.kk_customer_dialog')
+	@include('sale_pos.partials.kk_approval')
 </section>
 
 <!-- This will be printed -->
@@ -105,6 +106,8 @@
 	@endif
 
 	@include('sale_pos.partials.pos_layout_script', ['form_id' => 'edit_pos_sell_form'])
+
+	@include('sale_pos.partials.kk_approval', ['part' => 'script'])
 
 @endsection
 

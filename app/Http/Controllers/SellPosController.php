@@ -382,6 +382,34 @@ class SellPosController extends Controller
 
                 $user_id = $request->session()->get('user.id');
 
+                // Counter discount approvals: someone who cannot approve discounts may not take
+                // payment for a discount beyond the active offers; they send it for approval
+                // instead (a draft waiting for approval). DiscountApprovalUtil.
+                $kk_approval = app(\App\Utils\DiscountApprovalUtil::class);
+                $kk_extra = null;
+                $kk_requested = false;
+                $kk_wants_approval = !empty($input['kk_discount_request']) && $input['status'] == 'draft' && empty($input['sub_status']);
+                $kk_is_paid_sale = $input['status'] == 'final' && empty($input['is_suspend']);
+                if (($kk_wants_approval || $kk_is_paid_sale) && !$kk_approval->canApprove()) {
+                    $kk_extra = $kk_approval->extraForInput($input, $business_id);
+                    $kk_error = null;
+                    if ($kk_is_paid_sale) {
+                        $kk_error = $kk_approval->checkPayment($kk_extra, null);
+                    } elseif (!$kk_approval->needsApproval($kk_extra)) {
+                        $kk_error = __('lang_v1.kk_appr_err_nothing');
+                    } elseif (trim((string) ($input['kk_discount_reason'] ?? '')) === '') {
+                        $kk_error = __('lang_v1.kk_appr_err_reason');
+                    } else {
+                        $input['sub_status'] = \App\Utils\DiscountApprovalUtil::PENDING;
+                        $kk_requested = true;
+                    }
+                    if ($kk_error) {
+                        $output = ['success' => 0, 'msg' => $kk_error, 'kk_needs_approval' => $kk_is_paid_sale ? 1 : 0];
+
+                        return !$is_direct_sale ? $output : redirect()->back()->withInput()->with('status', $output);
+                    }
+                }
+
                 $discount = ['discount_type' => $input['discount_type'],
                     'discount_amount' => $input['discount_amount'],
                 ];
@@ -616,6 +644,10 @@ class SellPosController extends Controller
 
                 DB::commit();
 
+                if ($kk_requested) {
+                    $kk_approval->markRequested($transaction, $kk_extra, trim((string) $input['kk_discount_reason']), auth()->user());
+                }
+
                 SellCreatedOrModified::dispatch($transaction);
 
                 if ($request->input('is_save_and_print') == 1) {
@@ -654,6 +686,10 @@ class SellPosController extends Controller
                 }
 
                 $output = ['success' => 1, 'msg' => $msg, 'receipt' => $receipt];
+                if ($kk_requested) {
+                    $output['msg'] = __('lang_v1.kk_appr_sent');
+                    $output['kk_request_id'] = $transaction->id;
+                }
 
                 if (!empty($whatsapp_link)) {
                     $output['whatsapp_link'] = $whatsapp_link;
@@ -1187,6 +1223,55 @@ class SellPosController extends Controller
                     unset($input['payment']['change_return']);
                 }
 
+                // Counter discount approvals (DiscountApprovalUtil): paying a draft needs its
+                // discount approved for this basket; editing a paid sale may not add discount
+                $kk_approval = app(\App\Utils\DiscountApprovalUtil::class);
+                $kk_used = false;
+                // Saving a draft that waits for (or has) approval again keeps that state
+                if ($input['status'] == 'draft' && empty($input['sub_status'])
+                    && in_array($transaction_before->sub_status, [\App\Utils\DiscountApprovalUtil::PENDING, \App\Utils\DiscountApprovalUtil::APPROVED])) {
+                    $input['sub_status'] = $transaction_before->sub_status;
+                }
+                // Sending this draft for approval (again): a new request
+                $kk_requested = false;
+                $kk_extra_req = null;
+                if (!empty($input['kk_discount_request']) && $input['status'] == 'draft' && empty($input['is_quotation'])
+                    && $transaction_before->type == 'sell' && $status_before == 'draft' && !$kk_approval->canApprove()) {
+                    $kk_extra_req = $kk_approval->extraForInput(array_merge($input, ['location_id' => $transaction_before->location_id]), $transaction_before->business_id);
+                    $kk_error = null;
+                    if (!$kk_approval->needsApproval($kk_extra_req)) {
+                        $kk_error = __('lang_v1.kk_appr_err_nothing');
+                    } elseif (trim((string) ($input['kk_discount_reason'] ?? '')) === '') {
+                        $kk_error = __('lang_v1.kk_appr_err_reason');
+                    } else {
+                        $input['sub_status'] = \App\Utils\DiscountApprovalUtil::PENDING;
+                        $kk_requested = true;
+                    }
+                    if ($kk_error) {
+                        $output = ['success' => 0, 'msg' => $kk_error];
+
+                        return !$is_direct_sale ? $output : redirect()->back()->withInput()->with('status', $output);
+                    }
+                }
+                if ($transaction_before->type == 'sell' && $input['status'] == 'final' && empty($input['is_suspend']) && !$kk_approval->canApprove()) {
+                    $kk_extra = $kk_approval->extraForInput(array_merge($input, ['location_id' => $transaction_before->location_id]), $transaction_before->business_id);
+                    $kk_error = null;
+                    if ($status_before == 'final' && empty($transaction_before->is_suspend)) {
+                        $kk_before = $kk_approval->extraForTransaction($transaction_before);
+                        if ($kk_extra['amount'] > $kk_before['amount'] + \App\Utils\DiscountApprovalUtil::TOLERANCE) {
+                            $kk_error = __('lang_v1.kk_appr_err_edit_paid');
+                        }
+                    } else {
+                        $kk_error = $kk_approval->checkPayment($kk_extra, $transaction_before);
+                        $kk_used = empty($kk_error) && $kk_approval->needsApproval($kk_extra);
+                    }
+                    if ($kk_error) {
+                        $output = ['success' => 0, 'msg' => $kk_error, 'kk_needs_approval' => 1];
+
+                        return !$is_direct_sale ? $output : redirect()->back()->withInput()->with('status', $output);
+                    }
+                }
+
                 //Check Customer credit limit
                 $is_credit_limit_exeeded = $transaction_before->type == 'sell' ? $this->transactionUtil->isCustomerCreditLimitExeeded($input, $id) : false;
 
@@ -1464,6 +1549,13 @@ class SellPosController extends Controller
 
                 DB::commit();
 
+                if ($kk_used) {
+                    $kk_approval->markUsed($transaction, auth()->user());
+                }
+                if ($kk_requested) {
+                    $kk_approval->markRequested($transaction, $kk_extra_req, trim((string) $input['kk_discount_reason']), auth()->user());
+                }
+
                 if ($request->input('is_save_and_print') == 1) {
                     $url = $this->transactionUtil->getInvoiceUrl($id, $business_id);
 
@@ -1494,6 +1586,10 @@ class SellPosController extends Controller
                 }
 
                 $output = ['success' => 1, 'msg' => $msg, 'receipt' => $receipt];
+                if ($kk_requested) {
+                    $output['msg'] = __('lang_v1.kk_appr_sent');
+                    $output['kk_request_id'] = $transaction->id;
+                }
 
                 if (!empty($whatsapp_link)) {
                     $output['whatsapp_link'] = $whatsapp_link;

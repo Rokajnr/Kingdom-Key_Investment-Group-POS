@@ -16,6 +16,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerGroupController;
 use App\Http\Controllers\DashboardConfiguratorController;
 use App\Http\Controllers\DiscountController;
+use App\Http\Controllers\DiscountApprovalController;
 use App\Http\Controllers\DocumentAndNoteController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
@@ -449,6 +450,10 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/discount/activate/{id}', [DiscountController::class, 'activate']);
     Route::post('/discount/mass-deactivate', [DiscountController::class, 'massDeactivate']);
     Route::resource('discount', DiscountController::class);
+    Route::get('discount-approvals', [DiscountApprovalController::class, 'index']);
+    Route::get('discount-approvals/mine', [DiscountApprovalController::class, 'mine']);
+    Route::post('discount-approvals/check', [DiscountApprovalController::class, 'check']);
+    Route::post('discount-approvals/{id}/decide', [DiscountApprovalController::class, 'decide']);
 
     Route::prefix('account')->group(function () {
         Route::resource('/account', AccountController::class);

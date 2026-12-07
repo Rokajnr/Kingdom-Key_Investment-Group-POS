@@ -406,6 +406,14 @@ class AdminSidebarMenu
                                 ['icon' => '', 'active' => request()->segment(1) == 'discount']
                             );
                         }
+                        // Counter discount approvals: for whoever may approve them
+                        if (app(\App\Utils\DiscountApprovalUtil::class)->canApprove()) {
+                            $sub->url(
+                                action([\App\Http\Controllers\DiscountApprovalController::class, 'index']),
+                                __('lang_v1.kk_appr_menu'),
+                                ['icon' => '', 'active' => request()->segment(1) == 'discount-approvals']
+                            );
+                        }
                         if (in_array('subscription', $enabled_modules) && auth()->user()->can('direct_sell.access')) {
                             $sub->url(
                                 action([\App\Http\Controllers\SellPosController::class, 'listSubscriptions']),
