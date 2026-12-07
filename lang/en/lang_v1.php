@@ -2118,4 +2118,8 @@ return [
     'kk_appr_mine_asked' => ':amount off asked, :time',
     'kk_appr_mine_approved' => 'Up to :amount off approved by :name',
     'kk_appr_mine_declined' => 'Declined by :name',
+    'kk_appr_each' => ':price each',
+    'kk_appr_normal_total' => 'At normal prices',
+    'kk_appr_offers_total' => 'Running offers',
+    'kk_appr_customer_pays' => 'Customer pays',
 ];

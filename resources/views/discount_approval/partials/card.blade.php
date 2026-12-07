@@ -29,35 +29,59 @@
 
     <dl class="kk-appr-facts">
         <div><dt>@lang('lang_v1.kk_appr_customer')</dt><dd>{{ optional($t->contact)->name ?: '—' }}</dd></div>
-        <div><dt>@lang('lang_v1.kk_appr_sale_total')</dt><dd>{{ $kk_u->num_f($t->final_total, true) }}</dd></div>
         @if (!empty($req['reason']))
             <div class="kk-appr-facts-wide"><dt>@lang('lang_v1.kk_appr_reason')</dt><dd>{{ $req['reason'] }}</dd></div>
         @endif
     </dl>
 
     @if (!empty($req['lines']))
+        @php
+            $normal_total = 0;
+            $offers_total = 0;
+        @endphp
+        {{-- Each item at its normal price, so nobody has to remember it; struck through when cut --}}
         <ul class="kk-appr-items" aria-label="@lang('lang_v1.kk_appr_items')">
             @foreach ($req['lines'] as $line)
                 @php
+                    $qty = (float) ($line['quantity'] ?? 0);
                     $normal = (float) ($line['normal'] ?? 0);
                     $paid = (float) ($line['paid'] ?? 0);
                     $allowed = (float) ($line['allowed'] ?? 0);
-                    $cut = $paid + 0.001 < $normal - $allowed;
+                    $normal_total += $normal * $qty;
+                    $offers_total += $allowed * $qty;
+                    $lower = $paid + 0.001 < $normal;
                 @endphp
-                <li class="{{ $cut ? 'is-cut' : '' }}">
-                    <span class="kk-appr-item-name">{{ $line['name'] ?: '—' }} <span class="kk-appr-qty">× {{ $kk_u->num_f($line['quantity'] ?? 0) }}</span></span>
+                <li class="{{ $paid + 0.001 < $normal - $allowed ? 'is-cut' : '' }}">
+                    <div class="kk-appr-item-main">
+                        <span class="kk-appr-item-name">{{ $line['name'] ?: '—' }}</span>
+                        <span class="kk-appr-item-unit">
+                            {{ $kk_u->num_f($qty) }} × {{ __('lang_v1.kk_appr_each', ['price' => $kk_u->num_f($normal, true)]) }}
+                            @if ($allowed > 0)
+                                <span class="kk-appr-offer">{{ __('lang_v1.kk_appr_offer_note', ['price' => $kk_u->num_f($normal - $allowed, true)]) }}</span>
+                            @endif
+                        </span>
+                    </div>
                     <span class="kk-appr-item-price">
-                        @lang('lang_v1.kk_appr_selling_at', ['price' => $kk_u->num_f($paid, true)])
-                        @if ($paid + 0.001 < $normal)
-                            <span class="kk-appr-was">@lang('lang_v1.kk_appr_normal', ['price' => $kk_u->num_f($normal, true)])</span>
-                        @endif
-                        @if ($allowed > 0)
-                            <span class="kk-appr-was">@lang('lang_v1.kk_appr_offer_note', ['price' => $kk_u->num_f($normal - $allowed, true)])</span>
+                        @if ($lower)
+                            <s class="kk-appr-was">{{ $kk_u->num_f($normal * $qty, true) }}</s>
+                            <span>{{ $kk_u->num_f($paid * $qty, true) }}</span>
+                        @else
+                            <span>{{ $kk_u->num_f($normal * $qty, true) }}</span>
                         @endif
                     </span>
                 </li>
             @endforeach
         </ul>
+
+        {{-- Normal price, what offers already take off, the discount asked, what the customer pays --}}
+        <dl class="kk-appr-sum">
+            <div><dt>@lang('lang_v1.kk_appr_normal_total')</dt><dd>{{ $kk_u->num_f($normal_total, true) }}</dd></div>
+            @if ($offers_total > 0.001)
+                <div><dt>@lang('lang_v1.kk_appr_offers_total')</dt><dd>− {{ $kk_u->num_f($offers_total, true) }}</dd></div>
+            @endif
+            <div class="kk-appr-sum-asked"><dt>@lang('lang_v1.kk_appr_discount_asked')</dt><dd>− {{ $kk_u->num_f($asked, true) }}</dd></div>
+            <div class="kk-appr-sum-total"><dt>@lang('lang_v1.kk_appr_customer_pays')</dt><dd>{{ $kk_u->num_f($t->final_total, true) }}</dd></div>
+        </dl>
     @endif
 
     @if ($is_pending)

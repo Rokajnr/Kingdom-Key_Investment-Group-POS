@@ -2505,3 +2505,26 @@ body.kk-admin .kk-appr-note { margin: 4px 0 0; color: var(--ink-3); font-size: 1
   body.kk-admin .kk-appr-actions .tw-dw-btn { flex: 1 1 auto; min-height: 44px; }
   body.kk-admin .kk-appr-actions [data-kk-appr-approve] { flex-basis: 100%; }
 }
+/* Items at normal price, and the breakdown under them */
+body.kk-admin .kk-appr-items li { flex-wrap: nowrap; align-items: flex-start; }
+body.kk-admin .kk-appr-item-main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+body.kk-admin .kk-appr-item-unit { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+body.kk-admin .kk-appr-offer {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+body.kk-admin .kk-appr-item-price { flex: none; flex-direction: column; align-items: flex-end; gap: 0; white-space: nowrap; color: var(--ink); font-weight: 600; }
+body.kk-admin .kk-appr-item-price s { font-size: 12.5px; font-weight: 500; }
+body.kk-admin .kk-appr-sum { margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+body.kk-admin .kk-appr-sum > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13.5px; }
+body.kk-admin .kk-appr-sum dt { color: var(--ink-3); font-weight: 500; }
+body.kk-admin .kk-appr-sum dd { margin: 0; color: var(--ink); font-weight: 600; white-space: nowrap; }
+body.kk-admin .kk-appr-sum-asked dt, body.kk-admin .kk-appr-sum-asked dd { color: #7a4a00; font-weight: 700; }
+body.kk-admin .kk-appr-sum-total { margin-top: 4px; padding-top: 8px !important; border-top: 1px solid var(--line-soft); }
+body.kk-admin .kk-appr-sum-total dt, body.kk-admin .kk-appr-sum-total dd { color: var(--ink); font-size: 15px; font-weight: 750; }
