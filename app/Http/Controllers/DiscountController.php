@@ -60,11 +60,17 @@ class DiscountController extends Controller
             return Datatables::of($discounts)
                 ->addColumn(
                     'action',
-                    '<div class="kk-row-actions"><button type="button" data-href="{{action(\'App\Http\Controllers\DiscountController@edit\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline btn-modal" data-container=".discount_modal">@lang("messages.edit")</button>
-                        @if($is_active != 1)
-                            <button type="button" data-href="{{action(\'App\Http\Controllers\DiscountController@activate\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline activate-discount">@lang("lang_v1.reactivate")</button>
-                        @endif
-                        <button type="button" data-href="{{action(\'App\Http\Controllers\DiscountController@destroy\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-dw-btn-error delete_discount_button">@lang("messages.delete")</button></div>'
+                    '<div class="btn-group">
+                        <button type="button" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-w-max dropdown-toggle" data-toggle="dropdown" aria-expanded="false">@lang("messages.actions")<span class="caret"></span></button>
+                        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                            <li><a href="#" role="menuitem" class="btn-modal" data-href="{{action(\'App\Http\Controllers\DiscountController@edit\', [$id])}}" data-container=".discount_modal"><i class="glyphicon glyphicon-edit" aria-hidden="true"></i> @lang("messages.edit")</a></li>
+                            @if($is_active != 1)
+                                <li><a href="#" role="menuitem" class="activate-discount" data-href="{{action(\'App\Http\Controllers\DiscountController@activate\', [$id])}}"><i class="fa fa-redo" aria-hidden="true"></i> @lang("lang_v1.reactivate")</a></li>
+                            @endif
+                            <li class="divider" role="separator"></li>
+                            <li><a href="#" role="menuitem" class="delete_discount_button text-danger" data-href="{{action(\'App\Http\Controllers\DiscountController@destroy\', [$id])}}"><i class="glyphicon glyphicon-trash" aria-hidden="true"></i> @lang("messages.delete")</a></li>
+                        </ul>
+                    </div>'
                 )
                 ->addColumn('row_select', function ($row) {
                     return  '<input type="checkbox" class="row-select" value="'.$row->id.'" aria-label="'.e($row->name).'">';

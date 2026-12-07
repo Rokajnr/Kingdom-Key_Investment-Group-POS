@@ -2165,7 +2165,8 @@ $(document).on('submit', 'form#discount_form', function(e) {
     });
 });
 
-$(document).on('click', 'button.delete_discount_button', function() {
+$(document).on('click', '.delete_discount_button', function(e) {
+    e.preventDefault();
     swal({
         title: LANG.sure,
         icon: 'warning',
