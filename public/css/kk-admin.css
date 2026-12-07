@@ -2422,6 +2422,7 @@ body.kk-admin .kk-disc-modal .modal-footer .tw-dw-btn { margin: 0 !important; }
 /* ==========================================================================
    Discount approvals page (discount_approval/index): one card per request
    ========================================================================== */
+body.kk-admin section.content.kk-appr-page { padding-left: 24px; padding-right: 24px; }
 body.kk-admin .kk-appr-list { max-width: 760px; }
 body.kk-admin .kk-appr-section {
   display: flex;
@@ -2498,6 +2499,9 @@ body.kk-admin .kk-appr-form-actions .tw-dw-btn { margin: 0 !important; }
 body.kk-admin .kk-appr-own { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
 body.kk-admin .kk-appr-outcome { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; font-weight: 600; }
 body.kk-admin .kk-appr-note { margin: 4px 0 0; color: var(--ink-3); font-size: 13px; font-style: italic; overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+  body.kk-admin section.content.kk-appr-page { padding-left: 14px; padding-right: 14px; }
+}
 @media (max-width: 479.98px) {
   body.kk-admin .kk-appr-card { padding: 14px; }
   body.kk-admin .kk-appr-actions .tw-dw-btn { flex: 1 1 auto; min-height: 44px; }
