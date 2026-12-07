@@ -184,20 +184,21 @@ class DiscountApprovalController extends Controller
             $this->approvalUtil->expireIfStale($transaction);
             $card = $this->card($transaction);
             $state = str_replace('discount_', '', $transaction->sub_status);
+            $less = $state == 'approved' && (float) ($card['decision']['amount'] ?? 0) + 0.001 < (float) ($card['request']['amount'] ?? 0);
             $items[] = [
                 'id' => $transaction->id,
                 'state' => $state,
-                'state_label' => __('lang_v1.kk_appr_state_'.$state),
+                'state_label' => $less ? __('lang_v1.kk_appr_state_less') : __('lang_v1.kk_appr_state_'.$state),
                 'customer' => optional($transaction->contact)->name,
                 'total' => $util->num_f($transaction->final_total, true),
                 'asked' => $util->num_f($card['request']['amount'] ?? 0, true),
                 'approved' => $state == 'approved' ? $util->num_f($card['decision']['amount'] ?? 0, true) : null,
-                'approved_less' => $state == 'approved' && (float) ($card['decision']['amount'] ?? 0) + 0.001 < (float) ($card['request']['amount'] ?? 0),
+                'approved_less' => $less,
                 'by' => $card['decided_by'],
                 'note' => $card['decision']['note'] ?? null,
                 'at' => optional($card['requested_at'])->diffForHumans(),
-                // An approved sale opens straight on the payment screen (kk_approval, ?kk_pay=1)
-                'open_url' => action([SellPosController::class, 'edit'], [$transaction->id]).($state == 'approved' ? '?kk_pay=1' : ''),
+                // An approved sale opens straight on the payment screen (kk_approval, ?kk_pay=1); approved for less: the discount is lowered first
+                'open_url' => action([SellPosController::class, 'edit'], [$transaction->id]).($state == 'approved' && ! $less ? '?kk_pay=1' : ''),
             ];
         }
 

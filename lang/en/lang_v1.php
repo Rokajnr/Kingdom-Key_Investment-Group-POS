@@ -2167,4 +2167,8 @@ return [
     'kk_appr_none_answered_filtered' => 'No answered requests match these filters.',
     'kk_alerts_turn_on' => 'Turn on',
     'kk_appr_toast_less' => 'Approved for less for :customer: :amount of :asked. Open the sale and lower the discount before taking payment.',
+    'kk_appr_err_declined' => 'This discount was declined. Remove it before payment, or send it for approval again with a new reason.',
+    'kk_appr_err_request_expired' => 'Nobody answered this discount request in time. Send it for approval again, or remove the discount.',
+    'kk_appr_state_less' => 'Approved for less',
+    'kk_appr_mine_less' => 'Only :amount of :asked approved by :name. Lower the discount, then take payment.',
 ];

@@ -485,6 +485,13 @@ class DiscountApprovalUtil
         if (! $this->needsApproval($extra)) {
             return null;
         }
+        // Say why when this sale was asked about before: declined, or the request ran out of time
+        if (! empty($transaction) && $transaction->sub_status == self::DECLINED) {
+            return __('lang_v1.kk_appr_err_declined');
+        }
+        if (! empty($transaction) && $transaction->sub_status == self::EXPIRED) {
+            return __('lang_v1.kk_appr_err_request_expired');
+        }
         if (empty($transaction) || $transaction->sub_status != self::APPROVED) {
             return __('lang_v1.kk_appr_err_needs_approval');
         }

@@ -97,6 +97,7 @@
                 },
                 asked: @json(__('lang_v1.kk_appr_mine_asked')),
                 approvedBy: @json(__('lang_v1.kk_appr_mine_approved')),
+                approvedLess: @json(__('lang_v1.kk_appr_mine_less')),
                 declinedBy: @json(__('lang_v1.kk_appr_mine_declined')),
                 open: @json(__('lang_v1.kk_appr_open')),
                 takePayment: @json(__('lang_v1.kk_appr_take_payment')),
@@ -255,9 +256,10 @@
 
             function renderMine() {
                 var html = items.map(function(it) {
-                    var tone = { pending: 'warn', approved: 'ok', declined: 'danger', expired: 'muted' }[it.state] || 'muted';
+                    var tone = it.approved_less ? 'warn' : ({ pending: 'warn', approved: 'ok', declined: 'danger', expired: 'muted' }[it.state] || 'muted');
+                    var ready = it.state === 'approved' && !it.approved_less;
                     var line = it.state === 'approved'
-                        ? fill(T.approvedBy, { amount: esc(it.approved), name: esc(it.by) })
+                        ? fill(it.approved_less ? T.approvedLess : T.approvedBy, { amount: esc(it.approved), asked: esc(it.asked), name: esc(it.by) })
                         : (it.state === 'declined' ? fill(T.declinedBy, { name: esc(it.by) }) : fill(T.asked, { amount: esc(it.asked), time: esc(it.at) }));
                     return '<li class="kk-appr-mine-item">' +
                         '<div class="kk-appr-mine-main">' +
@@ -265,7 +267,7 @@
                             '<p class="kk-appr-mine-line">' + esc(it.total) + ' · ' + line + '</p>' +
                             (it.note ? '<p class="kk-appr-mine-note">' + fill(T.byNote, { name: esc(it.by), note: esc(it.note) }) + '</p>' : '') +
                         '</div>' +
-                        '<a class="kk-btn kk-btn--' + (it.state === 'approved' ? 'primary' : 'secondary') + ' kk-btn--sm" href="' + esc(it.open_url) + '">' + esc(it.state === 'approved' ? T.takePayment : T.open) + '</a>' +
+                        '<a class="kk-btn kk-btn--' + (ready ? 'primary' : 'secondary') + ' kk-btn--sm" href="' + esc(it.open_url) + '">' + esc(ready ? T.takePayment : T.open) + '</a>' +
                     '</li>';
                 }).join('');
                 $mine.find('[data-kk-appr-mine]').html(html);
