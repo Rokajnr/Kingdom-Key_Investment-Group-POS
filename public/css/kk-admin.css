@@ -745,28 +745,44 @@ body.kk-admin .kk-sell-form .pos_remove_row:focus-visible { outline: 2px solid v
 body.kk-admin .kk-sell-form #toggle_additional_expense { margin: 4px 0 12px; }
 body.kk-admin .kk-sell-form #additional_expenses_div .table { margin-bottom: 8px; }
 body.kk-admin .kk-sell-form .kk-form-actions { margin-top: 8px; }
-/* Sale form cards: columns as flex rows, so a tall column (Customer with its addresses)
-   no longer catches the floats that follow; a .clearfix starts a new row */
-body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) { display: flex; flex-wrap: wrap; align-items: flex-start; }
-body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > * { flex: 0 0 100%; max-width: 100%; float: none; }
-body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .clearfix { height: 0; }
+/* Sale and purchase form cards: columns as flex rows, so a tall column (Customer or Supplier
+   with its address) no longer catches the floats that follow; a .clearfix starts a new row */
+body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) { display: flex; flex-wrap: wrap; align-items: flex-start; }
+body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > * { flex: 0 0 100%; max-width: 100%; float: none; }
+body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .clearfix { height: 0; }
 @media (min-width: 768px) {
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-3 { flex-basis: 25%; max-width: 25%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-4 { flex-basis: 33.3333%; max-width: 33.3333%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-6 { flex-basis: 50%; max-width: 50%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-1 { flex-basis: 8.3333%; max-width: 8.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-2 { flex-basis: 16.6667%; max-width: 16.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-3 { flex-basis: 25%; max-width: 25%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-4 { flex-basis: 33.3333%; max-width: 33.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-5 { flex-basis: 41.6667%; max-width: 41.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-6 { flex-basis: 50%; max-width: 50%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-7 { flex-basis: 58.3333%; max-width: 58.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-8 { flex-basis: 66.6667%; max-width: 66.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-9 { flex-basis: 75%; max-width: 75%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-10 { flex-basis: 83.3333%; max-width: 83.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-11 { flex-basis: 91.6667%; max-width: 91.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-12 { flex-basis: 100%; max-width: 100%; }
 }
 @media (min-width: 768px) and (max-width: 991.98px) {
   /* Tablets: two fields per row (the markup mixes sm and md column sizes) */
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > :is(.col-sm-3, .col-sm-4, .col-md-3, .col-md-4):not(.kk-sell-sum) { flex-basis: 50%; max-width: 50%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > :is(.col-sm-3, .col-sm-4, .col-md-3, .col-md-4):not(.kk-sell-sum) { flex-basis: 50%; max-width: 50%; }
 }
 @media (min-width: 992px) {
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-3 { flex-basis: 25%; max-width: 25%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4 { flex-basis: 33.3333%; max-width: 33.3333%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-6 { flex-basis: 50%; max-width: 50%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-8 { flex-basis: 66.6667%; max-width: 66.6667%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-12 { flex-basis: 100%; max-width: 100%; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .pull-right { margin-inline-start: auto; }
-  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4.kk-sell-sum { flex-basis: calc(33.3333% - 30px); max-width: calc(33.3333% - 30px); }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-1 { flex-basis: 8.3333%; max-width: 8.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-2 { flex-basis: 16.6667%; max-width: 16.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-3 { flex-basis: 25%; max-width: 25%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4 { flex-basis: 33.3333%; max-width: 33.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-5 { flex-basis: 41.6667%; max-width: 41.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-6 { flex-basis: 50%; max-width: 50%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-7 { flex-basis: 58.3333%; max-width: 58.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-8 { flex-basis: 66.6667%; max-width: 66.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-9 { flex-basis: 75%; max-width: 75%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-10 { flex-basis: 83.3333%; max-width: 83.3333%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-11 { flex-basis: 91.6667%; max-width: 91.6667%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-12 { flex-basis: 100%; max-width: 100%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .pull-right { margin-inline-start: auto; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4.kk-sell-sum { flex-basis: calc(33.3333% - 30px); max-width: calc(33.3333% - 30px); }
 }
 
 /* Pay term (number + months/days) and other .multi-input pairs: the floated controls
