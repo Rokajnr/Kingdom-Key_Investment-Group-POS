@@ -24,6 +24,8 @@
         $offers_total += (float) ($line['allowed'] ?? 0) * (float) ($line['quantity'] ?? 0);
     }
     $share = $normal_total > 0 ? round($asked / $normal_total * 100) : null;
+    // What the customer pays: with the approved amount once approved for less (the draft still carries the amount asked)
+    $pays = (float) $t->final_total + ($state == 'approved' ? max(0, $asked - $approved) : 0);
 @endphp
 <article class="kk-appr-card kk-appr-card--{{ $state }}" data-kk-appr-id="{{ $t->id }}">
     <header class="kk-appr-head">
@@ -58,7 +60,7 @@
 
     <dl class="kk-appr-facts">
         <div><dt>@lang('lang_v1.kk_appr_customer')</dt><dd>{{ optional($t->contact)->name ?: '—' }}</dd></div>
-        <div><dt>@lang('lang_v1.kk_appr_customer_pays')</dt><dd>{{ $kk_u->num_f($t->final_total, true) }}</dd></div>
+        <div><dt>@lang('lang_v1.kk_appr_customer_pays')</dt><dd>{{ $kk_u->num_f($pays, true) }}</dd></div>
     </dl>
     @if (!empty($req['reason']))
         <blockquote class="kk-appr-reason"><span class="sr-only">@lang('lang_v1.kk_appr_reason'):</span>{{ $req['reason'] }}</blockquote>
@@ -104,8 +106,12 @@
                 @if ($offers_total > 0.001)
                     <div><dt>@lang('lang_v1.kk_appr_offers_total')</dt><dd>− {{ $kk_u->num_f($offers_total, true) }}</dd></div>
                 @endif
-                <div class="kk-appr-sum-asked"><dt>@lang('lang_v1.kk_appr_discount_asked')</dt><dd>− {{ $kk_u->num_f($asked, true) }}</dd></div>
-                <div class="kk-appr-sum-total"><dt>@lang('lang_v1.kk_appr_customer_pays')</dt><dd>{{ $kk_u->num_f($t->final_total, true) }}</dd></div>
+                @if ($state == 'approved' && $approved + 0.001 < $asked)
+                    <div class="kk-appr-sum-asked"><dt>@lang('lang_v1.kk_appr_hero_approved')</dt><dd>− {{ $kk_u->num_f($approved, true) }}</dd></div>
+                @else
+                    <div class="kk-appr-sum-asked"><dt>@lang('lang_v1.kk_appr_discount_asked')</dt><dd>− {{ $kk_u->num_f($asked, true) }}</dd></div>
+                @endif
+                <div class="kk-appr-sum-total"><dt>@lang('lang_v1.kk_appr_customer_pays')</dt><dd>{{ $kk_u->num_f($pays, true) }}</dd></div>
             </dl>
         </details>
     @endif

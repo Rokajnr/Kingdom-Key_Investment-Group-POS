@@ -37,14 +37,34 @@ class DiscountApprovalController extends Controller
 
     /**
      * Approvers' page. With ?partial=1 only the list (the page refreshes it every 15s).
+     * Filters (query string): location_id, cashier, sort (oldest | biggest), history (1 | 7 days),
+     * outcome (approved | declined | expired).
      */
     public function index()
     {
         if (! $this->approvalUtil->canApprove()) {
             abort(403, 'Unauthorized action.');
         }
+        $business_id = request()->session()->get('user.business_id');
+        $filters = [
+            'location_id' => request()->input('location_id'),
+            'cashier' => request()->input('cashier'),
+            'sort' => request()->input('sort') == 'biggest' ? 'biggest' : 'oldest',
+            'history' => request()->input('history') == '7' ? 7 : 1,
+            'outcome' => in_array(request()->input('outcome'), ['approved', 'declined', 'expired']) ? request()->input('outcome') : null,
+        ];
+        $filtered = function ($query) use ($filters) {
+            if (! empty($filters['location_id'])) {
+                $query->where('location_id', $filters['location_id']);
+            }
+            if (! empty($filters['cashier'])) {
+                $query->where('created_by', $filters['cashier']);
+            }
 
-        $pending = $this->query()
+            return $query;
+        };
+
+        $pending = $filtered($this->query())
             ->where('sub_status', DiscountApprovalUtil::PENDING)
             ->with(['location', 'contact', 'sales_person'])
             ->orderBy('id')
@@ -55,24 +75,42 @@ class DiscountApprovalController extends Controller
             }
         }
 
-        $answered = $this->query()
-            ->whereIn('sub_status', [DiscountApprovalUtil::APPROVED, DiscountApprovalUtil::DECLINED, DiscountApprovalUtil::EXPIRED])
-            ->where('updated_at', '>=', now()->subDay())
+        $answered = $filtered($this->query())
+            ->whereIn('sub_status', $filters['outcome'] ? ['discount_'.$filters['outcome']] : [DiscountApprovalUtil::APPROVED, DiscountApprovalUtil::DECLINED, DiscountApprovalUtil::EXPIRED])
+            ->where('updated_at', '>=', $filters['history'] == 7 ? now()->subDays(7) : now()->subDay())
             ->with(['location', 'contact', 'sales_person'])
             ->orderByDesc('updated_at')
-            ->limit(15)
+            ->limit($filters['history'] == 7 ? 60 : 30)
             ->get();
 
-        $cards = [];
-        foreach ($pending->concat($answered) as $transaction) {
+        $waiting = [];
+        foreach ($pending as $transaction) {
+            $waiting[] = $this->card($transaction);
+        }
+        if ($filters['sort'] == 'biggest') {
+            usort($waiting, function ($a, $b) {
+                return ((float) ($b['request']['amount'] ?? 0)) <=> ((float) ($a['request']['amount'] ?? 0));
+            });
+        }
+        $cards = $waiting;
+        foreach ($answered as $transaction) {
             $cards[] = $this->card($transaction);
         }
 
-        $view = request()->input('partial') ? 'discount_approval.partials.list' : 'discount_approval.index';
+        if (request()->input('partial')) {
+            return view('discount_approval.partials.list')->with([
+                'cards' => $cards,
+                'pending_count' => $pending->count(),
+                'filters' => $filters,
+            ]);
+        }
 
-        return view($view)->with([
+        return view('discount_approval.index')->with([
             'cards' => $cards,
             'pending_count' => $pending->count(),
+            'filters' => $filters,
+            'locations' => \App\BusinessLocation::forDropdown($business_id),
+            'cashiers' => \App\User::forDropdown($business_id, false, false, false, true),
         ]);
     }
 
