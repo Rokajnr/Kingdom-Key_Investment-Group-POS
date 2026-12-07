@@ -785,6 +785,18 @@ body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-produ
   body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4.kk-sell-sum { flex-basis: calc(33.3333% - 30px); max-width: calc(33.3333% - 30px); }
 }
 
+/* Purchase discount and tax (a 4-cell table): below laptops the cells wrap into rows,
+   two per row on tablets and one on phones; empty spacer cells are hidden */
+@media (max-width: 991.98px) {
+  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) tr { display: flex; flex-wrap: wrap; }
+  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td { display: block; flex: 0 0 100%; width: auto; border-top: 0; }
+  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td:not(:has(*)) { display: none; }
+  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td:has(> b) { padding-top: 0; padding-bottom: 16px; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td:not([colspan]) { flex-basis: 50%; }
+}
+
 /* Pay term (number + months/days) and other .multi-input pairs: the floated controls
    no longer collapse the field, and the pay term pair reads as one control */
 body.kk-admin .multi-input::after { content: ""; display: table; clear: both; }
