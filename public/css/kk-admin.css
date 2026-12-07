@@ -750,6 +750,12 @@ body.kk-admin .kk-purchase-search { display: flex; flex-wrap: wrap; align-items:
 body.kk-admin .kk-purchase-search > .form-group { flex: 1 1 320px; min-width: 0; }
 body.kk-admin .kk-purchase-search > .tw-dw-btn { flex: none; }
 body.kk-admin .kk-sell-form .missing-product-warning:empty { display: none; }
+/* Quiet row remove button (purchase entry rows): grey x, red only on hover, keyboard reachable */
+body.kk-admin .kk-row-remove { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-3); transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+body.kk-admin .kk-row-remove:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-admin .kk-row-remove:hover { background: var(--danger-soft); color: var(--danger); }
+}
 body.kk-admin .kk-supplier-address:has(> #supplier_address_div:empty) { display: none; }
 /* Entry tables with the old green header (purchase, opening stock, selling price groups, returns):
    neutral like the other kit tables; long headers may wrap */

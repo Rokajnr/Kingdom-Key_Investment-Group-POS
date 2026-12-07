@@ -248,7 +248,7 @@
                 </td>
             @endif
             @endif
-            <td><i class="fa fa-times remove_purchase_entry_row text-danger" title="Remove" style="cursor:pointer;"></i></td>
+            <td><button type="button" class="btn btn-xs kk-row-remove remove_purchase_entry_row" title="@lang('lang_v1.remove')" aria-label="@lang('lang_v1.remove')"><i class="fa fa-times" aria-hidden="true"></i></button></td>
         </tr>
         <?php $row_count = $loop->index + 1 ; ?>
     @endforeach
