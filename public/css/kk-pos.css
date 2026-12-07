@@ -1647,6 +1647,16 @@ body.kk-pos .kk-cart #pos_table .kk-line-offer {
   vertical-align: 1px;
 }
 body.kk-pos .kk-cart #pos_table .kk-line-was { margin-left: 6px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
+body.kk-pos .kk-cart #pos_table .kk-line-meta:has(> .kk-line-offer:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
+  white-space: normal;
+  text-overflow: clip;
+}
+body.kk-pos .kk-cart #pos_table .kk-line-meta:has(> .kk-line-offer:not([hidden])) > * { margin: 0; white-space: nowrap; }
 
 /* ---------- Totals: only what applies ------------------------------------- */
 body.kk-pos .kk-cart .pos_form_totals .pos_totals_left {

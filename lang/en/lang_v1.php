@@ -1883,6 +1883,7 @@ return [
     'kk_disc_page_title' => 'Offers and discounts',
     'kk_disc_page_sub' => 'Set a price or discount for a set time. The POS applies it on its own, with no approval.',
     'kk_disc_add' => 'Add offer',
+    'kk_disc_all_offers' => 'All offers and discounts',
     'kk_disc_add_title' => 'Add offer or discount',
     'kk_disc_edit_title' => 'Edit offer or discount',
     'kk_disc_name' => 'Name',

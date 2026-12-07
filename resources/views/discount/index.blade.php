@@ -6,7 +6,7 @@
 <x-kk.page-header :title="__('lang_v1.kk_disc_page_title')" :subtitle="__('lang_v1.kk_disc_page_sub')" />
 
     <section class="content">
-        @component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.kk_disc_page_title')])
+        @component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.kk_disc_all_offers')])
             @can('discount.access')
                 @slot('tool')
                     <div class="box-tools">

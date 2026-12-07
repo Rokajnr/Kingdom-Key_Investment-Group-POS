@@ -52,7 +52,7 @@
 
                 <div class="col-sm-12">
                     <div class="form-group">
-                        {!! Form::label('variation_ids', __('report.products') . ':') !!}
+                        <label for="variation_ids">@lang('report.products'):<span data-kk-disc-help="offer_price">*</span></label>
                         {!! Form::select('variation_ids[]', $variations ?? [], $editing ? array_keys($variations) : null, ['id' => 'variation_ids', 'class' => 'form-control', 'multiple', 'style' => 'width: 100%;']) !!}
                         <p class="help-block" data-kk-disc-help="offer_price">@lang('lang_v1.kk_disc_products_help_offer')</p>
                         <p class="help-block" data-kk-disc-help-not="offer_price">@lang('lang_v1.kk_disc_products_help')</p>
