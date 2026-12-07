@@ -3,7 +3,7 @@
 
 @section('content')
     {{-- Filters button and chips as on the other list pages (common.js "Report pages"); kept in the address --}}
-    <x-kk.report-header class="kk-appr-head" :title="__('lang_v1.kk_appr_page_title')" :subtitle="__('lang_v1.kk_appr_page_sub')" filters :print="false" />
+    <x-kk.report-header class="kk-appr-pagehead" :title="__('lang_v1.kk_appr_page_title')" :subtitle="__('lang_v1.kk_appr_page_sub')" filters :print="false" />
 
     <section class="content kk-appr-page">
         @component('components.filters', ['title' => __('report.filters')])

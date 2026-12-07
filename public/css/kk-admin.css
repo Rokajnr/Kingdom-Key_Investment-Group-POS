@@ -2429,10 +2429,10 @@ body.kk-admin .kk-disc-modal .modal-footer .tw-dw-btn { margin: 0 !important; }
    ========================================================================== */
 body.kk-admin section.content.kk-appr-page { padding-left: 24px; padding-right: 24px; }
 /* Discount approvals header: Filters stays on the right at every width; the title and the line under it wrap beside it */
-body.kk-admin .kk-appr-head .kk-c-page-header { flex-wrap: nowrap; align-items: flex-start; }
-body.kk-admin .kk-appr-head .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
-body.kk-admin .kk-appr-head .kk-c-page-actions { flex: none; margin-inline-start: auto; padding-top: 2px; }
-body.kk-admin .kk-appr-head .kk-c-report-actions { flex: none; }
+body.kk-admin .kk-appr-pagehead .kk-c-page-header { flex-wrap: nowrap; align-items: flex-start; }
+body.kk-admin .kk-appr-pagehead .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
+body.kk-admin .kk-appr-pagehead .kk-c-page-actions { flex: none; margin-inline-start: auto; padding-top: 2px; }
+body.kk-admin .kk-appr-pagehead .kk-c-report-actions { flex: none; }
 body.kk-admin .kk-appr-list { display: grid; gap: 28px; max-width: 1180px; }
 body.kk-admin .kk-appr-col { display: grid; align-content: start; gap: 12px; min-width: 0; }
 @media (min-width: 1100px) {
@@ -2499,7 +2499,7 @@ body.kk-admin .kk-appr-head-main { flex: 1 1 auto; min-width: 0; }
 body.kk-admin .kk-appr-who { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.kk-admin .kk-appr-who strong { font-weight: 700; }
 body.kk-admin .kk-appr-where { margin: 1px 0 0; color: var(--ink-3); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
-body.kk-admin .kk-appr-head .kk-c-badge { flex: none; align-self: flex-start; margin-top: 2px; }
+body.kk-admin .kk-appr-pagehead .kk-c-badge { flex: none; align-self: flex-start; margin-top: 2px; }
 
 body.kk-admin .kk-appr-hero { margin-top: 16px; }
 body.kk-admin .kk-appr-label { margin: 0; color: var(--ink-3); font-size: 12px; font-weight: 650; }
