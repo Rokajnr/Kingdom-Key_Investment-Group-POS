@@ -614,7 +614,7 @@
 	        <div class="col-md-12">
 				<button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-primary tw-dw-btn-sm" id="toggle_additional_expense"> <i class="fas fa-plus"></i> @lang('lang_v1.add_additional_expenses') <i class="fas fa-chevron-down"></i></button>
 			</div>
-			<div class="col-md-8 col-md-offset-4" id="additional_expenses_div">
+			<div class="col-md-8 col-md-offset-4" id="additional_expenses_div" @if(empty($transaction->additional_expense_key_1) && empty($transaction->additional_expense_key_2) && empty($transaction->additional_expense_key_3) && empty($transaction->additional_expense_key_4) && empty((float) $transaction->additional_expense_value_1) && empty((float) $transaction->additional_expense_value_2) && empty((float) $transaction->additional_expense_value_3) && empty((float) $transaction->additional_expense_value_4)) style="display: none;" @endif>
 				<table class="table table-condensed">
 					<thead>
 						<tr>

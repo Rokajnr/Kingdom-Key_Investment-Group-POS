@@ -755,6 +755,10 @@ body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(di
   body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-4 { flex-basis: 33.3333%; max-width: 33.3333%; }
   body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-sm-6 { flex-basis: 50%; max-width: 50%; }
 }
+@media (min-width: 768px) and (max-width: 991.98px) {
+  /* Tablets: two fields per row (the markup mixes sm and md column sizes) */
+  body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > :is(.col-sm-3, .col-sm-4, .col-md-3, .col-md-4):not(.kk-sell-sum) { flex-basis: 50%; max-width: 50%; }
+}
 @media (min-width: 992px) {
   body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-3 { flex-basis: 25%; max-width: 25%; }
   body.kk-admin .kk-sell-form .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4 { flex-basis: 33.3333%; max-width: 33.3333%; }
