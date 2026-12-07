@@ -12,7 +12,7 @@
 </x-kk.page-header>
 
 <!-- Main content -->
-<section class="content">
+<section class="content kk-sell-form">
 
 	<!-- Page level currency setting -->
 	<input type="hidden" id="p_code" value="{{$currency_details->code}}">
@@ -27,7 +27,7 @@
 	@include('layouts.partials.error')
 
 	{!! Form::open(['url' => action([\App\Http\Controllers\PurchaseController::class, 'store']), 'method' => 'post', 'id' => 'add_purchase_form', 'files' => true ]) !!}
-	@component('components.widget', ['class' => 'box-primary'])
+	@component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.kk_purchase_details')])
 		<div class="row">
 			<div class="@if(!empty($default_purchase_status)) col-sm-4 @else col-sm-3 @endif">
 				<div class="form-group">
@@ -95,9 +95,6 @@
 					{!! Form::label('exchange_rate', __('purchase.p_exchange_rate') . ':*') !!}
 					@show_tooltip(__('tooltip.currency_exchange_factor'))
 					<div class="input-group">
-						<span class="input-group-addon">
-							<i class="fa fa-info"></i>
-						</span>
 						{!! Form::number('exchange_rate', $currency_details->p_exchange_rate, ['class' => 'form-control', 'required', 'step' => 0.001]); !!}
 					</div>
 					<span class="help-block text-danger">
@@ -224,29 +221,21 @@
 		@endif
 	@endcomponent
 
-	@component('components.widget', ['class' => 'box-primary'])
-		<div class="row">
-			<div class="col-sm-12 missing-product-warning">
-			</div>
-			<div class="col-sm-2 text-center">
-				<button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm" data-toggle="modal" data-target="#import_purchase_products_modal">@lang('product.import_products')</button>
-			</div>
-			<div class="col-sm-8">
-				<div class="form-group">
-					<div class="input-group">
-						<span class="input-group-addon">
+	@component('components.widget', ['class' => 'box-primary kk-sell-products', 'title' => __('lang_v1.kk_sell_products')])
+		<div class="missing-product-warning"></div>
+		<div class="kk-sell-search kk-purchase-search">
+			<div class="form-group">
+				<div class="input-group">
+					<span class="input-group-addon">
 							<i class="fa fa-search"></i>
 						</span>
 						{!! Form::text('search_product', null, ['class' => 'form-control mousetrap', 'id' => 'search_product', 'placeholder' => __('lang_v1.search_product_placeholder'), 'disabled' => $search_disable]); !!}
-					</div>
+					<span class="input-group-btn">
+						<button tabindex="-1" type="button" class="btn btn-default bg-white btn-flat btn-modal" data-href="{{action([\App\Http\Controllers\ProductController::class, 'quickAdd'])}}" data-container=".quick_add_product_modal" title="@lang('product.add_new_product')" aria-label="@lang('product.add_new_product')"><i class="fa fa-plus-circle text-primary fa-lg"></i></button>
+					</span>
 				</div>
 			</div>
-			<div class="col-sm-2">
-				<div class="form-group">
-					<button tabindex="-1" type="button" class="btn btn-link btn-modal"data-href="{{action([\App\Http\Controllers\ProductController::class, 'quickAdd'])}}" 
-            	data-container=".quick_add_product_modal"><i class="fa fa-plus"></i> @lang( 'product.add_new_product' ) </button>
-				</div>
-			</div>
+			<button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-primary" data-toggle="modal" data-target="#import_purchase_products_modal">@lang('product.import_products')</button>
 		</div>
 		@php
 			$hide_tax = '';
@@ -287,37 +276,16 @@
 										@lang('product.mfg_date') / @lang('product.exp_date')
 									</th>
 								@endif
-								<th><i class="fa fa-trash" aria-hidden="true"></i></th>
+								<th><span class="sr-only">@lang('lang_v1.remove')</span></th>
 							</tr>
 						</thead>
 						<tbody></tbody>
 					</table>
 				</div>
-				<hr/>
-				<div class="pull-right col-md-5">
-					<table class="pull-right col-md-12">
-						<tr>
-							<th class="col-md-7 text-right">@lang( 'lang_v1.total_items' ):</th>
-							<td class="col-md-5 text-left">
-								<span id="total_quantity" class="display_currency" data-currency_symbol="false"></span>
-							</td>
-						</tr>
-						<tr class="hide">
-							<th class="col-md-7 text-right">@lang( 'purchase.total_before_tax' ):</th>
-							<td class="col-md-5 text-left">
-								<span id="total_st_before_tax" class="display_currency"></span>
-								<input type="hidden" id="st_before_tax_input" value=0>
-							</td>
-						</tr>
-						<tr class="add_without_price_hide">
-							<th class="col-md-7 text-right">@lang( 'purchase.net_total_amount' ):</th>
-							<td class="col-md-5 text-left">
-								<span id="total_subtotal" class="display_currency"></span>
-								<!-- This is total before purchase tax-->
-								<input type="hidden" id="total_subtotal_input" value=0  name="total_before_tax">
-							</td>
-						</tr>
-					</table>
+				<div class="kk-sell-items-total">
+					<p>@lang( 'lang_v1.total_items' ): <span id="total_quantity" class="display_currency" data-currency_symbol="false"></span></p>
+					<p class="hide">@lang( 'purchase.total_before_tax' ): <span id="total_st_before_tax" class="display_currency"></span> <input type="hidden" id="st_before_tax_input" value=0></p>
+					<p class="add_without_price_hide">@lang( 'purchase.net_total_amount' ): <span id="total_subtotal" class="display_currency"></span> <input type="hidden" id="total_subtotal_input" value=0  name="total_before_tax"></p>
 				</div>
 
 				<input type="hidden" id="row_count" value="0">
@@ -325,34 +293,27 @@
 		</div>
 	@endcomponent
 
-	@component('components.widget', ['class' => 'box-primary'])
+	@component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.kk_sell_discount_tax')])
 		<div class="row">
-			<div class="col-sm-12">
-			<table class="table">
-				<tr class="add_without_price_hide">
-					<td class="col-md-3">
-						<div class="form-group">
+			<div class="col-md-4 add_without_price_hide">
+				<div class="form-group">
 							{!! Form::label('discount_type', __( 'purchase.discount_type' ) . ':') !!}
 							{!! Form::select('discount_type', [ '' => __('lang_v1.none'), 'fixed' => __( 'lang_v1.fixed' ), 'percentage' => __( 'lang_v1.percentage' )], '', ['class' => 'form-control select2']); !!}
 						</div>
-					</td>
-					<td class="col-md-3">
-						<div class="form-group">
+			</div>
+			<div class="col-md-4 add_without_price_hide">
+				<div class="form-group">
 						{!! Form::label('discount_amount', __( 'purchase.discount_amount' ) . ':') !!}
 						{!! Form::text('discount_amount', 0, ['class' => 'form-control input_number', 'required']); !!}
 						</div>
-					</td>
-					<td class="col-md-3">
-						&nbsp;
-					</td>
-					<td class="col-md-3">
-						<b>@lang( 'purchase.discount' ):</b>(-) 
-						<span id="discount_calculated_amount" class="display_currency">0</span>
-					</td>
-				</tr>
-				<tr class="add_without_price_hide">
-					<td>
-						<div class="form-group">
+			</div>
+			<div class="col-md-4 add_without_price_hide kk-sell-sum">
+				<span>@lang( 'purchase.discount' )</span>
+				<b>(-) <span id="discount_calculated_amount" class="display_currency">0</span></b>
+			</div>
+			<div class="clearfix"></div>
+			<div class="col-md-4 add_without_price_hide">
+				<div class="form-group">
 						{!! Form::label('tax_id', __('purchase.purchase_tax') . ':') !!}
 						<select name="tax_id" id="tax_id" class="form-control select2" placeholder="'Please Select'">
 							<option value="" data-tax_amount="0" data-tax_type="fixed" selected>@lang('lang_v1.none')</option>
@@ -362,28 +323,21 @@
 						</select>
 						{!! Form::hidden('tax_amount', 0, ['id' => 'tax_amount']); !!}
 						</div>
-					</td>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-					<td>
-						<b>@lang( 'purchase.purchase_tax' ):</b>(+) 
-						<span id="tax_calculated_amount" class="display_currency">0</span>
-					</td>
-				</tr>
-				<tr>
-					<td colspan="4">
-						<div class="form-group">
+			</div>
+			<div class="col-md-4 col-md-offset-4 add_without_price_hide kk-sell-sum">
+				<span>@lang( 'purchase.purchase_tax' )</span>
+				<b>(+) <span id="tax_calculated_amount" class="display_currency">0</span></b>
+			</div>
+			<div class="clearfix"></div>
+			<div class="col-md-12">
+				<div class="form-group">
 							{!! Form::label('additional_notes',__('purchase.additional_notes')) !!}
 							{!! Form::textarea('additional_notes', null, ['class' => 'form-control', 'rows' => 3]); !!}
 						</div>
-					</td>
-				</tr>
-
-			</table>
 			</div>
 		</div>
 	@endcomponent
-	@component('components.widget', ['class' => 'box-primary add_without_price_hide'])
+	@component('components.widget', ['class' => 'box-primary add_without_price_hide', 'title' => __('lang_v1.kk_sell_shipping')])
 	<div class="row">
 		<div class="col-md-4">
 			<div class="form-group">
@@ -498,8 +452,8 @@
 			@endif
 		</div>
 		<div class="row">
-			<div class="col-md-12 text-center">
-				<button type="button" class="tw-dw-btn tw-dw-btn-primary tw-text-white tw-dw-btn-sm" id="toggle_additional_expense"> <i class="fas fa-plus"></i> @lang('lang_v1.add_additional_expenses') <i class="fas fa-chevron-down"></i></button>
+			<div class="col-md-12">
+				<button type="button" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-primary tw-dw-btn-sm" id="toggle_additional_expense"> <i class="fas fa-plus"></i> @lang('lang_v1.add_additional_expenses') <i class="fas fa-chevron-down"></i></button>
 			</div>
 			<div class="col-md-8 col-md-offset-4" id="additional_expenses_div" style="display: none;">
 				<table class="table table-condensed">
@@ -547,9 +501,9 @@
 			</div>
 		</div>
 		<div class="row">
-			<div class="col-md-12 text-right">
+			<div class="col-md-4 col-md-offset-8">
 				{!! Form::hidden('final_total', 0 , ['id' => 'grand_total_hidden']); !!}
-						<b>@lang('purchase.purchase_total'): </b><span id="grand_total" class="display_currency" data-currency_symbol='true'>0</span>
+				<div class="kk-sell-sum kk-sell-sum-total"><span>@lang('purchase.purchase_total')</span> <b><span id="grand_total" class="display_currency" data-currency_symbol='true'>0</span></b></div>
 			</div>
 		</div>
 	@endcomponent
@@ -558,26 +512,24 @@
 			<div class="add_without_price_hide">
 			<div class="row">
 				<div class="col-md-12">
-					<strong>@lang('lang_v1.advance_balance'):</strong> <span id="advance_balance_text">0</span>
+					<div class="kk-sell-sum"><span>@lang('lang_v1.advance_balance')</span> <b><span id="advance_balance_text">0</span></b></div>
 					{!! Form::hidden('advance_balance', null, ['id' => 'advance_balance', 'data-error-msg' => __('lang_v1.required_advance_balance_not_available')]); !!}
 				</div>
 			</div>
 			@include('sale_pos.partials.payment_row_form', ['row_index' => 0, 'show_date' => true, 'show_denomination' => true])
-			<hr>
 			<div class="row">
 				<div class="col-sm-12">
-					<div class="pull-right"><strong>@lang('purchase.payment_due'):</strong> <span id="payment_due">0.00</span></div>
+					<div class="kk-sell-sum kk-sell-sum-total"><span>@lang('purchase.payment_due')</span> <b><span id="payment_due">0.00</span></b></div>
 				</div>
 			</div>
 			</div>
-			<br>
-			<div class="row">
-				<div class="col-sm-12 text-center">
-					<button type="button" id="submit_purchase_form" class="tw-dw-btn tw-dw-btn-primary tw-dw-btn-lg tw-text-white">@lang('messages.save')</button>
-				</div>
 			</div>
-		</div>
 	@endcomponent
+	<div class="row">
+		<div class="col-sm-12 kk-form-actions">
+			<button type="button" id="submit_purchase_form" class="tw-dw-btn tw-dw-btn-primary tw-dw-btn-lg tw-text-white">@lang('messages.save')</button>
+		</div>
+	</div>
 
 {!! Form::close() !!}
 </section>

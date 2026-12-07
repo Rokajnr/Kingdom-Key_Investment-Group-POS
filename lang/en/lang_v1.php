@@ -1878,6 +1878,7 @@ return [
     'kk_sell_products' => 'Products',
     'kk_sell_discount_tax' => 'Discount and tax',
     'kk_sell_shipping' => 'Shipping',
+    'kk_purchase_details' => 'Purchase details',
     'kk_dash_att_clear_text' => 'Payments, stock and orders are up to date.',
     'kk_dash_due_sub' => 'Due in the next 7 days or overdue',
     'kk_dash_stock_sub' => 'At or below the alert quantity',

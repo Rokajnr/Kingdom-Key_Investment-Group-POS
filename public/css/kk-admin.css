@@ -745,6 +745,11 @@ body.kk-admin .kk-sell-form .pos_remove_row:focus-visible { outline: 2px solid v
 body.kk-admin .kk-sell-form #toggle_additional_expense { margin: 4px 0 12px; }
 body.kk-admin .kk-sell-form #additional_expenses_div .table { margin-bottom: 8px; }
 body.kk-admin .kk-sell-form .kk-form-actions { margin-top: 8px; }
+/* Purchase forms: search, quick add + and Import products on one row (wraps on phones) */
+body.kk-admin .kk-purchase-search { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
+body.kk-admin .kk-purchase-search > .form-group { flex: 1 1 320px; min-width: 0; }
+body.kk-admin .kk-purchase-search > .tw-dw-btn { flex: none; }
+body.kk-admin .kk-sell-form .missing-product-warning:empty { display: none; }
 /* Sale and purchase form cards: columns as flex rows, so a tall column (Customer or Supplier
    with its address) no longer catches the floats that follow; a .clearfix starts a new row */
 body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) { display: flex; flex-wrap: wrap; align-items: flex-start; }
@@ -783,18 +788,6 @@ body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-produ
   body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-12 { flex-basis: 100%; max-width: 100%; }
   body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .pull-right { margin-inline-start: auto; }
   body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-4.kk-sell-sum { flex-basis: calc(33.3333% - 30px); max-width: calc(33.3333% - 30px); }
-}
-
-/* Purchase discount and tax (a 4-cell table): below laptops the cells wrap into rows,
-   two per row on tablets and one on phones; empty spacer cells are hidden */
-@media (max-width: 991.98px) {
-  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) tr { display: flex; flex-wrap: wrap; }
-  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td { display: block; flex: 0 0 100%; width: auto; border-top: 0; }
-  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td:not(:has(*)) { display: none; }
-  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td:has(> b) { padding-top: 0; padding-bottom: 16px; }
-}
-@media (min-width: 768px) and (max-width: 991.98px) {
-  body.kk-admin #add_purchase_form table.table:has(#discount_calculated_amount) td:not([colspan]) { flex-basis: 50%; }
 }
 
 /* Pay term (number + months/days) and other .multi-input pairs: the floated controls

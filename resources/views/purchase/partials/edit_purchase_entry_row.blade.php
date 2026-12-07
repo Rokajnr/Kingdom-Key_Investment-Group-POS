@@ -36,7 +36,7 @@
                     @endif
                 @endif
                 <th>
-                    <i class="fa fa-trash" aria-hidden="true"></i>
+                    <span class="sr-only">@lang('lang_v1.remove')</span>
                 </th>
               </tr>
         </thead>
