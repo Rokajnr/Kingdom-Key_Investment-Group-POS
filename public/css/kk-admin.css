@@ -2428,11 +2428,16 @@ body.kk-admin .kk-disc-modal .modal-footer .tw-dw-btn { margin: 0 !important; }
    Phones/tablets one column (waiting first); from 1100px waiting | answered.
    ========================================================================== */
 body.kk-admin section.content.kk-appr-page { padding-left: 24px; padding-right: 24px; }
-/* Discount approvals header: Filters stays on the right at every width; the title and the line under it wrap beside it */
-body.kk-admin .kk-appr-pagehead .kk-c-page-header { flex-wrap: nowrap; align-items: flex-start; }
-body.kk-admin .kk-appr-pagehead .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
-body.kk-admin .kk-appr-pagehead .kk-c-page-actions { flex: none; margin-inline-start: auto; padding-top: 2px; }
-body.kk-admin .kk-appr-pagehead .kk-c-report-actions { flex: none; }
+/* Discount approvals header: Filters on the left under the title on PCs; on tablets and phones on the right, the title wrapping beside it */
+@media (min-width: 992px) {
+  body.kk-admin .kk-appr-pagehead .kk-c-page-actions { flex-basis: 100%; }
+}
+@media (max-width: 991.98px) {
+  body.kk-admin .kk-appr-pagehead .kk-c-page-header { flex-wrap: nowrap; align-items: flex-start; }
+  body.kk-admin .kk-appr-pagehead .kk-c-page-titles { flex: 1 1 auto; min-width: 0; }
+  body.kk-admin .kk-appr-pagehead .kk-c-page-actions { flex: none; margin-inline-start: auto; padding-top: 2px; }
+  body.kk-admin .kk-appr-pagehead .kk-c-report-actions { flex: none; }
+}
 body.kk-admin .kk-appr-list { display: grid; gap: 28px; max-width: 1180px; }
 body.kk-admin .kk-appr-col { display: grid; align-content: start; gap: 12px; min-width: 0; }
 @media (min-width: 1100px) {
