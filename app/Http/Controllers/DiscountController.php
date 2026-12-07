@@ -8,6 +8,7 @@ use App\Category;
 use App\Discount;
 use App\SellingPriceGroup;
 use App\Utils\Util;
+use App\Variation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
@@ -52,47 +53,78 @@ class DiscountController extends Controller
                             'priority', 'b.name as brand', 'c.name as category', 'l.name as location', 'discounts.is_active', 'discounts.discount_amount', 'discount_type', ])
                         ->with(['variations', 'variations.product', 'variations.product_variation']);
 
+            $now = \Carbon::now();
+            $tax_on_lines = session('business.enable_inline_tax') == 1;
+            $util = $this->commonUtil;
+
             return Datatables::of($discounts)
                 ->addColumn(
                     'action',
-                    '<button data-href="{{action(\'App\Http\Controllers\DiscountController@edit\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-dw-btn-primary btn-modal" data-container=".discount_modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
-                        &nbsp;
-                        <button data-href="{{action(\'App\Http\Controllers\DiscountController@destroy\', [$id])}}" class="tw-dw-btn tw-dw-btn-outline tw-dw-btn-xs tw-dw-btn-error delete_discount_button"><i class="glyphicon glyphicon-trash"></i> @lang("messages.delete")</button>
+                    '<div class="kk-row-actions"><button type="button" data-href="{{action(\'App\Http\Controllers\DiscountController@edit\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline btn-modal" data-container=".discount_modal">@lang("messages.edit")</button>
                         @if($is_active != 1)
-                            &nbsp;
-                            <button data-href="{{action(\'App\Http\Controllers\DiscountController@activate\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-dw-btn-accent activate-discount"><i class="fa fa-circle-o"></i> @lang("lang_v1.reactivate")</button>
+                            <button type="button" data-href="{{action(\'App\Http\Controllers\DiscountController@activate\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline activate-discount">@lang("lang_v1.reactivate")</button>
                         @endif
-                        '
+                        <button type="button" data-href="{{action(\'App\Http\Controllers\DiscountController@destroy\', [$id])}}" class="tw-dw-btn tw-dw-btn-xs tw-dw-btn-outline tw-dw-btn-error delete_discount_button">@lang("messages.delete")</button></div>'
                 )
                 ->addColumn('row_select', function ($row) {
-                    return  '<input type="checkbox" class="row-select" value="'.$row->id.'">';
-                })
-                ->addColumn('products', function ($row) {
-                    $products = [];
-
-                    foreach ($row->variations as $variation) {
-                        $products[] = $variation->full_name;
-                    }
-
-                    return '<span class="label bg-primary">'.implode('</span>, <span class="label bg-primary">', $products).'</span>';
+                    return  '<input type="checkbox" class="row-select" value="'.$row->id.'" aria-label="'.e($row->name).'">';
                 })
                 ->editColumn('name', function ($row) {
-                    $name = $row->is_active != 1 ? $row->name.' <span class="label bg-yellow">'.__('lang_v1.inactive').'</sapn>' : $row->name;
-
-                    return $name;
+                    return e($row->name);
                 })
-                ->editColumn('starts_at', function ($row) {
-                    $starts_at = ! empty($row->starts_at) ? $this->commonUtil->format_date($row->starts_at->toDateTimeString(), true) : '';
+                ->addColumn('status', function ($row) use ($now, $util) {
+                    if ($row->is_active != 1) {
+                        return '<span class="label bg-gray">'.__('lang_v1.kk_disc_status_off').'</span>';
+                    }
+                    if (! empty($row->starts_at) && $row->starts_at->gt($now)) {
+                        return '<span class="label bg-info">'.__('lang_v1.kk_disc_status_starts', ['date' => $util->format_date($row->starts_at->toDateTimeString(), true)]).'</span>';
+                    }
+                    if (! empty($row->ends_at) && $row->ends_at->lt($now)) {
+                        return '<span class="label bg-gray">'.__('lang_v1.kk_disc_status_ended').'</span>';
+                    }
 
-                    return $starts_at;
+                    return '<span class="label bg-green">'.__('lang_v1.kk_disc_status_running').'</span>';
                 })
-                ->editColumn('ends_at', function ($row) {
-                    $ends_at = ! empty($row->ends_at) ? $this->commonUtil->format_date($row->ends_at->toDateTimeString(), true) : '';
+                ->editColumn('starts_at', function ($row) use ($util) {
+                    $from = ! empty($row->starts_at) ? $util->format_date($row->starts_at->toDateTimeString(), true) : '';
+                    $to = ! empty($row->ends_at) ? $util->format_date($row->ends_at->toDateTimeString(), true) : '';
 
-                    return $ends_at;
+                    return '<span class="kk-disc-when">'.e($from).'<br><span class="text-muted">'.e(__('lang_v1.kk_disc_until', ['date' => $to])).'</span></span>';
                 })
-                ->editColumn('discount_amount', '{{@num_format($discount_amount)}} @if($discount_type == "percentage") % @endif')
-                ->rawColumns(['name', 'action', 'row_select', 'products'])
+                ->editColumn('discount_amount', function ($row) use ($util) {
+                    $amount = $row->discount_amount;
+                    if ($row->discount_type == 'offer_price') {
+                        return '<strong>'.$util->num_f($amount, true).'</strong><br><span class="text-muted">'.__('lang_v1.kk_disc_type_offer_price').'</span>';
+                    }
+                    if ($row->discount_type == 'percentage') {
+                        return '<strong>'.__('lang_v1.kk_disc_percent_off', ['amount' => $util->num_f($amount)]).'</strong>';
+                    }
+
+                    return '<strong>'.__('lang_v1.kk_disc_amount_off', ['amount' => $util->num_f($amount, true)]).'</strong>';
+                })
+                ->addColumn('products', function ($row) use ($util, $tax_on_lines) {
+                    $items = [];
+                    foreach ($row->variations as $variation) {
+                        $line = '<span class="kk-disc-item">'.e($variation->full_name);
+                        if ($row->discount_type == 'offer_price') {
+                            $normal = $tax_on_lines ? $variation->sell_price_inc_tax : $variation->default_sell_price;
+                            $line .= ' <span class="text-muted">'.__('lang_v1.kk_disc_normal_price', ['price' => $util->num_f($normal, true)]).'</span>';
+                            if ((float) $normal <= (float) $row->discount_amount) {
+                                $line .= ' <span class="label bg-yellow">'.__('lang_v1.kk_disc_offer_not_lower').'</span>';
+                            }
+                        }
+                        $items[] = $line.'</span>';
+                    }
+                    if (! empty($row->brand)) {
+                        $items[] = '<span class="kk-disc-item">'.__('lang_v1.kk_disc_brand', ['name' => e($row->brand)]).'</span>';
+                    }
+                    if (! empty($row->category)) {
+                        $items[] = '<span class="kk-disc-item">'.__('lang_v1.kk_disc_category', ['name' => e($row->category)]).'</span>';
+                    }
+
+                    return implode('', $items);
+                })
+                ->rawColumns(['name', 'status', 'starts_at', 'discount_amount', 'action', 'row_select', 'products'])
                 ->make(true);
         }
 
@@ -139,37 +171,36 @@ class DiscountController extends Controller
         }
 
         try {
-            $input = $request->only(['name', 'brand_id', 'category_id',
-                'location_id', 'priority', 'discount_type', 'discount_amount', 'spg', ]);
-
             $business_id = $request->session()->get('user.business_id');
-            $input['business_id'] = $business_id;
-
-            $variation_ids = $request->input('variation_ids');
-
-            if (! empty($variation_ids)) {
-                unset($input['brand_id']);
-                unset($input['category_id']);
+            [$input, $variation_ids, $error] = $this->discountInput($request, $business_id);
+            if ($error) {
+                return ['success' => false, 'msg' => $error];
             }
 
-            $input['starts_at'] = $request->has('starts_at') ? $this->commonUtil->uf_date($request->input('starts_at'), true) : null;
-            $input['ends_at'] = $request->has('ends_at') ? $this->commonUtil->uf_date($request->input('ends_at'), true) : null;
-            $checkboxes = ['is_active', 'applicable_in_cg'];
-
-            foreach ($checkboxes as $checkbox) {
-                $input[$checkbox] = $request->has($checkbox) ? 1 : 0;
+            // One discount per shop: several shops can be picked when adding
+            $location_ids = array_filter((array) $request->input('location_ids', [$request->input('location_id')]));
+            $allowed = array_keys(BusinessLocation::forDropdown($business_id)->toArray());
+            $location_ids = array_values(array_intersect($location_ids, $allowed));
+            if (empty($location_ids)) {
+                return ['success' => false, 'msg' => __('lang_v1.kk_disc_need_location')];
             }
 
-            $discount = Discount::create($input);
-
-            if (! empty($variation_ids)) {
-                $discount->variations()->sync($variation_ids);
+            DB::beginTransaction();
+            foreach ($location_ids as $location_id) {
+                $discount = Discount::create(array_merge($input, ['business_id' => $business_id, 'location_id' => $location_id]));
+                if (! empty($variation_ids)) {
+                    $discount->variations()->sync($variation_ids);
+                }
             }
+            DB::commit();
 
             $output = ['success' => true,
                 'msg' => __('lang_v1.added_success'),
             ];
         } catch (\Exception $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
             \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
 
             $output = ['success' => false,
@@ -238,32 +269,24 @@ class DiscountController extends Controller
 
         if (request()->ajax()) {
             try {
-                $input = $request->only(['name', 'brand_id', 'category_id',
-                    'location_id', 'priority', 'discount_type', 'discount_amount', 'spg', ]);
-
                 $business_id = $request->session()->get('user.business_id');
-
-                $input['starts_at'] = $request->has('starts_at') ? $this->commonUtil->uf_date($request->input('starts_at'), true) : null;
-                $input['ends_at'] = $request->has('ends_at') ? $this->commonUtil->uf_date($request->input('ends_at'), true) : null;
-                $checkboxes = ['is_active', 'applicable_in_cg'];
-
-                foreach ($checkboxes as $checkbox) {
-                    $input[$checkbox] = $request->has($checkbox) ? 1 : 0;
+                [$input, $variation_ids, $error] = $this->discountInput($request, $business_id);
+                if ($error) {
+                    return ['success' => false, 'msg' => $error];
                 }
 
-                $variation_ids = $request->input('variation_ids');
-
-                if (! empty($variation_ids)) {
-                    unset($input['brand_id']);
-                    unset($input['category_id']);
+                $allowed = array_keys(BusinessLocation::forDropdown($business_id)->toArray());
+                if (! in_array($request->input('location_id'), $allowed)) {
+                    return ['success' => false, 'msg' => __('lang_v1.kk_disc_need_location')];
                 }
+                $input['location_id'] = $request->input('location_id');
 
                 $discount = Discount::where('business_id', $business_id)
-                            ->find($id);
+                            ->findOrFail($id);
 
                 $discount->update($input);
 
-                $discount->variations()->sync($variation_ids);
+                $discount->variations()->sync($variation_ids ?: []);
 
                 $output = ['success' => true,
                     'msg' => __('lang_v1.updated_success'),
@@ -387,5 +410,72 @@ class DiscountController extends Controller
 
             return $output;
         }
+    }
+    /**
+     * Reads and checks the add/edit discount form. Returns [input, variation ids, error].
+     * Types: offer_price (the price the customer pays, products only), fixed (amount off),
+     * percentage (% off).
+     */
+    private function discountInput(Request $request, $business_id)
+    {
+        $type = $request->input('discount_type');
+        $name = trim((string) $request->input('name'));
+        if ($name === '') {
+            return [null, null, __('lang_v1.kk_disc_need_name')];
+        }
+        if (! in_array($type, ['offer_price', 'fixed', 'percentage'])) {
+            return [null, null, __('lang_v1.kk_disc_need_type')];
+        }
+
+        $amount = $this->commonUtil->num_uf($request->input('discount_amount'));
+        if ($amount <= 0) {
+            return [null, null, __('lang_v1.kk_disc_need_amount')];
+        }
+        if ($type == 'percentage' && $amount > 100) {
+            return [null, null, __('lang_v1.kk_disc_percent_max')];
+        }
+
+        $variation_ids = array_values(array_filter((array) $request->input('variation_ids', [])));
+        if (! empty($variation_ids)) {
+            $variation_ids = Variation::join('products', 'products.id', '=', 'variations.product_id')
+                ->where('products.business_id', $business_id)
+                ->whereIn('variations.id', $variation_ids)
+                ->pluck('variations.id')
+                ->all();
+        }
+
+        $brand_id = empty($variation_ids) ? ($request->input('brand_id') ?: null) : null;
+        $category_id = empty($variation_ids) ? ($request->input('category_id') ?: null) : null;
+        if ($type == 'offer_price' && empty($variation_ids)) {
+            return [null, null, __('lang_v1.kk_disc_offer_needs_products')];
+        }
+        if (empty($variation_ids) && empty($brand_id) && empty($category_id)) {
+            return [null, null, __('lang_v1.kk_disc_need_target')];
+        }
+
+        $starts_at = $request->filled('starts_at') ? $this->commonUtil->uf_date($request->input('starts_at'), true) : null;
+        $ends_at = $request->filled('ends_at') ? $this->commonUtil->uf_date($request->input('ends_at'), true) : null;
+        if (empty($starts_at) || empty($ends_at)) {
+            return [null, null, __('lang_v1.kk_disc_need_dates')];
+        }
+        if (strtotime($ends_at) <= strtotime($starts_at)) {
+            return [null, null, __('lang_v1.kk_disc_end_after_start')];
+        }
+
+        $input = [
+            'name' => $name,
+            'discount_type' => $type,
+            'discount_amount' => $amount,
+            'brand_id' => $brand_id,
+            'category_id' => $category_id,
+            'priority' => $request->filled('priority') ? (int) $this->commonUtil->num_uf($request->input('priority')) : 0,
+            'spg' => $request->input('spg') ?: null,
+            'starts_at' => $starts_at,
+            'ends_at' => $ends_at,
+            'is_active' => $request->has('is_active') ? 1 : 0,
+            'applicable_in_cg' => $request->has('applicable_in_cg') ? 1 : 0,
+        ];
+
+        return [$input, $variation_ids, null];
     }
 }

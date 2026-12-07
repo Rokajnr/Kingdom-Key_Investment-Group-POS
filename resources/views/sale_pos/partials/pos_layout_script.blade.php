@@ -270,6 +270,23 @@
             var text = __currency_trans_from_en(readQty(unitPrice), true) + (unit ? ' / ' + unit : '');
             if (priceEl.textContent !== text) priceEl.textContent = text;
             row.classList.add('kk-has-line-price');
+
+            // Offer price (Sell > Discounts): tag it and show the normal price crossed out,
+            // as long as the line still carries the offer's discount unchanged
+            var offerTag = row.querySelector('.kk-line-offer');
+            var wasEl = row.querySelector('.kk-line-was');
+            if (offerTag && wasEl) {
+                var discEl = row.querySelector('input.row_discount_amount');
+                var discType = row.querySelector('select.row_discount_type');
+                var off = parseFloat(offerTag.getAttribute('data-kk-offer-off')) || 0;
+                var onOffer = !!discEl && (!discType || discType.value === 'fixed')
+                    && Math.abs(readQty(discEl) - off) < 0.005;
+                offerTag.hidden = !onOffer;
+                wasEl.hidden = !onOffer;
+                if (onOffer && !wasEl.textContent) {
+                    wasEl.textContent = __currency_trans_from_en(parseFloat(wasEl.getAttribute('data-kk-offer-normal')) || 0, true);
+                }
+            }
         });
 
         updateTotals();

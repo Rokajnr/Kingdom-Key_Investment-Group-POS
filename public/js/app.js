@@ -1989,23 +1989,21 @@ $(document).ready(function() {
                     ajax: base_path + '/discount',
                     columnDefs: [
                         {
-                            targets: [0, 8, 10],
+                            targets: [0, 2, 4, 5, 8],
                             orderable: false,
                             searchable: false,
                         },
                     ],
-                    aaSorting: [1, 'asc'],
+                    aaSorting: [3, 'desc'],
                     columns: [
                         { data: 'row_select'},
                         { data: 'name', name: 'discounts.name' },
+                        { data: 'status', name: 'status' },
                         { data: 'starts_at', name: 'starts_at' },
-                        { data: 'ends_at', name: 'ends_at' },
                         { data: 'discount_amount', name: 'discount_amount'},
-                        { data: 'priority', name: 'priority' },
-                        { data: 'brand', name: 'b.name' },
-                        { data: 'category', name: 'c.name' },
-                        { data: 'products' },
+                        { data: 'products', name: 'products' },
                         { data: 'location', name: 'l.name' },
+                        { data: 'priority', name: 'priority' },
                         { data: 'action', name: 'action' },
                     ],
                 });

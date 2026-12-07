@@ -1631,6 +1631,22 @@ body.kk-pos .kk-customer-col .select2-container .select2-selection--single .sele
 body.kk-pos .kk-cart #pos_table tr.kk-has-line-price .kk-line-sku { display: none; }
 body.kk-pos .kk-cart #pos_table .kk-line-price { font-variant-numeric: tabular-nums; }
 body.kk-pos .kk-line-price:empty { display: none; }
+/* Offer price lines (Sell > Discounts): small Offer tag, normal price crossed out after the price */
+body.kk-pos .kk-line-offer[hidden], body.kk-pos .kk-line-was[hidden] { display: none; }
+body.kk-pos .kk-cart #pos_table .kk-line-offer {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--brand-softer);
+  box-shadow: inset 0 0 0 1px var(--brand-line);
+  color: var(--brand-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+body.kk-pos .kk-cart #pos_table .kk-line-was { margin-left: 6px; color: var(--ink-4); font-variant-numeric: tabular-nums; }
 
 /* ---------- Totals: only what applies ------------------------------------- */
 body.kk-pos .kk-cart .pos_form_totals .pos_totals_left {

@@ -1546,26 +1546,34 @@ class ProductUtil extends Util
     {
         $now = \Carbon::now()->toDateTimeString();
 
-        //Search if both category and brand matches
+        $brand_id = $product->brand_id ?? null;
+        $category_id = $product->category_id ?? null;
+
+        // A discount applies to a product through its own product list, or through the
+        // product's brand and/or category. (The old query also matched every discount when
+        // a product had neither brand nor category, so an offer on one item leaked to others.)
         $query = Discount::where('business_id', $business_id)
                     ->where('location_id', $location_id)
                     ->where('is_active', 1)
                     ->where('starts_at', '<=', $now)
                     ->where('ends_at', '>=', $now)
-                    ->where(function ($q) use ($product, $variation_id) {
-                        $q->where(function ($sub_q) use ($product) {
-                            if (! empty($product->brand_id)) {
-                                $sub_q->where('brand_id', $product->brand_id);
-                            }
-                            if (! empty($product->category_id)) {
-                                $sub_q->where('category_id', $product->category_id);
-                            }
-                        })
-                            ->orWhere(function ($sub_q) use ($product) {
-                                $sub_q->whereRaw('(brand_id="'.$product->brand_id.'" AND category_id IS NULL)')
-                                ->orWhereRaw('(category_id="'.$product->category_id.'" AND brand_id IS NULL)');
+                    ->where(function ($q) use ($brand_id, $category_id, $variation_id) {
+                        $q->whereRaw('1 = 0');
+                        if (! empty($brand_id) && ! empty($category_id)) {
+                            $q->orWhere(function ($sub_q) use ($brand_id, $category_id) {
+                                $sub_q->where('brand_id', $brand_id)->where('category_id', $category_id);
                             });
-
+                        }
+                        if (! empty($brand_id)) {
+                            $q->orWhere(function ($sub_q) use ($brand_id) {
+                                $sub_q->where('brand_id', $brand_id)->whereNull('category_id');
+                            });
+                        }
+                        if (! empty($category_id)) {
+                            $q->orWhere(function ($sub_q) use ($category_id) {
+                                $sub_q->where('category_id', $category_id)->whereNull('brand_id');
+                            });
+                        }
                         if (! empty($variation_id)) {
                             $q->orWhereHas('variations', function ($sub_q) use ($variation_id) {
                                 $sub_q->where('variation_id', $variation_id);
@@ -1588,12 +1596,48 @@ class ProductUtil extends Util
 
         $discount = $query->first();
 
+        if (! empty($discount) && $discount->discount_type == 'offer_price') {
+            $discount = $this->offerPriceAsDiscount($discount, $product);
+        }
+
         if (! empty($discount)) {
             $discount->formated_starts_at = $this->format_date($discount->starts_at->toDateTimeString(), true);
             $discount->formated_ends_at = $this->format_date($discount->ends_at->toDateTimeString(), true);
         }
 
         return $discount;
+    }
+
+    /**
+     * An "offer price" discount stores the price the customer pays. Sale lines only know
+     * "fixed" (amount off the price before tax) and "percentage", so turn the offer into
+     * the amount off for this product. Returns null when the offer is not below the
+     * product's current price (nothing to take off).
+     */
+    public function offerPriceAsDiscount($discount, $product)
+    {
+        $offer_price = (float) $discount->discount_amount;
+        $price_exc_tax = (float) $product->default_sell_price;
+        $price_inc_tax = (float) $product->sell_price_inc_tax;
+
+        // With tax shown on lines the customer pays the price including tax, so the offer is
+        // a price including tax: take the same share of tax off it.
+        $tax_on_lines = session('business.enable_inline_tax') == 1 && $price_inc_tax > 0 && ! empty($product->tax_id);
+        $offer_exc_tax = $tax_on_lines ? $offer_price * $price_exc_tax / $price_inc_tax : $offer_price;
+        $amount_off = round($price_exc_tax - $offer_exc_tax, 4);
+
+        if ($amount_off <= 0) {
+            return null;
+        }
+
+        $offer = clone $discount;
+        $offer->is_offer = true;
+        $offer->offer_price = $offer_price;
+        $offer->normal_price = $tax_on_lines ? $price_inc_tax : $price_exc_tax;
+        $offer->discount_type = 'fixed';
+        $offer->discount_amount = $amount_off;
+
+        return $offer;
     }
 
     /**

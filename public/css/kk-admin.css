@@ -2335,3 +2335,80 @@ body.kk-admin .kk-nav-subitem.is-active::before {
   body.kk-admin table tfoot :is(td, th) { border-top: 1.5pt solid #000 !important; background: #fff !important; font-weight: 700; }
   body.kk-admin .kk-c-chart, body.kk-admin .kk-ch { break-inside: avoid; }
 }
+
+/* ==========================================================================
+   Offers and discounts (discount/index, discount/partials/form)
+   ========================================================================== */
+body.kk-admin #scrollable-container table .label.bg-gray { background: var(--surface-3) !important; color: var(--ink-3) !important; }
+body.kk-admin #discounts_table td { vertical-align: top; }
+body.kk-admin #discounts_table .kk-disc-item { display: block; line-height: 1.45; }
+body.kk-admin #discounts_table .kk-disc-item + .kk-disc-item { margin-top: 4px; }
+body.kk-admin #discounts_table .kk-disc-item .label { margin-left: 4px; }
+body.kk-admin #discounts_table .kk-disc-when { white-space: nowrap; }
+body.kk-admin .kk-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+body.kk-admin .kk-disc-modal [hidden] { display: none !important; }
+body.kk-admin .kk-disc-modal .kk-disc-label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--ink-2); }
+/* Type: three choices in one segmented control */
+body.kk-admin .kk-disc-modal .kk-disc-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+body.kk-admin .kk-disc-modal .kk-disc-type { position: relative; margin: 0; font-weight: 600; cursor: pointer; }
+body.kk-admin .kk-disc-modal .kk-disc-type input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+body.kk-admin .kk-disc-modal .kk-disc-type span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: calc(var(--radius-control) - 4px);
+  color: var(--ink-3);
+  text-align: center;
+  line-height: 1.2;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+body.kk-admin .kk-disc-modal .kk-disc-type input:checked + span { background: var(--surface); color: var(--brand-ink); box-shadow: var(--shadow-xs), 0 0 0 1px var(--brand-line); }
+body.kk-admin .kk-disc-modal .kk-disc-type input:focus-visible + span { outline: 2px solid var(--brand-bright); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  body.kk-admin .kk-disc-modal .kk-disc-type input:not(:checked):hover + span { color: var(--ink); background: var(--surface-3); }
+}
+body.kk-admin .kk-disc-modal .kk-disc-types + .help-block { margin-top: 6px; }
+/* When: quick days */
+body.kk-admin .kk-disc-modal .kk-disc-when-group { margin-bottom: 8px; }
+body.kk-admin .kk-disc-modal .kk-disc-days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.kk-admin .kk-disc-modal .kk-disc-days .help-block { margin: 0; flex: 1 1 200px; }
+/* More options */
+body.kk-admin .kk-disc-modal .kk-disc-more { margin-top: 4px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+body.kk-admin .kk-disc-modal .kk-disc-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-weight: 600;
+  color: var(--brand-ink);
+  cursor: pointer;
+  list-style: none;
+}
+body.kk-admin .kk-disc-modal .kk-disc-more > summary::-webkit-details-marker { display: none; }
+body.kk-admin .kk-disc-modal .kk-disc-more > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.16s var(--ease);
+}
+body.kk-admin .kk-disc-modal .kk-disc-more[open] > summary::before { transform: rotate(45deg); }
+body.kk-admin .kk-disc-modal .kk-disc-more[open] > summary { margin-bottom: 10px; }
+body.kk-admin .kk-disc-modal .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+body.kk-admin .kk-disc-modal .modal-footer .tw-dw-btn { margin: 0 !important; }
+@media (max-width: 767.98px) {
+  body.kk-admin .kk-disc-modal .kk-disc-type span { min-height: 40px; font-size: 13px; }
+}
