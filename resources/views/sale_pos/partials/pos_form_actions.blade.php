@@ -31,7 +31,7 @@
             <div class="kk-more" data-kk-more>
                 <button type="button" class="kk-icon-btn kk-more-toggle" data-kk-more-toggle aria-haspopup="true" aria-expanded="false"
                     aria-controls="kk_more_menu" title="@lang('lang_v1.pos_more_actions')" aria-label="@lang('lang_v1.pos_more_actions')">
-                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                 </button>
                 <div class="kk-more-menu" id="kk_more_menu" hidden>
                     @if ($kk_suspend_shown)
