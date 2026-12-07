@@ -14,6 +14,10 @@
     Behaviour (subline, chips, count, print line): public/js/common.js "Report pages".
 --}}
 @props(['title', 'subtitle' => null, 'subtitleId' => null, 'filters' => false, 'print' => true])
+@php
+    // Tells components/filters (rendered after this) to start without its own bar
+    if ($filters) request()->attributes->set('kk_filters_in_header', true);
+@endphp
 <div {{ $attributes->class(['kk-c-report-head']) }} data-kk-report
     data-kk-remove-label="{{ __('lang_v1.kk_rep_remove_filter', ['name' => '__NAME__']) }}"
     data-kk-clear-label="{{ __('lang_v1.kk_rep_clear_all') }}"

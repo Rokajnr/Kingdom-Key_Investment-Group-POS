@@ -1,6 +1,9 @@
 @php
     $filterId = 'pf_' . uniqid();
     $isOpen   = false; // default closed
+    // The page header (x-kk.report-header with `filters`) has a Filters button: render the
+    // panel without its own bar from the start, so it doesn't flash before common.js runs
+    $inHeader = request()->attributes->get('kk_filters_in_header', false);
 @endphp
 
 @once
@@ -33,7 +36,7 @@ function pfToggle(id) {
 @endonce
 
 <div id="{{ $filterId }}"
-     class="tw-bg-white tw-rounded-xl tw-shadow-sm tw-ring-1 tw-ring-gray-200 tw-mb-4 tw-overflow-hidden tw-transition-shadow tw-duration-200 hover:tw-shadow-md {{ $isOpen ? 'pf-open' : '' }}">
+     class="tw-bg-white tw-rounded-xl tw-shadow-sm tw-ring-1 tw-ring-gray-200 tw-mb-4 tw-overflow-hidden tw-transition-shadow tw-duration-200 hover:tw-shadow-md {{ $isOpen ? 'pf-open' : '' }} {{ $inHeader ? 'kk-c-filter-panel' : '' }}">
 
     {{-- Header --}}
     <button type="button"

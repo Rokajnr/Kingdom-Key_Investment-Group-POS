@@ -840,6 +840,7 @@ $(document).ready(function () {
                 kkChipTimer = setTimeout(function() { kkBuildChips(); }, 0);
             });
             // Fields that load their options or values late (select2, date pickers)
+            kkBuildChips();
             setTimeout(function() { kkBuildChips(); }, 300);
         }
 
