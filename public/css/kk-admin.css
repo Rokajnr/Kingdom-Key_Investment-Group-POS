@@ -789,7 +789,7 @@ body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-produ
 }
 @media (min-width: 768px) and (max-width: 991.98px) {
   /* Tablets: two fields per row (the markup mixes sm and md column sizes) */
-  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > :is(.col-sm-3, .col-sm-4, .col-md-3, .col-md-4):not(.kk-sell-sum) { flex-basis: 50%; max-width: 50%; }
+  body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > :is(.col-sm-3, .col-sm-4, .col-md-3, .col-md-4):not(.kk-sell-sum, :has(.kk-sell-sum)) { flex-basis: 50%; max-width: 50%; }
 }
 @media (min-width: 992px) {
   body.kk-admin :is(.kk-sell-form, #add_purchase_form) .kk-card:not(.kk-sell-products) .kk-card-body :is(div):has(> [class^="col-"], > [class*=" col-"]) > .col-md-1 { flex-basis: 8.3333%; max-width: 8.3333%; }
