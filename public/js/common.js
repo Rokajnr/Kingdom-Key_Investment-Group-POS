@@ -759,7 +759,7 @@ $(document).ready(function () {
                 } else if ($el.data('daterangepicker')) {
                     $el.val('').trigger('cancel.daterangepicker', [$el.data('daterangepicker')]).trigger('change');
                 } else {
-                    $el.val(el.multiple ? [] : '').trigger('change');
+                    $el.val(el.multiple ? [] : (el.getAttribute('data-kk-reset') || '')).trigger('change');
                 }
             };
             // Panels that apply by submitting a GET form (Expenses, Trending): removing a chip applies at once

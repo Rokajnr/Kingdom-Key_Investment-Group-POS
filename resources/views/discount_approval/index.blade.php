@@ -2,67 +2,68 @@
 @section('title', __('lang_v1.kk_appr_page_title'))
 
 @section('content')
-    <x-kk.page-header :title="__('lang_v1.kk_appr_page_title')" :subtitle="__('lang_v1.kk_appr_page_sub')" />
+    {{-- Filters button and chips as on the other list pages (common.js "Report pages"); kept in the address --}}
+    <x-kk.report-header :title="__('lang_v1.kk_appr_page_title')" :subtitle="__('lang_v1.kk_appr_page_sub')" filters :print="false" />
 
     <section class="content kk-appr-page">
-        {{-- Filters for busy days; kept in the address so a reload keeps them --}}
-        @php
-            $kk_active = collect([$filters['location_id'], $filters['cashier'], $filters['sort'] == 'biggest' ? 1 : null, $filters['history'] == 7 ? 1 : null, $filters['outcome']])->filter()->count();
-        @endphp
-        <details class="kk-appr-filter-box" data-kk-appr-filter-box @if ($kk_active) open @endif>
-            <summary>
-                <x-kk.icon name="filter" size="16" /> @lang('lang_v1.kk_appr_filters')
-                <span class="kk-appr-filter-count" data-kk-appr-filter-count @if (!$kk_active) hidden @endif>{{ $kk_active }}</span>
-            </summary>
-            <form class="kk-appr-filters" data-kk-appr-filters>
+        @component('components.filters', ['title' => __('report.filters')])
+            <form class="row" data-kk-appr-filters>
                 @if (count($locations) > 1)
-                    <div class="kk-appr-filter">
-                        <label for="kk_appr_f_shop">@lang('lang_v1.kk_appr_f_shop')</label>
-                        <select class="form-control" id="kk_appr_f_shop" name="location_id">
-                            <option value="">@lang('lang_v1.kk_appr_f_all_shops')</option>
-                            @foreach ($locations as $id => $name)
-                                <option value="{{ $id }}" @if ((string) $filters['location_id'] === (string) $id) selected @endif>{{ $name }}</option>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="form-group">
+                            <label for="kk_appr_f_shop">@lang('lang_v1.kk_appr_f_shop')</label>
+                            <select class="form-control" id="kk_appr_f_shop" name="location_id">
+                                <option value="">@lang('lang_v1.kk_appr_f_all_shops')</option>
+                                @foreach ($locations as $id => $name)
+                                    <option value="{{ $id }}" @if ((string) $filters['location_id'] === (string) $id) selected @endif>{{ $name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                @endif
+                <div class="col-md-3 col-sm-6">
+                    <div class="form-group">
+                        <label for="kk_appr_f_cashier">@lang('lang_v1.kk_appr_f_cashier')</label>
+                        <select class="form-control" id="kk_appr_f_cashier" name="cashier">
+                            <option value="">@lang('lang_v1.kk_appr_f_all_cashiers')</option>
+                            @foreach ($cashiers as $id => $name)
+                                <option value="{{ $id }}" @if ((string) $filters['cashier'] === (string) $id) selected @endif>{{ trim($name) }}</option>
                             @endforeach
                         </select>
                     </div>
-                @endif
-                <div class="kk-appr-filter">
-                    <label for="kk_appr_f_cashier">@lang('lang_v1.kk_appr_f_cashier')</label>
-                    <select class="form-control" id="kk_appr_f_cashier" name="cashier">
-                        <option value="">@lang('lang_v1.kk_appr_f_all_cashiers')</option>
-                        @foreach ($cashiers as $id => $name)
-                            <option value="{{ $id }}" @if ((string) $filters['cashier'] === (string) $id) selected @endif>{{ trim($name) }}</option>
-                        @endforeach
-                    </select>
                 </div>
-                <div class="kk-appr-filter">
-                    <label for="kk_appr_f_sort">@lang('lang_v1.kk_appr_f_sort')</label>
-                    <select class="form-control" id="kk_appr_f_sort" name="sort">
-                        <option value="oldest" @if ($filters['sort'] == 'oldest') selected @endif>@lang('lang_v1.kk_appr_f_oldest')</option>
-                        <option value="biggest" @if ($filters['sort'] == 'biggest') selected @endif>@lang('lang_v1.kk_appr_f_biggest')</option>
-                    </select>
+                {{-- data-kk-default: no chip for the default; data-kk-reset: what removing the chip goes back to --}}
+                <div class="col-md-3 col-sm-6">
+                    <div class="form-group">
+                        <label for="kk_appr_f_sort">@lang('lang_v1.kk_appr_f_sort')</label>
+                        <select class="form-control" id="kk_appr_f_sort" name="sort" data-kk-default="{{ __('lang_v1.kk_appr_f_oldest') }}" data-kk-reset="oldest">
+                            <option value="oldest" @if ($filters['sort'] == 'oldest') selected @endif>@lang('lang_v1.kk_appr_f_oldest')</option>
+                            <option value="biggest" @if ($filters['sort'] == 'biggest') selected @endif>@lang('lang_v1.kk_appr_f_biggest')</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="kk-appr-filter">
-                    <label for="kk_appr_f_history">@lang('lang_v1.kk_appr_f_history')</label>
-                    <select class="form-control" id="kk_appr_f_history" name="history">
-                        <option value="1" @if ($filters['history'] == 1) selected @endif>@lang('lang_v1.kk_appr_f_today')</option>
-                        <option value="7" @if ($filters['history'] == 7) selected @endif>@lang('lang_v1.kk_appr_f_week')</option>
-                    </select>
+                <div class="col-md-3 col-sm-6">
+                    <div class="form-group">
+                        <label for="kk_appr_f_history">@lang('lang_v1.kk_appr_f_history')</label>
+                        <select class="form-control" id="kk_appr_f_history" name="history" data-kk-default="{{ __('lang_v1.kk_appr_f_today') }}" data-kk-reset="1">
+                            <option value="1" @if ($filters['history'] == 1) selected @endif>@lang('lang_v1.kk_appr_f_today')</option>
+                            <option value="7" @if ($filters['history'] == 7) selected @endif>@lang('lang_v1.kk_appr_f_week')</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="kk-appr-filter">
-                    <label for="kk_appr_f_outcome">@lang('lang_v1.kk_appr_f_outcome')</label>
-                    <select class="form-control" id="kk_appr_f_outcome" name="outcome">
-                        <option value="">@lang('lang_v1.kk_appr_f_any')</option>
-                        @foreach (['approved', 'declined', 'expired'] as $o)
-                            <option value="{{ $o }}" @if ($filters['outcome'] == $o) selected @endif>@lang('lang_v1.kk_appr_state_' . $o)</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="kk-appr-filter kk-appr-filter--clear">
-                    <button type="button" class="tw-dw-btn tw-dw-btn-ghost" data-kk-appr-clear @if (!$kk_active) hidden @endif>@lang('lang_v1.kk_appr_f_clear')</button>
+                <div class="col-md-3 col-sm-6">
+                    <div class="form-group">
+                        <label for="kk_appr_f_outcome">@lang('lang_v1.kk_appr_f_outcome')</label>
+                        <select class="form-control" id="kk_appr_f_outcome" name="outcome">
+                            <option value="">@lang('lang_v1.kk_appr_f_any')</option>
+                            @foreach (['approved', 'declined', 'expired'] as $o)
+                                <option value="{{ $o }}" @if ($filters['outcome'] == $o) selected @endif>@lang('lang_v1.kk_appr_state_' . $o)</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
             </form>
-        </details>
+        @endcomponent
 
         <div id="kk_appr_list" aria-live="polite"
             data-url="{{ action([\App\Http\Controllers\DiscountApprovalController::class, 'index']) }}"
@@ -89,23 +90,17 @@
                     return encodeURIComponent(f.name) + '=' + encodeURIComponent(f.value);
                 }).join('&');
             }
-            function filtersChanged() {
-                var q = query();
-                var count = q ? q.split('&').length : 0;
-                $('[data-kk-appr-filter-count]').text(count).prop('hidden', !count);
-                $('[data-kk-appr-clear]').prop('hidden', !count);
-                if (window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + (q ? '?' + q : ''));
-                refresh(true);
-            }
-            $filters.on('change', 'select', filtersChanged);
-            $filters.on('click', '[data-kk-appr-clear]', function() {
-                $filters.find('select').each(function() {
-                    this.value = DEFAULTS[this.name] || '';
-                });
-                filtersChanged();
+            // Several fields change at once when "Clear all" is used: one refresh for all of them
+            var filterTimer;
+            $filters.on('change', 'select', function() {
+                clearTimeout(filterTimer);
+                filterTimer = setTimeout(function() {
+                    var q = query();
+                    if (window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + (q ? '?' + q : ''));
+                    refresh(true);
+                }, 0);
             });
-            // Laptops and tablets: the filters stay open; phones: folded under "Filters"
-            if (window.matchMedia('(min-width: 768px)').matches) $('[data-kk-appr-filter-box]').prop('open', true);
+            $filters.on('submit', function(e) { e.preventDefault(); });
 
             // Leave the list alone while an approver is filling in an amount or a note
             function editing() {
