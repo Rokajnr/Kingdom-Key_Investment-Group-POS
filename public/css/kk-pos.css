@@ -3628,3 +3628,4 @@ body.kk-pos .kk-appr-banner--pending { border-color: color-mix(in srgb, #b7791f 
 body.kk-pos .kk-appr-banner--approved { border-color: var(--brand-line); background: var(--brand-softer); color: var(--brand-ink); }
 body.kk-pos .kk-appr-banner--declined { border-color: color-mix(in srgb, var(--danger) 25%, transparent); background: var(--danger-soft); color: var(--danger); }
 body.kk-pos .kk-appr-banner-note { display: block; margin-top: 2px; font-weight: 500; font-style: italic; }
+body.kk-pos .kk-appr-modal .kk-pay-foot:has([data-kk-appr-send][hidden]) .kk-pay-foot-side { flex: 1 1 auto; }
