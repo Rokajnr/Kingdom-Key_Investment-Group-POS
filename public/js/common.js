@@ -480,7 +480,8 @@ $(document).ready(function () {
                     var $ths = this.first().find('thead tr:first > th');
                     var lead = -1;
                     $ths.each(function(i) {
-                        if (lead < 0 && kkPriority(kkColumnKey(options, i, this)) === 1) lead = i;
+                        var own = parseInt(this.getAttribute('data-priority'), 10);
+                        if (lead < 0 && (own === 1 || (!own && kkPriority(kkColumnKey(options, i, this)) === 1))) lead = i;
                     });
                     $ths.each(function(i) {
                         if (lead < 0 && !/action/i.test(kkColumnKey(options, i, this))) lead = i;

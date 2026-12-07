@@ -23,15 +23,15 @@
                 <table class="table table-bordered table-striped" id="discounts_table">
                     <thead>
                         <tr>
-                            <th><input type="checkbox" id="select-all-row" data-table-id="discounts_table" aria-label="@lang('lang_v1.all')"></th>
-                            <th>@lang('lang_v1.kk_disc_name')</th>
-                            <th>@lang('lang_v1.kk_disc_col_status')</th>
-                            <th>@lang('lang_v1.kk_disc_col_when')</th>
-                            <th>@lang('lang_v1.kk_disc_col_discount')</th>
-                            <th>@lang('lang_v1.kk_disc_col_applies')</th>
-                            <th>@lang('lang_v1.kk_disc_shop')</th>
-                            <th>@lang('lang_v1.priority')</th>
-                            <th class="not-export">@lang('messages.action')</th>
+                            <th data-priority="9"><input type="checkbox" id="select-all-row" data-table-id="discounts_table" aria-label="@lang('lang_v1.all')"></th>
+                            <th data-priority="1">@lang('lang_v1.kk_disc_name')</th>
+                            <th data-priority="4">@lang('lang_v1.kk_disc_col_status')</th>
+                            <th data-priority="5">@lang('lang_v1.kk_disc_col_when')</th>
+                            <th data-priority="3">@lang('lang_v1.kk_disc_col_discount')</th>
+                            <th data-priority="6">@lang('lang_v1.kk_disc_col_applies')</th>
+                            <th data-priority="7">@lang('lang_v1.kk_disc_shop')</th>
+                            <th data-priority="8">@lang('lang_v1.priority')</th>
+                            <th class="not-export" data-priority="2">@lang('messages.action')</th>
                         </tr>
                     </thead>
                     <tfoot>
